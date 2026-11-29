@@ -1,0 +1,28 @@
+using System.Text.Json.Serialization;
+
+namespace PaddleBilling.NET.Models;
+
+/// <summary>Supported three-letter ISO 4217 currency code for balance currencies.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter<BalanceCurrencyCode>))]
+public enum BalanceCurrencyCode
+{
+    /// <summary>Australian Dollar</summary>
+    [JsonStringEnumMemberName("AUD")]
+    AUD,
+
+    /// <summary>Canadian Dollar</summary>
+    [JsonStringEnumMemberName("CAD")]
+    CAD,
+
+    /// <summary>Euro</summary>
+    [JsonStringEnumMemberName("EUR")]
+    EUR,
+
+    /// <summary>Pound Sterling</summary>
+    [JsonStringEnumMemberName("GBP")]
+    GBP,
+
+    /// <summary>United States Dollar</summary>
+    [JsonStringEnumMemberName("USD")]
+    USD,
+}

@@ -1,0 +1,36 @@
+using PaddleBilling.NET.Interfaces.Clients.Base;
+using PaddleBilling.NET.Models;
+using PaddleBilling.NET.Models.Common;
+using PaddleBilling.NET.Models.Requests;
+
+namespace PaddleBilling.NET.Interfaces.Clients;
+
+/// <summary>Returns a paginated list of notification settings (notification destinations).</summary>
+public interface INotificationSettingsClient : IApiClient
+{
+    /// <summary>List notification settings. <c>GET /notification-settings</c>.</summary>
+    /// <param name="query">Optional query and header parameters.</param>
+    /// <param name="cancellationToken">A token that can cancel the request.</param>
+    Task<PaddleBillingListResponse<NotificationSetting>> ListAsync(ListNotificationSettingsQuery? query = null, CancellationToken cancellationToken = default);
+
+    /// <summary>Create a notification setting. <c>POST /notification-settings</c>.</summary>
+    /// <param name="body">Request body.</param>
+    /// <param name="cancellationToken">A token that can cancel the request.</param>
+    Task<PaddleBillingResponse<NotificationSetting>> CreateAsync(NotificationSettingCreate body, CancellationToken cancellationToken = default);
+
+    /// <summary>Get a notification setting. <c>GET /notification-settings/{notification_setting_id}</c>.</summary>
+    /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with..</param>
+    /// <param name="cancellationToken">A token that can cancel the request.</param>
+    Task<PaddleBillingResponse<NotificationSetting>> GetAsync(string notificationSettingId, CancellationToken cancellationToken = default);
+
+    /// <summary>Update a notification setting. <c>PATCH /notification-settings/{notification_setting_id}</c>.</summary>
+    /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with..</param>
+    /// <param name="body">Request body.</param>
+    /// <param name="cancellationToken">A token that can cancel the request.</param>
+    Task<PaddleBillingResponse<NotificationSetting>> UpdateAsync(string notificationSettingId, NotificationSettingUpdate body, CancellationToken cancellationToken = default);
+
+    /// <summary>Delete a notification setting. <c>DELETE /notification-settings/{notification_setting_id}</c>.</summary>
+    /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with..</param>
+    /// <param name="cancellationToken">A token that can cancel the request.</param>
+    Task DeleteAsync(string notificationSettingId, CancellationToken cancellationToken = default);
+}

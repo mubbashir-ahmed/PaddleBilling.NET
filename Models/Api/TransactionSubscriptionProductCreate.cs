@@ -1,0 +1,23 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace PaddleBilling.NET.Models;
+
+/// <summary>TransactionSubscriptionProductCreate.</summary>
+public sealed class TransactionSubscriptionProductCreate
+{
+    /// <summary>Name of this product.</summary>
+    public string? Name { get; set; }
+
+    /// <summary>Short description for this product.</summary>
+    public string? Description { get; set; }
+
+    /// <summary>Tax category for this product. Used for charging the correct rate of tax. Selected tax category must be enabled on your Paddle account.</summary>
+    public TaxCategory? TaxCategory { get; set; }
+
+    /// <summary>Image for this product. Included in the checkout and on some customer documents.</summary>
+    public JsonElement? ImageUrl { get; set; }
+
+    /// <summary>Your own structured key-value data.</summary>
+    public JsonElement? CustomData { get; set; }
+}

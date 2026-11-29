@@ -1,0 +1,14 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace PaddleBilling.NET.Models;
+
+/// <summary>PricePreviewUnitPriceOverridesItem.</summary>
+public sealed class PricePreviewUnitPriceOverridesItem
+{
+    /// <summary>Supported two-letter ISO 3166-1 alpha-2 country code. Customers located in the listed countries are charged the override price.</summary>
+    public IReadOnlyList<JsonElement>? CountryCodes { get; set; }
+
+    /// <summary>Override price. This price applies to customers located in the countries for this unit price override.</summary>
+    public Money? UnitPrice { get; set; }
+}

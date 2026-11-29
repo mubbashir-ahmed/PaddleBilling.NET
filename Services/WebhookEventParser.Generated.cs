@@ -1,0 +1,70 @@
+using System.Text.Json;
+using PaddleBilling.NET.Models;
+using PaddleBilling.NET.Models.Webhooks.Events;
+
+namespace PaddleBilling.NET.Services;
+
+public sealed partial class WebhookEventParser
+{
+    private static PaddleBillingWebhookEvent CreateKnown(WebhookPayload payload)
+        => payload.EventType switch
+        {
+            "address.created" => Create<AddressCreatedEvent, Address>(payload),
+            "address.imported" => Create<AddressImportedEvent, Address>(payload),
+            "address.updated" => Create<AddressUpdatedEvent, Address>(payload),
+            "adjustment.created" => Create<AdjustmentCreatedEvent, Adjustment>(payload),
+            "adjustment.updated" => Create<AdjustmentUpdatedEvent, Adjustment>(payload),
+            "api_key.created" => Create<ApiKeyCreatedEvent, JsonElement>(payload),
+            "api_key.expired" => Create<ApiKeyExpiredEvent, JsonElement>(payload),
+            "api_key.expiring" => Create<ApiKeyExpiringEvent, JsonElement>(payload),
+            "api_key.revoked" => Create<ApiKeyRevokedEvent, JsonElement>(payload),
+            "api_key.updated" => Create<ApiKeyUpdatedEvent, JsonElement>(payload),
+            "api_key_exposure.created" => Create<ApiKeyExposureCreatedEvent, JsonElement>(payload),
+            "business.created" => Create<BusinessCreatedEvent, Business>(payload),
+            "business.imported" => Create<BusinessImportedEvent, Business>(payload),
+            "business.updated" => Create<BusinessUpdatedEvent, Business>(payload),
+            "client_token.created" => Create<ClientTokenCreatedEvent, ClientToken>(payload),
+            "client_token.revoked" => Create<ClientTokenRevokedEvent, ClientToken>(payload),
+            "client_token.updated" => Create<ClientTokenUpdatedEvent, ClientToken>(payload),
+            "customer.created" => Create<CustomerCreatedEvent, Customer>(payload),
+            "customer.imported" => Create<CustomerImportedEvent, Customer>(payload),
+            "customer.updated" => Create<CustomerUpdatedEvent, Customer>(payload),
+            "discount.created" => Create<DiscountCreatedEvent, Discount>(payload),
+            "discount.imported" => Create<DiscountImportedEvent, Discount>(payload),
+            "discount.updated" => Create<DiscountUpdatedEvent, Discount>(payload),
+            "discount_group.created" => Create<DiscountGroupCreatedEvent, DiscountGroup>(payload),
+            "discount_group.updated" => Create<DiscountGroupUpdatedEvent, DiscountGroup>(payload),
+            "payment_method.saved" => Create<PaymentMethodSavedEvent, JsonElement>(payload),
+            "payment_method.deleted" => Create<PaymentMethodDeletedEvent, JsonElement>(payload),
+            "payout.created" => Create<PayoutCreatedEvent, JsonElement>(payload),
+            "payout.paid" => Create<PayoutPaidEvent, JsonElement>(payload),
+            "price.created" => Create<PriceCreatedEvent, Price>(payload),
+            "price.imported" => Create<PriceImportedEvent, Price>(payload),
+            "price.updated" => Create<PriceUpdatedEvent, Price>(payload),
+            "product.created" => Create<ProductCreatedEvent, Product>(payload),
+            "product.imported" => Create<ProductImportedEvent, Product>(payload),
+            "product.updated" => Create<ProductUpdatedEvent, Product>(payload),
+            "report.created" => Create<ReportCreatedEvent, JsonElement>(payload),
+            "report.updated" => Create<ReportUpdatedEvent, JsonElement>(payload),
+            "subscription.activated" => Create<SubscriptionActivatedEvent, Subscription>(payload),
+            "subscription.canceled" => Create<SubscriptionCanceledEvent, Subscription>(payload),
+            "subscription.created" => Create<SubscriptionCreatedEvent, Subscription>(payload),
+            "subscription.imported" => Create<SubscriptionImportedEvent, Subscription>(payload),
+            "subscription.past_due" => Create<SubscriptionPastDueEvent, Subscription>(payload),
+            "subscription.paused" => Create<SubscriptionPausedEvent, Subscription>(payload),
+            "subscription.resumed" => Create<SubscriptionResumedEvent, Subscription>(payload),
+            "subscription.trialing" => Create<SubscriptionTrialingEvent, Subscription>(payload),
+            "subscription.updated" => Create<SubscriptionUpdatedEvent, Subscription>(payload),
+            "transaction.billed" => Create<TransactionBilledEvent, Transaction>(payload),
+            "transaction.canceled" => Create<TransactionCanceledEvent, Transaction>(payload),
+            "transaction.completed" => Create<TransactionCompletedEvent, Transaction>(payload),
+            "transaction.created" => Create<TransactionCreatedEvent, Transaction>(payload),
+            "transaction.paid" => Create<TransactionPaidEvent, Transaction>(payload),
+            "transaction.past_due" => Create<TransactionPastDueEvent, Transaction>(payload),
+            "transaction.payment_failed" => Create<TransactionPaymentFailedEvent, Transaction>(payload),
+            "transaction.ready" => Create<TransactionReadyEvent, Transaction>(payload),
+            "transaction.revised" => Create<TransactionRevisedEvent, Transaction>(payload),
+            "transaction.updated" => Create<TransactionUpdatedEvent, Transaction>(payload),
+            _ => Unknown(payload),
+        };
+}

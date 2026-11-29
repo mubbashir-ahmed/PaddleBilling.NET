@@ -1,0 +1,11 @@
+namespace PaddleBilling.NET.Models;
+
+/// <summary>BusinessUpdateContactsItem.</summary>
+public sealed class BusinessUpdateContactsItem
+{
+    /// <summary>Full name of this contact.</summary>
+    public string? Name { get; set; }
+
+    /// <summary>Email address for this contact.</summary>
+    public string? Email { get; set; }
+}

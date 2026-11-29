@@ -1,0 +1,414 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using PaddleBilling.NET.Exceptions;
+using PaddleBilling.NET.Interfaces.Clients.Base;
+using PaddleBilling.NET.Models.Common;
+using PaddleBilling.NET.Models.Requests;
+using PaddleBilling.NET.Serialization;
+
+namespace PaddleBilling.NET.Clients.Base;
+
+/// <summary>
+/// Shared HTTP plumbing for every resource client: query strings, JSON envelopes,
+/// file downloads, and typed errors. Resource clients call these helpers instead of
+/// <see cref="HttpClient"/> directly.
+/// </summary>
+public abstract class ApiClientBase : IApiClient
+{
+    private const string RequestIdHeader = "Request-Id";
+    private static readonly HttpMethod PatchMethod = new("PATCH");
+
+    /// <summary>Initializes a new instance of the <see cref="ApiClientBase"/> class.</summary>
+    protected ApiClientBase(HttpClient httpClient)
+    {
+        HttpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+    }
+
+    /// <summary>The configured client. Base address, timeout, and handlers are attached by DI.</summary>
+    protected HttpClient HttpClient { get; }
+
+    /// <summary>Sends <c>GET</c> and reads a single-resource envelope.</summary>
+    protected Task<PaddleBillingResponse<T>> GetAsync<T>(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendAsync<T>(HttpMethod.Get, requestUri, query, body: null, cancellationToken);
+
+    /// <summary>Sends <c>GET</c> and reads a paginated list envelope.</summary>
+    protected Task<PaddleBillingListResponse<T>> GetListAsync<T>(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendListAsync<T>(requestUri, query, cancellationToken);
+
+    /// <summary>Sends <c>POST</c> with a JSON body and reads a single-resource envelope.</summary>
+    protected Task<PaddleBillingResponse<T>> PostAsync<T>(
+        string requestUri,
+        object? body,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendAsync<T>(HttpMethod.Post, requestUri, query, body, cancellationToken);
+
+    /// <summary>Sends <c>PATCH</c> with a JSON body and reads a single-resource envelope.</summary>
+    protected Task<PaddleBillingResponse<T>> PatchAsync<T>(
+        string requestUri,
+        object? body,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendAsync<T>(PatchMethod, requestUri, query, body, cancellationToken);
+
+    /// <summary>Sends <c>DELETE</c> and reads a single-resource envelope.</summary>
+    protected Task<PaddleBillingResponse<T>> DeleteAsync<T>(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendAsync<T>(HttpMethod.Delete, requestUri, query, body: null, cancellationToken);
+
+    /// <summary>Sends <c>DELETE</c> for an endpoint that returns no body.</summary>
+    protected async Task DeleteNoContentAsync(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+    {
+        using var response = await SendRawAsync(HttpMethod.Delete, requestUri, query, body: null, cancellationToken)
+            .ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Sends <c>POST</c> and reads a paginated list envelope.</summary>
+    protected Task<PaddleBillingListResponse<T>> PostListAsync<T>(
+        string requestUri,
+        object? body,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendListAsync<T>(HttpMethod.Post, requestUri, query, body, cancellationToken);
+
+    /// <summary>Downloads a file response (PDF, CSV, or other non-JSON body).</summary>
+    protected async Task<PaddleBillingFile> GetFileAsync(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+    {
+        using var response = await SendRawAsync(HttpMethod.Get, requestUri, query, body: null, cancellationToken)
+            .ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+
+#if NET10_0_OR_GREATER
+        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
+#else
+        var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
+#endif
+        var contentType = response.Content.Headers.ContentType?.MediaType;
+        var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
+            ?? response.Content.Headers.ContentDisposition?.FileName;
+        if (fileName is not null)
+        {
+            fileName = fileName.Trim().Trim('"');
+        }
+
+        return new PaddleBillingFile(bytes, contentType, fileName);
+    }
+
+    /// <summary>Translates a non-success response into a typed exception.</summary>
+    protected static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.IsSuccessStatusCode)
+        {
+            return;
+        }
+
+#if NET10_0_OR_GREATER
+        var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+#else
+        var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+#endif
+        var headerRequestId = ReadHeaderRequestId(response);
+        var error = TryReadError(body);
+        var requestId = headerRequestId ?? error.RequestId;
+        var message = string.IsNullOrWhiteSpace(error.Detail)
+            ? "The Paddle Billing API returned an error response."
+            : error.Detail!;
+
+        throw response.StatusCode switch
+        {
+            HttpStatusCode.BadRequest =>
+                new PaddleBillingValidationException(message, error.Errors, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            HttpStatusCode.Unauthorized =>
+                new PaddleBillingAuthenticationException(message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            HttpStatusCode.Forbidden =>
+                new PaddleBillingForbiddenException(message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            HttpStatusCode.NotFound =>
+                new PaddleBillingNotFoundException(message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            HttpStatusCode.Conflict =>
+                new PaddleBillingConflictException(message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            (HttpStatusCode)429 =>
+                new PaddleBillingRateLimitException(message, response.Headers.RetryAfter?.Delta, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+            _ => new PaddleBillingApiException(response.StatusCode, message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+        };
+    }
+
+    private async Task<PaddleBillingResponse<T>> SendAsync<T>(
+        HttpMethod method,
+        string requestUri,
+        PaddleBillingQuery? query,
+        object? body,
+        CancellationToken cancellationToken)
+    {
+        using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        return await ReadOneAsync<T>(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    private Task<PaddleBillingListResponse<T>> SendListAsync<T>(
+        string requestUri,
+        PaddleBillingQuery? query,
+        CancellationToken cancellationToken)
+        => SendListAsync<T>(HttpMethod.Get, requestUri, query, body: null, cancellationToken);
+
+    private async Task<PaddleBillingListResponse<T>> SendListAsync<T>(
+        HttpMethod method,
+        string requestUri,
+        PaddleBillingQuery? query,
+        object? body,
+        CancellationToken cancellationToken)
+    {
+        using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        return await ReadListAsync<T>(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<HttpResponseMessage> SendRawAsync(
+        HttpMethod method,
+        string requestUri,
+        PaddleBillingQuery? query,
+        object? body,
+        CancellationToken cancellationToken)
+    {
+        var uri = query is null ? requestUri : requestUri + query.ToQueryString();
+        using var request = new HttpRequestMessage(method, uri);
+        query?.ApplyHeaders(request);
+
+        if (body is not null)
+        {
+            request.Content = JsonContent.Create(
+                body,
+                mediaType: new MediaTypeHeaderValue("application/json"),
+                options: PaddleBillingJsonOptions.Default);
+        }
+
+        return await HttpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<PaddleBillingResponse<T>> ReadOneAsync<T>(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        var body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return new PaddleBillingResponse<T>(default, ReadHeaderRequestId(response));
+        }
+
+        using var document = JsonDocument.Parse(body);
+        var root = document.RootElement;
+        var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
+
+        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data))
+        {
+            var value = data.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
+                ? default
+                : data.Deserialize<T>(PaddleBillingJsonOptions.Default);
+            return new PaddleBillingResponse<T>(value, requestId);
+        }
+
+        return new PaddleBillingResponse<T>(root.Deserialize<T>(PaddleBillingJsonOptions.Default), requestId);
+    }
+
+    private static async Task<PaddleBillingListResponse<T>> ReadListAsync<T>(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        var body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return new PaddleBillingListResponse<T>(
+                Array.Empty<T>(),
+                ReadHeaderRequestId(response),
+                null,
+                null,
+                false,
+                null);
+        }
+
+        using var document = JsonDocument.Parse(body);
+        var root = document.RootElement;
+        var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
+        IReadOnlyList<T> data = Array.Empty<T>();
+        int? perPage = null;
+        string? next = null;
+        var hasMore = false;
+        int? estimatedTotal = null;
+
+        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var dataElement) &&
+            dataElement.ValueKind == JsonValueKind.Array)
+        {
+            data = dataElement.Deserialize<List<T>>(PaddleBillingJsonOptions.Default) ?? new List<T>();
+        }
+
+        if (root.ValueKind == JsonValueKind.Object &&
+            root.TryGetProperty("meta", out var meta) &&
+            meta.ValueKind == JsonValueKind.Object &&
+            meta.TryGetProperty("pagination", out var pagination) &&
+            pagination.ValueKind == JsonValueKind.Object)
+        {
+            if (pagination.TryGetProperty("per_page", out var perPageElement) && perPageElement.TryGetInt32(out var perPageValue))
+            {
+                perPage = perPageValue;
+            }
+
+            if (pagination.TryGetProperty("next", out var nextElement) && nextElement.ValueKind == JsonValueKind.String)
+            {
+                next = nextElement.GetString();
+            }
+
+            if (pagination.TryGetProperty("has_more", out var hasMoreElement) &&
+                (hasMoreElement.ValueKind is JsonValueKind.True or JsonValueKind.False))
+            {
+                hasMore = hasMoreElement.GetBoolean();
+            }
+
+            if (pagination.TryGetProperty("estimated_total", out var totalElement) && totalElement.TryGetInt32(out var totalValue))
+            {
+                estimatedTotal = totalValue;
+            }
+        }
+
+        return new PaddleBillingListResponse<T>(data, requestId, perPage, next, hasMore, estimatedTotal);
+    }
+
+    private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    {
+        if (response.Content.Headers.ContentLength == 0)
+        {
+            return string.Empty;
+        }
+
+#if NET10_0_OR_GREATER
+        return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
+#else
+        return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+#endif
+    }
+
+    private static string? ReadMetaRequestId(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("meta", out var meta) ||
+            meta.ValueKind != JsonValueKind.Object ||
+            !meta.TryGetProperty("request_id", out var requestId) ||
+            requestId.ValueKind != JsonValueKind.String)
+        {
+            return null;
+        }
+
+        return requestId.GetString();
+    }
+
+    private static string? ReadHeaderRequestId(HttpResponseMessage response)
+        => response.Headers.TryGetValues(RequestIdHeader, out var values) ? values.FirstOrDefault() : null;
+
+    private static ParsedError TryReadError(string body)
+    {
+        if (string.IsNullOrWhiteSpace(body))
+        {
+            return default;
+        }
+
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<ErrorEnvelope>(body, PaddleBillingJsonOptions.Default);
+            if (parsed is null)
+            {
+                return default;
+            }
+
+            IReadOnlyList<PaddleBillingFieldError> errors = Array.Empty<PaddleBillingFieldError>();
+            if (parsed.Error?.Errors is { Count: > 0 } items)
+            {
+                var list = new List<PaddleBillingFieldError>(items.Count);
+                foreach (var item in items)
+                {
+                    list.Add(new PaddleBillingFieldError(item.Field, item.Message));
+                }
+
+                errors = list;
+            }
+
+            return new ParsedError(
+                parsed.Error?.Type,
+                parsed.Error?.Code,
+                parsed.Error?.Detail,
+                parsed.Error?.DocumentationUrl,
+                parsed.Meta?.RequestId,
+                errors);
+        }
+        catch (JsonException)
+        {
+            return default;
+        }
+    }
+
+    private readonly struct ParsedError
+    {
+        public ParsedError(
+            string? type,
+            string? code,
+            string? detail,
+            string? documentationUrl,
+            string? requestId,
+            IReadOnlyList<PaddleBillingFieldError>? errors)
+        {
+            Type = type;
+            Code = code;
+            Detail = detail;
+            DocumentationUrl = documentationUrl;
+            RequestId = requestId;
+            Errors = errors ?? Array.Empty<PaddleBillingFieldError>();
+        }
+
+        public string? Type { get; }
+        public string? Code { get; }
+        public string? Detail { get; }
+        public string? DocumentationUrl { get; }
+        public string? RequestId { get; }
+        public IReadOnlyList<PaddleBillingFieldError> Errors { get; }
+    }
+
+    private sealed class ErrorEnvelope
+    {
+        public ErrorBody? Error { get; set; }
+        public ErrorMeta? Meta { get; set; }
+    }
+
+    private sealed class ErrorMeta
+    {
+        public string? RequestId { get; set; }
+    }
+
+    private sealed class ErrorBody
+    {
+        public string? Type { get; set; }
+        public string? Code { get; set; }
+        public string? Detail { get; set; }
+        public string? DocumentationUrl { get; set; }
+        public List<ErrorItem>? Errors { get; set; }
+    }
+
+    private sealed class ErrorItem
+    {
+        public string? Field { get; set; }
+        public string? Message { get; set; }
+    }
+}
