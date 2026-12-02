@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Type of payment method available for use in the checkout.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionTransactionIncludesAvailablePaymentMethodsItem>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionTransactionIncludesAvailablePaymentMethodsItem>))]
 public enum SubscriptionTransactionIncludesAvailablePaymentMethodsItem
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Alipay, popular in China.</summary>
     [JsonStringEnumMemberName("alipay")]
     Alipay,

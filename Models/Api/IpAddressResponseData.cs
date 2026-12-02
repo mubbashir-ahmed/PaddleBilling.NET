@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>IpAddressResponseData.</summary>
+/// <summary>IP addresses Paddle sends webhooks from.</summary>
 public sealed class IpAddressResponseData
 {
     /// <summary>List of Paddle IPv4 CIDRs.</summary>

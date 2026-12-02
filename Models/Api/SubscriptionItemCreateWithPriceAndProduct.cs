@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionItemCreateWithPriceAndProduct.</summary>
-public sealed class SubscriptionItemCreateWithPriceAndProduct
+/// <summary>Adds a non-catalog price and product to a subscription.</summary>
+public sealed class SubscriptionItemCreateWithPriceAndProduct : SubscriptionUpdateItem
 {
     /// <summary>Quantity to bill for.</summary>
     public int? Quantity { get; set; }

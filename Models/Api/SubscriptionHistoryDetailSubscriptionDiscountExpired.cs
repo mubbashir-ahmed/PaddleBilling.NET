@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_discount_expired actions. Recorded when a discount is no longer eligible — for example, when the maximum number of billing periods for the discount has been reached.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionDiscountExpired
+public sealed class SubscriptionHistoryDetailSubscriptionDiscountExpired : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionDiscountExpiredAction? Action { get; set; }

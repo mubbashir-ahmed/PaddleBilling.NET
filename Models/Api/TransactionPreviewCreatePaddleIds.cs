@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Paddle uses existing customer data to calculate totals. Typically used for logged-in customers.</summary>
-public sealed class TransactionPreviewCreatePaddleIds
+public sealed class TransactionPreviewCreatePaddleIds : TransactionPreviewCreate
 {
     /// <summary>Supported three-letter ISO 4217 currency code.</summary>
     public CurrencyCode? CurrencyCode { get; set; }
@@ -19,7 +19,7 @@ public sealed class TransactionPreviewCreatePaddleIds
     public bool? IgnoreTrials { get; set; }
 
     /// <summary>List of items to preview charging for. You can preview charging for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can preview charging for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to preview charging for a non-catalog product.</summary>
-    public IReadOnlyList<JsonElement>? Items { get; set; }
+    public IReadOnlyList<TransactionPreviewItemRequest>? Items { get; set; }
 
     /// <summary>Paddle ID of the customer that this transaction preview is for, prefixed with ctm_.</summary>
     public string? CustomerId { get; set; }

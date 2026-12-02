@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_scheduled_change_removed actions.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionScheduledChangeRemoved
+public sealed class SubscriptionHistoryDetailSubscriptionScheduledChangeRemoved : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionScheduledChangeRemovedAction? Action { get; set; }

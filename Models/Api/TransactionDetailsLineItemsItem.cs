@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionDetailsLineItemsItem.</summary>
+/// <summary>An item in <see cref="TransactionDetails.LineItems"/>.</summary>
 public sealed class TransactionDetailsLineItemsItem
 {
     /// <summary>Paddle ID for the price related to this transaction line item, prefixed with pri_.</summary>

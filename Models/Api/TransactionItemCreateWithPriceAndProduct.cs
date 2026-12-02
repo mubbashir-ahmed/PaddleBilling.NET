@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Add a non-catalog price for a non-catalog product in your catalog to a transaction. In this case, the product and price that you're billing for are specific to this transaction.</summary>
-public sealed class TransactionItemCreateWithPriceAndProduct
+public sealed class TransactionItemCreateWithPriceAndProduct : TransactionItemCreate
 {
     /// <summary>Quantity of this item on the transaction.</summary>
     public int? Quantity { get; set; }

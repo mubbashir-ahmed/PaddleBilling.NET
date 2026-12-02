@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionPricingPreviewRequest.</summary>
+/// <summary>Request body for <see cref="PaddleBilling.NET.Interfaces.Clients.IPricingPreviewClient.PreviewPricesAsync"/>.</summary>
 public sealed class TransactionPricingPreviewRequest
 {
     /// <summary>Unique Paddle ID for this customer entity, prefixed with ctm_.</summary>

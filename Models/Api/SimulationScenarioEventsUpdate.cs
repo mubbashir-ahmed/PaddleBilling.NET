@@ -5,7 +5,7 @@ using PaddleBilling.NET.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Represents a simulation entity for a scenario when updating.</summary>
-public sealed class SimulationScenarioEventsUpdate
+public sealed class SimulationScenarioEventsUpdate : SimulationUpdate
 {
     /// <summary>Paddle ID of the notification setting where this simulation is sent, prefixed with ntfset_.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
@@ -25,5 +25,5 @@ public sealed class SimulationScenarioEventsUpdate
 
     /// <summary>Configuration for this scenario simulation. Use to simulate more granular flows and populate payloads with your own entity data. If omitted, Paddle simulates the default scenario flow and populates payloads with demo examples.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<JsonElement>? Config { get; set; }
+    public Optional<SimulationScenarioCreateConfig>? Config { get; set; }
 }

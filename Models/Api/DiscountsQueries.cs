@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /discounts</c>.</summary>
-public sealed class ListDiscountsQuery : PaddleBillingQuery
+public sealed class ListDiscountsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -24,10 +24,10 @@ public sealed class ListDiscountsQuery : PaddleBillingQuery
     public string? OrderBy { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<DiscountStatusQuery>? Status { get; set; }
+    public IReadOnlyList<DiscountStatus>? Status { get; set; }
 
     /// <summary>Return entities that match the specified mode.</summary>
-    public DiscountModeQuery? Mode { get; set; }
+    public DiscountMode? Mode { get; set; }
 
     /// <summary>Return entities related to the specified discount group. Use a comma-separated list to specify multiple discount group IDs.</summary>
     public IReadOnlyList<string>? DiscountGroupId { get; set; }

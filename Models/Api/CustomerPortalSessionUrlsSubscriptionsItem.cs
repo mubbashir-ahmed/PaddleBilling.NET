@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>CustomerPortalSessionUrlsSubscriptionsItem.</summary>
+/// <summary>An item in <see cref="CustomerPortalSessionUrls.Subscriptions"/>.</summary>
 public sealed class CustomerPortalSessionUrlsSubscriptionsItem
 {
     /// <summary>Paddle ID of the subscription that the authenticated customer portal deep links are for.</summary>

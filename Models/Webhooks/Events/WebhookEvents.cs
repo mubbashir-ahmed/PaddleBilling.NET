@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Models;
 
 namespace PaddleBilling.NET.Models.Webhooks.Events;
@@ -19,22 +18,22 @@ public sealed record AdjustmentCreatedEvent : PaddleBillingWebhookEvent<Adjustme
 public sealed record AdjustmentUpdatedEvent : PaddleBillingWebhookEvent<Adjustment>;
 
 /// <summary>An api_key.created event.</summary>
-public sealed record ApiKeyCreatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyCreatedEvent : PaddleBillingWebhookEvent<ApiKey>;
 
 /// <summary>An api_key.expired event.</summary>
-public sealed record ApiKeyExpiredEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyExpiredEvent : PaddleBillingWebhookEvent<ApiKey>;
 
 /// <summary>An api_key.expiring event.</summary>
-public sealed record ApiKeyExpiringEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyExpiringEvent : PaddleBillingWebhookEvent<ApiKey>;
 
 /// <summary>An api_key.revoked event.</summary>
-public sealed record ApiKeyRevokedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyRevokedEvent : PaddleBillingWebhookEvent<ApiKey>;
 
 /// <summary>An api_key.updated event.</summary>
-public sealed record ApiKeyUpdatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyUpdatedEvent : PaddleBillingWebhookEvent<ApiKey>;
 
 /// <summary>An api_key_exposure.created event.</summary>
-public sealed record ApiKeyExposureCreatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ApiKeyExposureCreatedEvent : PaddleBillingWebhookEvent<ApiKeyExposure>;
 
 /// <summary>A business.created event.</summary>
 public sealed record BusinessCreatedEvent : PaddleBillingWebhookEvent<Business>;
@@ -79,16 +78,16 @@ public sealed record DiscountGroupCreatedEvent : PaddleBillingWebhookEvent<Disco
 public sealed record DiscountGroupUpdatedEvent : PaddleBillingWebhookEvent<DiscountGroup>;
 
 /// <summary>A payment_method.saved event.</summary>
-public sealed record PaymentMethodSavedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record PaymentMethodSavedEvent : PaddleBillingWebhookEvent<SavedPaymentMethod>;
 
 /// <summary>A payment_method.deleted event.</summary>
-public sealed record PaymentMethodDeletedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record PaymentMethodDeletedEvent : PaddleBillingWebhookEvent<SavedPaymentMethod>;
 
 /// <summary>A payout.created event.</summary>
-public sealed record PayoutCreatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record PayoutCreatedEvent : PaddleBillingWebhookEvent<Payout>;
 
 /// <summary>A payout.paid event.</summary>
-public sealed record PayoutPaidEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record PayoutPaidEvent : PaddleBillingWebhookEvent<Payout>;
 
 /// <summary>A price.created event.</summary>
 public sealed record PriceCreatedEvent : PaddleBillingWebhookEvent<Price>;
@@ -109,10 +108,10 @@ public sealed record ProductImportedEvent : PaddleBillingWebhookEvent<Product>;
 public sealed record ProductUpdatedEvent : PaddleBillingWebhookEvent<Product>;
 
 /// <summary>A report.created event.</summary>
-public sealed record ReportCreatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ReportCreatedEvent : PaddleBillingWebhookEvent<Report>;
 
 /// <summary>A report.updated event.</summary>
-public sealed record ReportUpdatedEvent : PaddleBillingWebhookEvent<JsonElement>;
+public sealed record ReportUpdatedEvent : PaddleBillingWebhookEvent<Report>;
 
 /// <summary>A subscription.activated event.</summary>
 public sealed record SubscriptionActivatedEvent : PaddleBillingWebhookEvent<Subscription>;

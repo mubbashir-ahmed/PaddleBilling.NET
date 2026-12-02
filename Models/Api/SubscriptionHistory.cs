@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
@@ -27,6 +26,6 @@ public sealed class SubscriptionHistory
     /// <summary>Why the entry was created. Only applicable to certain actions; null otherwise.</summary>
     public SubscriptionHistoryReason? Reason { get; set; }
 
-    /// <summary>Details specific to the action. The fields returned depend on the value of action.</summary>
-    public JsonElement? Detail { get; set; }
+    /// <summary>Details specific to the action. Pattern-match on the concrete type, such as <see cref="SubscriptionHistoryDetailSubscriptionCanceled"/>.</summary>
+    public SubscriptionHistoryDetail? Detail { get; set; }
 }

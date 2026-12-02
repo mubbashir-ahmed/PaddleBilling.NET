@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /adjustments</c>.</summary>
-public sealed class ListAdjustmentsQuery : PaddleBillingQuery
+public sealed class ListAdjustmentsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -12,7 +12,7 @@ public sealed class ListAdjustmentsQuery : PaddleBillingQuery
     public string? After { get; set; }
 
     /// <summary>Return entities for the specified action. Use a comma-separated list to specify multiple action values.</summary>
-    public IReadOnlyList<AdjustmentActionQuery>? Action { get; set; }
+    public IReadOnlyList<AdjustmentAction>? Action { get; set; }
 
     /// <summary>Return entities related to the specified customer. Use a comma-separated list to specify multiple customer IDs.</summary>
     public IReadOnlyList<string>? CustomerId { get; set; }
@@ -24,7 +24,7 @@ public sealed class ListAdjustmentsQuery : PaddleBillingQuery
     public int? PerPage { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<AdjustmentStatusQuery>? Status { get; set; }
+    public IReadOnlyList<AdjustmentStatus>? Status { get; set; }
 
     /// <summary>Return entities related to the specified subscription. Use a comma-separated list to specify multiple subscription IDs.</summary>
     public IReadOnlyList<string>? SubscriptionId { get; set; }
@@ -60,7 +60,7 @@ public sealed class ListAdjustmentsQuery : PaddleBillingQuery
 public sealed class GetAdjustmentCreditNoteQuery : PaddleBillingQuery
 {
     /// <summary>Determine whether the generated URL should download the PDF as an attachment saved locally, or open it inline in the browser. Default: attachment.</summary>
-    public Disposition2? Disposition { get; set; }
+    public Disposition? Disposition { get; set; }
 
     /// <inheritdoc />
     protected override void WriteCore(QueryStringBuilder builder)

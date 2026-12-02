@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>AdjustmentCreateItemsItem.</summary>
+/// <summary>An item in <see cref="AdjustmentCreate.Items"/>.</summary>
 public sealed class AdjustmentCreateItemsItem
 {
     /// <summary>Paddle ID for the transaction item that this adjustment item relates to, prefixed with txnitm_.</summary>

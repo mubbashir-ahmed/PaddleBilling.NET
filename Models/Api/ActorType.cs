@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>The type of actor that performed this action.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ActorType>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ActorType>))]
 public enum ActorType
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Action was performed by a customer.</summary>
     [JsonStringEnumMemberName("customer")]
     Customer,

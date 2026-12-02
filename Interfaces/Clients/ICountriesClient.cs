@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a list of countries known to the Paddle platform, including the currency used for automatic price conversion and whether Paddle supports sales to customers there. The response is not paginated.</summary>
+/// <summary>Calls the Paddle Billing countries endpoints. Each method names the operation and path it sends.</summary>
 public interface ICountriesClient : IApiClient
 {
     /// <summary>List Paddle countries. <c>GET /countries</c>.</summary>

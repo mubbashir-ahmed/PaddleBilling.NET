@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Entity when working with reports for adjustments or adjustment line items.</summary>
-public sealed class ReportAdjustmentsCreateModel
+public sealed class ReportAdjustmentsCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
     public ReportTypeAdjustments? Type { get; set; }

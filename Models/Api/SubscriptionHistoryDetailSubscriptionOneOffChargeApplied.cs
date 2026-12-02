@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_one_off_charge_applied actions.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionOneOffChargeApplied
+public sealed class SubscriptionHistoryDetailSubscriptionOneOffChargeApplied : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionOneOffChargeAppliedAction? Action { get; set; }

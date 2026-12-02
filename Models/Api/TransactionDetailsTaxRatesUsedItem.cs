@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionDetailsTaxRatesUsedItem.</summary>
+/// <summary>An item in <see cref="TransactionDetails.TaxRatesUsed"/>.</summary>
 public sealed class TransactionDetailsTaxRatesUsedItem
 {
     /// <summary>Rate used to calculate tax for this transaction.</summary>

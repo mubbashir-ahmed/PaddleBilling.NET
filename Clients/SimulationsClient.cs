@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -18,37 +17,40 @@ public sealed class SimulationsClient : ApiClientBase, ISimulationsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingListResponse<JsonElement>> ListAsync(ListSimulationsQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingListResponse<Simulation>> ListAsync(ListSimulationsQuery? query = null, CancellationToken cancellationToken = default)
     {
         var path = ApiEndpoints.ListSimulations;
-        return GetListAsync<JsonElement>(path, query, cancellationToken);
+        return GetListAsync<Simulation>(path, query, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> CreateAsync(JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Simulation>> CreateAsync(SimulationCreate body, CancellationToken cancellationToken = default)
     {
+        if (body is null) throw new ArgumentNullException(nameof(body));
+
         var path = ApiEndpoints.CreateSimulation;
-        return PostAsync<JsonElement>(path, body, null, cancellationToken);
+        return PostAsync<Simulation>(path, body, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> GetAsync(string simulationId, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Simulation>> GetAsync(string simulationId, CancellationToken cancellationToken = default)
     {
         if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
 
         var path = ApiEndpoints.GetSimulation;
         path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
 
-        return GetAsync<JsonElement>(path, null, cancellationToken);
+        return GetAsync<Simulation>(path, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> UpdateAsync(string simulationId, JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Simulation>> UpdateAsync(string simulationId, SimulationUpdate body, CancellationToken cancellationToken = default)
     {
+        if (body is null) throw new ArgumentNullException(nameof(body));
         if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
         var path = ApiEndpoints.UpdateSimulation;
         path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
 
-        return PatchAsync<JsonElement>(path, body, null, cancellationToken);
+        return PatchAsync<Simulation>(path, body, null, cancellationToken);
     }
 }

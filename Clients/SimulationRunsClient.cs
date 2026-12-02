@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -18,29 +17,29 @@ public sealed class SimulationRunsClient : ApiClientBase, ISimulationRunsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingListResponse<JsonElement>> ListAsync(string simulationId, ListSimulationRunsQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingListResponse<SimulationRun>> ListAsync(string simulationId, ListSimulationRunsQuery? query = null, CancellationToken cancellationToken = default)
     {
         if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
 
         var path = ApiEndpoints.ListSimulationRuns;
         path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
 
-        return GetListAsync<JsonElement>(path, query, cancellationToken);
+        return GetListAsync<SimulationRun>(path, query, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> CreateAsync(string simulationId, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<SimulationRun>> CreateAsync(string simulationId, CancellationToken cancellationToken = default)
     {
         if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
 
         var path = ApiEndpoints.CreateSimulationRun;
         path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
 
-        return PostAsync<JsonElement>(path, null, null, cancellationToken);
+        return PostAsync<SimulationRun>(path, null, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> GetAsync(string simulationId, string simulationRunId, GetSimulationRunQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<SimulationRun>> GetAsync(string simulationId, string simulationRunId, GetSimulationRunQuery? query = null, CancellationToken cancellationToken = default)
     {
         if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
         if (simulationRunId is null) throw new ArgumentNullException(nameof(simulationRunId));
@@ -49,6 +48,6 @@ public sealed class SimulationRunsClient : ApiClientBase, ISimulationRunsClient
         path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
         path = path.Replace("{simulation_run_id}", Uri.EscapeDataString(simulationRunId));
 
-        return GetAsync<JsonElement>(path, query, cancellationToken);
+        return GetAsync<SimulationRun>(path, query, cancellationToken);
     }
 }

@@ -19,6 +19,9 @@ public class PaddleBillingQuery
     /// <summary>Applies header parameters, such as <c>Skip-Count</c>, to the outgoing request.</summary>
     public void ApplyHeaders(HttpRequestMessage request) => ApplyHeadersCore(request);
 
+    /// <summary>A shallow copy, so paging can set the cursor without changing the caller's query.</summary>
+    internal PaddleBillingQuery Copy() => (PaddleBillingQuery)MemberwiseClone();
+
     /// <summary>Override to append query parameters.</summary>
     protected virtual void WriteCore(QueryStringBuilder builder)
     {

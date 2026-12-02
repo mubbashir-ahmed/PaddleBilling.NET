@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -18,38 +17,40 @@ public sealed class ReportsClient : ApiClientBase, IReportsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingListResponse<JsonElement>> ListAsync(ListReportsQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingListResponse<Report>> ListAsync(ListReportsQuery? query = null, CancellationToken cancellationToken = default)
     {
         var path = ApiEndpoints.ListReports;
-        return GetListAsync<JsonElement>(path, query, cancellationToken);
+        return GetListAsync<Report>(path, query, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> CreateAsync(JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Report>> CreateAsync(ReportCreate body, CancellationToken cancellationToken = default)
     {
+        if (body is null) throw new ArgumentNullException(nameof(body));
+
         var path = ApiEndpoints.CreateReport;
-        return PostAsync<JsonElement>(path, body, null, cancellationToken);
+        return PostAsync<Report>(path, body, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> GetAsync(string reportId, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Report>> GetAsync(string reportId, CancellationToken cancellationToken = default)
     {
         if (reportId is null) throw new ArgumentNullException(nameof(reportId));
 
         var path = ApiEndpoints.GetReport;
         path = path.Replace("{report_id}", Uri.EscapeDataString(reportId));
 
-        return GetAsync<JsonElement>(path, null, cancellationToken);
+        return GetAsync<Report>(path, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<GetReportCsvData>> GetCsvAsync(string reportId, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<DownloadUrl>> GetCsvAsync(string reportId, CancellationToken cancellationToken = default)
     {
         if (reportId is null) throw new ArgumentNullException(nameof(reportId));
 
         var path = ApiEndpoints.GetReportCsv;
         path = path.Replace("{report_id}", Uri.EscapeDataString(reportId));
 
-        return GetAsync<GetReportCsvData>(path, null, cancellationToken);
+        return GetAsync<DownloadUrl>(path, null, cancellationToken);
     }
 }

@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a paginated list of adjustments. Use the query parameters to page through results.</summary>
+/// <summary>Calls the Paddle Billing adjustments endpoints. Each method names the operation and path it sends.</summary>
 public interface IAdjustmentsClient : IApiClient
 {
     /// <summary>List adjustments. <c>GET /adjustments</c>.</summary>
@@ -19,8 +19,8 @@ public interface IAdjustmentsClient : IApiClient
     Task<PaddleBillingResponse<Adjustment>> CreateAsync(AdjustmentCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>Get a PDF credit note for an adjustment. <c>GET /adjustments/{adjustment_id}/credit-note</c>.</summary>
-    /// <param name="adjustmentId">Paddle ID of the adjustment entity to work with..</param>
+    /// <param name="adjustmentId">Paddle ID of the adjustment entity to work with.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
-    Task<PaddleBillingResponse<AdjustmentCreditNotePdf>> GetCreditNoteAsync(string adjustmentId, GetAdjustmentCreditNoteQuery? query = null, CancellationToken cancellationToken = default);
+    Task<PaddleBillingResponse<DownloadUrl>> GetCreditNoteAsync(string adjustmentId, GetAdjustmentCreditNoteQuery? query = null, CancellationToken cancellationToken = default);
 }

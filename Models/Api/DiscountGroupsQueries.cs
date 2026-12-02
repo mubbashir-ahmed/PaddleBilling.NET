@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /discount-groups</c>.</summary>
-public sealed class ListDiscountGroupsQuery : PaddleBillingQuery
+public sealed class ListDiscountGroupsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }

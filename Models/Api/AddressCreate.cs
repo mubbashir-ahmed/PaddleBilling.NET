@@ -28,7 +28,7 @@ public sealed class AddressCreate
     public string? Region { get; set; }
 
     /// <summary>Supported two-letter ISO 3166-1 alpha-2 country code for this address.</summary>
-    public JsonElement? CountryCode { get; set; }
+    public CountryCode? CountryCode { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }

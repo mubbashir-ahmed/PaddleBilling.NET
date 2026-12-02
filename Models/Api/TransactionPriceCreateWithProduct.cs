@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionPriceCreateWithProduct.</summary>
+/// <summary>A non-catalog price for a non-catalog product, sent with a transaction or subscription item.</summary>
 public sealed class TransactionPriceCreateWithProduct
 {
     /// <summary>Internal description for this price, not shown to customers. Typically notes for your team.</summary>

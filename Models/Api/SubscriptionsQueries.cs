@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /subscriptions</c>.</summary>
-public sealed class ListSubscriptionsQuery : PaddleBillingQuery
+public sealed class ListSubscriptionsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -18,7 +18,7 @@ public sealed class ListSubscriptionsQuery : PaddleBillingQuery
     public IReadOnlyList<string>? AddressId { get; set; }
 
     /// <summary>Return entities that match the specified collection mode.</summary>
-    public CollectionModeQuery? CollectionMode { get; set; }
+    public CollectionMode? CollectionMode { get; set; }
 
     /// <summary>Return entities related to the specified customer. Use a comma-separated list to specify multiple customer IDs.</summary>
     public IReadOnlyList<string>? CustomerId { get; set; }

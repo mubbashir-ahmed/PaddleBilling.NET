@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Three-letter code for the country. Typically an ISO 3166-1 alpha-3 code, though Paddle uses a small number of codes that ISO doesn't currently assign.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<CountryCodeIso3>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<CountryCodeIso3>))]
 public enum CountryCodeIso3
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Aruba</summary>
     [JsonStringEnumMemberName("ABW")]
     ABW,

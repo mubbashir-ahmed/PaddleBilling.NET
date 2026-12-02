@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>When the subscription cancellation took effect.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionHistoryCanceledEffectiveFrom>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionHistoryCanceledEffectiveFrom>))]
 public enum SubscriptionHistoryCanceledEffectiveFrom
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>The subscription was canceled immediately.</summary>
     [JsonStringEnumMemberName("immediately")]
     Immediately,

@@ -35,6 +35,12 @@ public sealed class PaddleBillingListResponse<T>
     /// <summary><c>meta.pagination.next</c>. Present even when <see cref="HasMore"/> is false.</summary>
     public string? Next { get; }
 
+    /// <summary>
+    /// The <c>after</c> cursor from <see cref="Next"/>. Set it as the query's <c>After</c> to get the next page,
+    /// or use a <c>ListAll…Async</c> method to page automatically. <c>null</c> when <see cref="Next"/> has no cursor.
+    /// </summary>
+    public string? NextCursor => ParseCursor(Next);
+
     /// <summary><c>meta.pagination.has_more</c>.</summary>
     public bool HasMore { get; }
 
@@ -42,4 +48,30 @@ public sealed class PaddleBillingListResponse<T>
     /// <c>meta.pagination.estimated_total</c>. <c>-1</c> means the count was skipped.
     /// </summary>
     public int? EstimatedTotal { get; }
+
+    private static string? ParseCursor(string? next)
+    {
+        if (string.IsNullOrEmpty(next))
+        {
+            return null;
+        }
+
+        var start = next!.IndexOf('?');
+        if (start < 0)
+        {
+            return null;
+        }
+
+        foreach (var pair in next.Substring(start + 1).Split('&'))
+        {
+            var separator = pair.IndexOf('=');
+            if (separator > 0 && pair.Substring(0, separator) == "after")
+            {
+                var value = Uri.UnescapeDataString(pair.Substring(separator + 1));
+                return value.Length == 0 ? null : value;
+            }
+        }
+
+        return null;
+    }
 }

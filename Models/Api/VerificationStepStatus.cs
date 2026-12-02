@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Status of the verification step. Steps are created as pending initially, then move through in_progress and in_review states as Paddle processes each step.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<VerificationStepStatus>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<VerificationStepStatus>))]
 public enum VerificationStepStatus
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>This step hasn't started yet.</summary>
     [JsonStringEnumMemberName("pending")]
     Pending,

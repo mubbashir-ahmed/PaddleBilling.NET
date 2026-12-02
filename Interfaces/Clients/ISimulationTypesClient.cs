@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a list of simulation types (events and scenarios) that you can choose from when creating simulations.</summary>
+/// <summary>Calls the Paddle Billing simulation types endpoints. Each method names the operation and path it sends.</summary>
 public interface ISimulationTypesClient : IApiClient
 {
     /// <summary>List simulation types. <c>GET /simulation-types</c>.</summary>

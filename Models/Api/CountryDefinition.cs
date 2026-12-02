@@ -7,7 +7,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class CountryDefinition
 {
     /// <summary>Two-letter code for the country. Typically an ISO 3166-1 alpha-2 code, though Paddle uses a small number of codes that ISO doesn't currently assign.</summary>
-    public JsonElement? Iso { get; set; }
+    public CountryCode? Iso { get; set; }
 
     /// <summary>Three-letter code for the country. Typically an ISO 3166-1 alpha-3 code, though Paddle uses a small number of codes that ISO doesn't currently assign.</summary>
     public CountryCodeIso3? Iso3 { get; set; }

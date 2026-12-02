@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Type of report.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ReportTypeTransactions>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ReportTypeTransactions>))]
 public enum ReportTypeTransactions
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Transactions reports contain information about revenue received, past due invoices, draft and issued invoices, and canceled transactions.</summary>
     [JsonStringEnumMemberName("transactions")]
     Transactions,

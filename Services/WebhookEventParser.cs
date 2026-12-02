@@ -79,7 +79,17 @@ public sealed partial class WebhookEventParser : IWebhookEventParser
         TData? data = default;
         if (payload.Data.ValueKind is not (JsonValueKind.Undefined or JsonValueKind.Null))
         {
-            data = payload.Data.Deserialize<TData>(PaddleBillingJsonOptions.Default);
+            try
+            {
+                data = payload.Data.Deserialize<TData>(PaddleBillingJsonOptions.Default);
+            }
+            catch (JsonException ex)
+            {
+                throw new PaddleBillingException(
+                    $"The '{payload.EventType}' webhook (event '{payload.EventId}') was verified, but its 'data' " +
+                    $"could not be read as {typeof(TData).Name}.",
+                    ex);
+            }
         }
 
         return new TEvent

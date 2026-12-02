@@ -42,7 +42,7 @@ public sealed class SubscriptionTransactionIncludesAdjustmentsItem
     /// <summary>Breakdown of how this adjustment affects your payout balance.</summary>
     public AdjustmentPayoutTotals? PayoutTotals { get; set; }
 
-    /// <summary>tax_rates_used</summary>
+    /// <summary>Tax rates used to calculate tax, with the totals for each rate.</summary>
     public IReadOnlyList<SubscriptionTransactionIncludesAdjustmentsItemTaxRatesUsedItem>? TaxRatesUsed { get; set; }
 
     /// <summary>RFC 3339 datetime string of when this entity was created. Set automatically by Paddle.</summary>

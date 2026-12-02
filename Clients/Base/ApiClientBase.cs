@@ -12,7 +12,7 @@ namespace PaddleBilling.NET.Clients.Base;
 
 /// <summary>
 /// Shared HTTP plumbing for every resource client: query strings, JSON envelopes,
-/// file downloads, and typed errors. Resource clients call these helpers instead of
+/// and typed errors. Resource clients call these helpers instead of
 /// <see cref="HttpClient"/> directly.
 /// </summary>
 public abstract class ApiClientBase : IApiClient
@@ -85,32 +85,6 @@ public abstract class ApiClientBase : IApiClient
         CancellationToken cancellationToken)
         => SendListAsync<T>(HttpMethod.Post, requestUri, query, body, cancellationToken);
 
-    /// <summary>Downloads a file response (PDF, CSV, or other non-JSON body).</summary>
-    protected async Task<PaddleBillingFile> GetFileAsync(
-        string requestUri,
-        PaddleBillingQuery? query,
-        CancellationToken cancellationToken)
-    {
-        using var response = await SendRawAsync(HttpMethod.Get, requestUri, query, body: null, cancellationToken)
-            .ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-
-#if NET10_0_OR_GREATER
-        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken).ConfigureAwait(false);
-#else
-        var bytes = await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
-#endif
-        var contentType = response.Content.Headers.ContentType?.MediaType;
-        var fileName = response.Content.Headers.ContentDisposition?.FileNameStar
-            ?? response.Content.Headers.ContentDisposition?.FileName;
-        if (fileName is not null)
-        {
-            fileName = fileName.Trim().Trim('"');
-        }
-
-        return new PaddleBillingFile(bytes, contentType, fileName);
-    }
-
     /// <summary>Translates a non-success response into a typed exception.</summary>
     protected static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
@@ -144,7 +118,7 @@ public abstract class ApiClientBase : IApiClient
             HttpStatusCode.Conflict =>
                 new PaddleBillingConflictException(message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
             (HttpStatusCode)429 =>
-                new PaddleBillingRateLimitException(message, response.Headers.RetryAfter?.Delta, body, requestId, error.Type, error.Code, error.DocumentationUrl),
+                new PaddleBillingRateLimitException(message, ReadRetryAfter(response), body, requestId, error.Type, error.Code, error.DocumentationUrl),
             _ => new PaddleBillingApiException(response.StatusCode, message, body, requestId, error.Type, error.Code, error.DocumentationUrl),
         };
     }
@@ -314,6 +288,24 @@ public abstract class ApiClientBase : IApiClient
         }
 
         return requestId.GetString();
+    }
+
+    /// <summary>Reads <c>Retry-After</c> as either a number of seconds or an HTTP date.</summary>
+    private static TimeSpan? ReadRetryAfter(HttpResponseMessage response)
+    {
+        var retryAfter = response.Headers.RetryAfter;
+        if (retryAfter?.Delta is { } delta)
+        {
+            return delta;
+        }
+
+        if (retryAfter?.Date is { } date)
+        {
+            var wait = date - DateTimeOffset.UtcNow;
+            return wait > TimeSpan.Zero ? wait : TimeSpan.Zero;
+        }
+
+        return null;
     }
 
     private static string? ReadHeaderRequestId(HttpResponseMessage response)

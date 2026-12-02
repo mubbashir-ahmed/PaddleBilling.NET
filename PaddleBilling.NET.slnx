@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="PaddleBilling.NET.csproj" />
+  <Project Path="PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj" />
   <Project Path="tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj" />
 </Solution>

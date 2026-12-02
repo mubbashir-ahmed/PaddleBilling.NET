@@ -39,13 +39,21 @@ public sealed class SubscriptionUpdate
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<BillingDetailsUpdate>? BillingDetails { get; set; }
 
-    /// <summary>Change that's scheduled to be applied to a subscription. When updating, you may only set to null to remove a scheduled change. Use the pause subscription, cancel subscription, and resume subscription operations to create scheduled changes.</summary>
+    /// <summary>
+    /// Set to <c>true</c> to remove the change that's scheduled for this subscription (sent as <c>scheduled_change: null</c>).
+    /// Paddle only lets you clear a scheduled change here. Use the pause, cancel, and resume operations to create one.
+    /// </summary>
+    [JsonIgnore]
+    public bool RemoveScheduledChange { get; set; }
+
+    [JsonInclude]
+    [JsonPropertyName("scheduled_change")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<JsonElement>? ScheduledChange { get; set; }
+    internal Optional<object>? ScheduledChangeValue => RemoveScheduledChange ? Optional<object>.Null : null;
 
     /// <summary>List of items on this subscription. Only recurring items may be added. Send the complete list of items that should be on this subscription, including existing items to retain.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<IReadOnlyList<JsonElement>>? Items { get; set; }
+    public Optional<IReadOnlyList<SubscriptionUpdateItem>>? Items { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

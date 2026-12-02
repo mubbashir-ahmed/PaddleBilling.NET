@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SimulationConfigEntitiesSubscriptionCreationItemsItemsItem.</summary>
+/// <summary>An item in <see cref="SimulationConfigEntitiesSubscriptionCreationItems.Items"/>.</summary>
 public sealed class SimulationConfigEntitiesSubscriptionCreationItemsItemsItem
 {
     /// <summary>Quantity to bill for.</summary>

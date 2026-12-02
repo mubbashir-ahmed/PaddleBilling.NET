@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a paginated list of verifications. Use the query parameters to page through results. Filter by verification_type=onboarding and use the returned verification's status to check whether your account is ready for live payments or needs action.</summary>
+/// <summary>Calls the Paddle Billing verifications endpoints. Each method names the operation and path it sends.</summary>
 public interface IVerificationsClient : IApiClient
 {
     /// <summary>List verifications. <c>GET /verifications</c>.</summary>

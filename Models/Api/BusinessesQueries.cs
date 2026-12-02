@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /customers/{customer_id}/businesses</c>.</summary>
-public sealed class ListBusinessesQuery : PaddleBillingQuery
+public sealed class ListBusinessesQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -18,7 +18,7 @@ public sealed class ListBusinessesQuery : PaddleBillingQuery
     public string? OrderBy { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<StatusQuery>? Status { get; set; }
+    public IReadOnlyList<Status>? Status { get; set; }
 
     /// <summary>Return entities that match a search query. Searches all fields, including contacts, except status, created_at, and updated_at.</summary>
     public string? Search { get; set; }

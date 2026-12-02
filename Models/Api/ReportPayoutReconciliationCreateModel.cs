@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Entity when working with a reconciliation report.</summary>
-public sealed class ReportPayoutReconciliationCreateModel
+public sealed class ReportPayoutReconciliationCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
     public ReportTypePayoutReconciliation? Type { get; set; }

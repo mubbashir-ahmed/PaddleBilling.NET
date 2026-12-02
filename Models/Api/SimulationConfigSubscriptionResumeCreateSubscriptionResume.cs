@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
@@ -10,5 +9,5 @@ public sealed class SimulationConfigSubscriptionResumeCreateSubscriptionResume
     public SimulationConfigSubscriptionResumeCreateSubscriptionResumeEntities? Entities { get; set; }
 
     /// <summary>Options that determine which webhooks are sent as part of a simulation.</summary>
-    public JsonElement? Options { get; set; }
+    public SimulationConfigOptionsPaymentCreate? Options { get; set; }
 }

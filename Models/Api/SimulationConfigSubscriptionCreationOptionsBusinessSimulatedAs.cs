@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SimulationConfigSubscriptionCreationOptionsBusinessSimulatedAs.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SimulationConfigSubscriptionCreationOptionsBusinessSimulatedAs>))]
+/// <summary>How the business is simulated in a subscription creation simulation.</summary>
+[JsonConverter(typeof(PaddleBillingEnumConverter<SimulationConfigSubscriptionCreationOptionsBusinessSimulatedAs>))]
 public enum SimulationConfigSubscriptionCreationOptionsBusinessSimulatedAs
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Simulates as if no business is provided.</summary>
     [JsonStringEnumMemberName("not_provided")]
     NotProvided,

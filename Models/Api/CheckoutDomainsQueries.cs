@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /checkout-domains</c>.</summary>
-public sealed class ListCheckoutDomainsQuery : PaddleBillingQuery
+public sealed class ListCheckoutDomainsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -21,7 +21,7 @@ public sealed class ListCheckoutDomainsQuery : PaddleBillingQuery
     public string? OrderBy { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<CheckoutDomainApprovalStatusQuery>? Status { get; set; }
+    public IReadOnlyList<CheckoutDomainApprovalStatus>? Status { get; set; }
 
     /// <summary>Set to true to skip the count query on list operations. When set, meta.pagination.estimated_total returns -1 instead of an exact count.</summary>
     public string? SkipCount { get; set; }

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Represents a simulation entity for a single event when creating.</summary>
-public sealed class SimulationStandardEventsCreate
+public sealed class SimulationStandardEventsCreate : SimulationCreate
 {
     /// <summary>Paddle ID of the notification setting where this simulation is sent, prefixed with ntfset_.</summary>
     public string? NotificationSettingId { get; set; }

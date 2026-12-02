@@ -4,7 +4,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class TransactionDetails
 {
     /// <summary>List of tax rates applied for this transaction.</summary>
-    public IReadOnlyList<TransactionDetailsTaxRatesUsedItem2>? TaxRatesUsed { get; set; }
+    public IReadOnlyList<TransactionDetailsTaxRatesUsedItem>? TaxRatesUsed { get; set; }
 
     /// <summary>Breakdown of the total for a transaction. These numbers can be negative when dealing with subscription updates that result in credit.</summary>
     public TransactionTotals? Totals { get; set; }

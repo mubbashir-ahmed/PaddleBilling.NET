@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Tax category for this product. Used for charging the correct rate of tax. Selected tax category must be enabled on your Paddle account.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<TaxCategory>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<TaxCategory>))]
 public enum TaxCategory
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Non-customizable digital files or media (not software) acquired with an up front payment that can be accessed without any physical product being delivered.</summary>
     [JsonStringEnumMemberName("digital-goods")]
     DigitalGoods,

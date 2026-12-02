@@ -16,7 +16,7 @@ public sealed class ListExploreMetricEntitiesQuery : PaddleBillingQuery
 }
 
 /// <summary>Query parameters for <c>POST /metrics/explore</c>.</summary>
-public sealed class RunExploreMetricsQueryQuery : PaddleBillingQuery
+public sealed class RunExploreMetricsQueryQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Pagination cursor from the previous response's meta.pagination.next. Omit for the first page. Send the same request body with it: a cursor that doesn't match the body you send is rejected with invalid_cursor.</summary>
     public string? After { get; set; }

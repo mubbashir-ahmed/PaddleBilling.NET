@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Used to filter subscription history entries by action type.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionHistoryActionQuery>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionHistoryActionQuery>))]
 public enum SubscriptionHistoryActionQuery
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Return history entries where the action is subscription_activated. The subscription's status became active.</summary>
     [JsonStringEnumMemberName("subscription_activated")]
     SubscriptionActivated,

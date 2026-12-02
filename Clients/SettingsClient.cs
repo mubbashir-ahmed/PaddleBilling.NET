@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -114,17 +113,19 @@ public sealed class SettingsClient : ApiClientBase, ISettingsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> GetCurrencyConversionsAsync(CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<IReadOnlyDictionary<string, CurrencyConversion>>> GetCurrencyConversionsAsync(CancellationToken cancellationToken = default)
     {
         var path = ApiEndpoints.GetCurrencyConversions;
-        return GetAsync<JsonElement>(path, null, cancellationToken);
+        return GetAsync<IReadOnlyDictionary<string, CurrencyConversion>>(path, null, cancellationToken);
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<JsonElement>> UpdateCurrencyConversionsAsync(JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<IReadOnlyDictionary<string, CurrencyConversion>>> UpdateCurrencyConversionsAsync(IReadOnlyDictionary<string, CurrencyConversionUpdate> body, CancellationToken cancellationToken = default)
     {
+        if (body is null) throw new ArgumentNullException(nameof(body));
+
         var path = ApiEndpoints.UpdateCurrencyConversions;
-        return PatchAsync<JsonElement>(path, body, null, cancellationToken);
+        return PatchAsync<IReadOnlyDictionary<string, CurrencyConversion>>(path, body, null, cancellationToken);
     }
 
     /// <inheritdoc />

@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>How Paddle should handle proration calculation for changes made to a subscription or its items. Required when making changes that impact billing. For automatically-collected subscriptions, responses may take longer than usual if a proration billing mode that collects for payment immediately is used.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionUpdateProrationBillingMode>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionUpdateProrationBillingMode>))]
 public enum SubscriptionUpdateProrationBillingMode
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Paddle calculates the prorated amount for the subscription changes based on the current billing cycle, then creates a transaction to collect immediately.</summary>
     [JsonStringEnumMemberName("prorated_immediately")]
     ProratedImmediately,

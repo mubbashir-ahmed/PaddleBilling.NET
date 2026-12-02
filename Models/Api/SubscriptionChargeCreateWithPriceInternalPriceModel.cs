@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionChargeCreateWithPriceInternalPriceModel.</summary>
+/// <summary>Value of <see cref="SubscriptionChargeCreateWithPriceModel.Price"/>.</summary>
 public sealed class SubscriptionChargeCreateWithPriceInternalPriceModel
 {
     /// <summary>Paddle ID for the product that this price is for, prefixed with pro_.</summary>

@@ -43,7 +43,7 @@ public class ResilienceExtensionsTests
     }
 
     [Fact]
-    public void ResourceClientNames_covers_every_resource_client_interface()
+    public void HttpClientNames_covers_every_resource_client_interface()
     {
         var resourceInterfaces = typeof(IPaddleBillingClient).Assembly
             .GetExportedTypes()
@@ -53,6 +53,6 @@ public class ResilienceExtensionsTests
             .Select(type => type.Name)
             .ToArray();
 
-        ServiceCollectionExtensions.ResourceClientNames.Should().BeEquivalentTo(resourceInterfaces);
+        ServiceCollectionExtensions.HttpClientNames.Should().BeEquivalentTo(resourceInterfaces);
     }
 }

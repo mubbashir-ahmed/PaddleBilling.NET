@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>ReportFilterAdjustmentsName.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ReportFilterAdjustmentsName>))]
+/// <summary>Value of <see cref="ReportAdjustmentsCreateModelFiltersItem.Name"/>.</summary>
+[JsonConverter(typeof(PaddleBillingEnumConverter<ReportFilterAdjustmentsName>))]
 public enum ReportFilterAdjustmentsName
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Filter by adjustment action. Pass an array of strings containing any valid value for the action field against an adjustment.</summary>
     [JsonStringEnumMemberName("action")]
     Action,

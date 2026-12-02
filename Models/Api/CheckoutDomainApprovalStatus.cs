@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Approval status of this checkout domain. Checkout domains are created as pending_review. It can be pending_review, approved, rejected, in_review, or action_required.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<CheckoutDomainApprovalStatus>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<CheckoutDomainApprovalStatus>))]
 public enum CheckoutDomainApprovalStatus
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Domain is newly added and is pending review.</summary>
     [JsonStringEnumMemberName("pending_review")]
     PendingReview,

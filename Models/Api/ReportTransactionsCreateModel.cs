@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Entity when working with reports for transaction or transaction line items.</summary>
-public sealed class ReportTransactionsCreateModel
+public sealed class ReportTransactionsCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
     public ReportTypeTransactions? Type { get; set; }

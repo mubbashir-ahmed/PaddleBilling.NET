@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Add a catalog item to a transaction. In this case, the product and price that you're billing for exist in your product catalog in Paddle.</summary>
-public sealed class TransactionItemCreateWithPriceId
+public sealed class TransactionItemCreateWithPriceId : TransactionItemCreate
 {
     /// <summary>Quantity of this item on the transaction.</summary>
     public int? Quantity { get; set; }

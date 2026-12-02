@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a paginated list of prices. Use the query parameters to page through results. By default, Paddle returns prices that are active. Use the status query parameter to return prices that are archived. Use the include parameter to include the related product entity in the response.</summary>
+/// <summary>Calls the Paddle Billing prices endpoints. Each method names the operation and path it sends.</summary>
 public interface IPricesClient : IApiClient
 {
     /// <summary>List prices. <c>GET /prices</c>.</summary>
@@ -19,13 +19,13 @@ public interface IPricesClient : IApiClient
     Task<PaddleBillingResponse<Price>> CreateAsync(PriceCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>Get a price. <c>GET /prices/{price_id}</c>.</summary>
-    /// <param name="priceId">Paddle ID of the price entity to work with..</param>
+    /// <param name="priceId">Paddle ID of the price entity to work with.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<PriceWithProductCollectionIncludes>> GetAsync(string priceId, GetPriceQuery? query = null, CancellationToken cancellationToken = default);
 
     /// <summary>Update a price. <c>PATCH /prices/{price_id}</c>.</summary>
-    /// <param name="priceId">Paddle ID of the price entity to work with..</param>
+    /// <param name="priceId">Paddle ID of the price entity to work with.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<Price>> UpdateAsync(string priceId, PriceUpdate body, CancellationToken cancellationToken = default);

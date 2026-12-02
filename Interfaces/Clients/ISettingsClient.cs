@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns the balance currency settings for your account. Includes the currency that your Paddle balance is held in and paid out from (primary), the currency that you'd like it to be held in instead (preferred), and the currencies enabled for your account (enabled).</summary>
+/// <summary>Calls the Paddle Billing settings endpoints. Each method names the operation and path it sends.</summary>
 public interface ISettingsClient : IApiClient
 {
     /// <summary>Get balance currency settings. <c>GET /settings/balance-currency</c>.</summary>
@@ -65,12 +64,12 @@ public interface ISettingsClient : IApiClient
 
     /// <summary>Get currency conversion settings. <c>GET /settings/currency-conversions</c>.</summary>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
-    Task<PaddleBillingResponse<JsonElement>> GetCurrencyConversionsAsync(CancellationToken cancellationToken = default);
+    Task<PaddleBillingResponse<IReadOnlyDictionary<string, CurrencyConversion>>> GetCurrencyConversionsAsync(CancellationToken cancellationToken = default);
 
     /// <summary>Update currency conversion settings. <c>PATCH /settings/currency-conversions</c>.</summary>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
-    Task<PaddleBillingResponse<JsonElement>> UpdateCurrencyConversionsAsync(JsonElement body, CancellationToken cancellationToken = default);
+    Task<PaddleBillingResponse<IReadOnlyDictionary<string, CurrencyConversion>>> UpdateCurrencyConversionsAsync(IReadOnlyDictionary<string, CurrencyConversionUpdate> body, CancellationToken cancellationToken = default);
 
     /// <summary>Get statement descriptor settings. <c>GET /settings/statement-descriptor</c>.</summary>
     /// <param name="cancellationToken">A token that can cancel the request.</param>

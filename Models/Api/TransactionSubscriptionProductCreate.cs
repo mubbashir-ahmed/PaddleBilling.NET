@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionSubscriptionProductCreate.</summary>
+/// <summary>A non-catalog product, sent with a non-catalog price.</summary>
 public sealed class TransactionSubscriptionProductCreate
 {
     /// <summary>Name of this product.</summary>
@@ -16,7 +16,7 @@ public sealed class TransactionSubscriptionProductCreate
     public TaxCategory? TaxCategory { get; set; }
 
     /// <summary>Image for this product. Included in the checkout and on some customer documents.</summary>
-    public JsonElement? ImageUrl { get; set; }
+    public string? ImageUrl { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }

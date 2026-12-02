@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_created actions.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionCreated
+public sealed class SubscriptionHistoryDetailSubscriptionCreated : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionCreatedAction? Action { get; set; }

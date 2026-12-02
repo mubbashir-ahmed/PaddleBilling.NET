@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>ErrorItem.</summary>
+/// <summary>A field-level validation error from Paddle.</summary>
 public sealed class ErrorItem
 {
     /// <summary>Field where validation error occurred.</summary>

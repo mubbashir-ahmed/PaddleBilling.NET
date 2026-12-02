@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionIncludesAdjustmentsItemItemsItem.</summary>
+/// <summary>An item in <see cref="TransactionIncludesAdjustmentsItem.Items"/>.</summary>
 public sealed class TransactionIncludesAdjustmentsItemItemsItem
 {
     /// <summary>Unique Paddle ID for this adjustment item, prefixed with adjitm_.</summary>

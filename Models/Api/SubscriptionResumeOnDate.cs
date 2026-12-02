@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionResumeOnDate.</summary>
-public sealed class SubscriptionResumeOnDate
+/// <summary>Resumes a paused subscription on a date.</summary>
+public sealed class SubscriptionResumeOnDate : SubscriptionResume
 {
     /// <summary>When this scheduled change should take effect from. RFC 3339 datetime string of when the subscription should resume. Valid where subscriptions are active with a scheduled change to pause, or where they have the status of paused.</summary>
     public DateTimeOffset? EffectiveFrom { get; set; }

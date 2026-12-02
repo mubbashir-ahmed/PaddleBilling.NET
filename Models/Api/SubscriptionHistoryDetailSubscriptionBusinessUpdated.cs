@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_business_updated actions.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionBusinessUpdated
+public sealed class SubscriptionHistoryDetailSubscriptionBusinessUpdated : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionBusinessUpdatedAction? Action { get; set; }

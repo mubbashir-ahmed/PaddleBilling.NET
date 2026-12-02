@@ -33,7 +33,7 @@ public sealed class AddressUpdate
 
     /// <summary>Supported two-letter ISO 3166-1 alpha-2 country code for this address.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<JsonElement>? CountryCode { get; set; }
+    public Optional<CountryCode>? CountryCode { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

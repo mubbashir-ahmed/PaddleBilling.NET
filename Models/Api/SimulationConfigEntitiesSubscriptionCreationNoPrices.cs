@@ -1,10 +1,9 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Configuration resources for subscription creation simulations</summary>
-public sealed class SimulationConfigEntitiesSubscriptionCreationNoPrices
+public sealed class SimulationConfigEntitiesSubscriptionCreationNoPrices : SimulationConfigEntitiesSubscriptionCreationCreate
 {
     /// <summary>Unique Paddle ID for this customer entity, prefixed with ctm_.</summary>
     public string? CustomerId { get; set; }
@@ -20,10 +19,4 @@ public sealed class SimulationConfigEntitiesSubscriptionCreationNoPrices
 
     /// <summary>Unique Paddle ID for this discount, prefixed with dsc_.</summary>
     public string? DiscountId { get; set; }
-
-    /// <summary>Items for the simulated subscription. Only existing products and prices can be simulated. Non-catalog items are not supported</summary>
-    public JsonElement? Items { get; set; }
-
-    /// <summary>Paddle ID of an existing transaction. Simulates passing a transaction ID to Paddle.js.</summary>
-    public JsonElement? TransactionId { get; set; }
 }

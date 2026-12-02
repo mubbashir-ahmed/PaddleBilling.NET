@@ -4,7 +4,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class TransactionPreviewDetails
 {
     /// <summary>List of tax rates applied to this transaction preview.</summary>
-    public IReadOnlyList<TransactionPreviewDetailsTaxRatesUsedItem2>? TaxRatesUsed { get; set; }
+    public IReadOnlyList<TransactionPreviewDetailsTaxRatesUsedItem>? TaxRatesUsed { get; set; }
 
     /// <summary>Breakdown of the total for a transaction preview. fee and earnings always return null for transaction previews.</summary>
     public TransactionTotals? Totals { get; set; }

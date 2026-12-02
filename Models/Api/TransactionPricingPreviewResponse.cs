@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionPricingPreviewResponse.</summary>
+/// <summary>Prices calculated by <see cref="PaddleBilling.NET.Interfaces.Clients.IPricingPreviewClient.PreviewPricesAsync"/>.</summary>
 public sealed class TransactionPricingPreviewResponse
 {
     /// <summary>Unique Paddle ID for this customer entity, prefixed with ctm_.</summary>
@@ -27,6 +27,6 @@ public sealed class TransactionPricingPreviewResponse
     /// <summary>Calculated totals for a price preview, including discounts, tax, and currency conversion.</summary>
     public TransactionPricingPreviewDetails? Details { get; set; }
 
-    /// <summary>available_payment_methods</summary>
+    /// <summary>Payment methods available for this preview, based on the customer's location and currency.</summary>
     public IReadOnlyList<TransactionPricingPreviewResponseAvailablePaymentMethodsItem>? AvailablePaymentMethods { get; set; }
 }

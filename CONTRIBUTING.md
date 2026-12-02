@@ -36,6 +36,20 @@ Thanks for helping improve this unofficial .NET SDK for the Paddle Billing API.
 
 ---
 
+## Keeping up with the Paddle API
+
+Models and clients are maintained by hand against [Paddle's OpenAPI spec](https://github.com/PaddleHQ/paddle-openapi/blob/main/v1/openapi.yaml).
+`tests/PaddleBilling.NET.Tests/Fixtures` holds every operation and webhook example from that spec:
+
+- `operations.json`: method, path, status, and example response for each operation. `EveryOperationTests` calls every client method against these and fails if an operation has no client method, a method calls an undocumented path, or an example doesn't deserialize.
+- `webhooks.json`: an example payload for each webhook event. `WebhookExampleTests` fails if an event doesn't parse into a typed event.
+
+When Paddle changes the spec, refresh both files from it, run the tests, and add or update models until they pass.
+
+Enums use `PaddleBillingEnumConverter`, so every enum needs an `Unrecognized = 0` member and `[JsonStringEnumMemberName]` on each value.
+
+---
+
 ## Reporting bugs
 
 Open an issue with:

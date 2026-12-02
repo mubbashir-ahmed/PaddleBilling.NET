@@ -18,9 +18,10 @@ public static class ServiceCollectionExtensions
 {
     /// <summary>
     /// The <see cref="HttpClient"/> names under which the SDK registers its typed resource clients.
-    /// A typed client's name is its interface name.
+    /// A typed client's name is its interface name, for example <c>IProductsClient</c>. Use these to add your own
+    /// handlers with <c>services.AddHttpClient(name)</c>; <c>PaddleBilling.NET.Resilience</c> uses them too.
     /// </summary>
-    internal static IReadOnlyList<string> ResourceClientNames => GeneratedResourceClients.Names;
+    public static IReadOnlyList<string> HttpClientNames => GeneratedResourceClients.Names;
 
     /// <summary>
     /// Registers the SDK with options bound from <see cref="IConfiguration"/>.

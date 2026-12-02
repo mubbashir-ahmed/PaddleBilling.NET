@@ -27,7 +27,7 @@ public sealed class TransactionCreate
     /// <summary>Supported three-letter ISO 4217 currency code.</summary>
     public CurrencyCode? CurrencyCode { get; set; }
 
-    /// <summary>origin</summary>
+    /// <summary>How this transaction was created.</summary>
     public TransactionOrigin? Origin { get; set; }
 
     /// <summary>Unique Paddle ID for this subscription entity, prefixed with sub_.</summary>
@@ -55,7 +55,7 @@ public sealed class TransactionCreate
     public TimePeriod? BillingPeriod { get; set; }
 
     /// <summary>List of items to charge for. You can charge for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can charge for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to charge for a non-catalog product.</summary>
-    public IReadOnlyList<JsonElement>? Items { get; set; }
+    public IReadOnlyList<TransactionItemCreate>? Items { get; set; }
 
     /// <summary>Calculated totals for a transaction, including proration, discounts, tax, and currency conversion. Considered the source of truth for totals on a transaction.</summary>
     public TransactionDetails? Details { get; set; }

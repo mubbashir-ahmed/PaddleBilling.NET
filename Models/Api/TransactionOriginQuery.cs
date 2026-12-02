@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionOriginQuery.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<TransactionOriginQuery>))]
+/// <summary>An item in <see cref="PaddleBilling.NET.Models.Requests.ListTransactionsQuery.Origin"/>.</summary>
+[JsonConverter(typeof(PaddleBillingEnumConverter<TransactionOriginQuery>))]
 public enum TransactionOriginQuery
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Return transactions where the origin is api. Returned transactions were created by the Paddle API.</summary>
     [JsonStringEnumMemberName("api")]
     Api,

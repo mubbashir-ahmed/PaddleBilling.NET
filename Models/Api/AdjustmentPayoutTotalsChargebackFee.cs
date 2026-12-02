@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>AdjustmentPayoutTotalsChargebackFee.</summary>
+/// <summary>Value of <see cref="AdjustmentPayoutTotals.ChargebackFee"/>.</summary>
 public sealed class AdjustmentPayoutTotalsChargebackFee
 {
     /// <summary>Chargeback fee converted into the payout currency.</summary>

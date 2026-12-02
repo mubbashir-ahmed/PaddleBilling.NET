@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Kind of change that's scheduled to be applied to this subscription.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionScheduledChangeAction>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionScheduledChangeAction>))]
 public enum SubscriptionScheduledChangeAction
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Subscription is scheduled to cancel. Its status changes to canceled on the effective_at date.</summary>
     [JsonStringEnumMemberName("cancel")]
     Cancel,

@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Type of Korean payment method used to pay. Deprecated - use top-level type objects instead.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<KoreaLocalUnderlyingPaymentMethodType>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<KoreaLocalUnderlyingPaymentMethodType>))]
 public enum KoreaLocalUnderlyingPaymentMethodType
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>BC Card (BCard), a kind of card issued in Korea. (비씨카드)</summary>
     [JsonStringEnumMemberName("bc")]
     Bc,

@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Why the entry was created. Only applicable to certain actions; null otherwise.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SubscriptionHistoryReason>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<SubscriptionHistoryReason>))]
 public enum SubscriptionHistoryReason
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>The subscription was a cardless trial and was automatically canceled because no payment method was added. Relates to subscription_canceled actions.</summary>
     [JsonStringEnumMemberName("cardless_trial_ended")]
     CardlessTrialEnded,

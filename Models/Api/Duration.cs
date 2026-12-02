@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>Duration.</summary>
+/// <summary>A length of time, as an interval and a frequency. Used for billing cycles and payment terms.</summary>
 public sealed class Duration
 {
     /// <summary>Unit of time.</summary>

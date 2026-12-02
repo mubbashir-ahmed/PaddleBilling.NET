@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /transactions</c>.</summary>
-public sealed class ListTransactionsQuery : PaddleBillingQuery
+public sealed class ListTransactionsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Include related entities in the response. Use a comma-separated list to specify multiple entities.</summary>
     public IReadOnlyList<TransactionIncludeQuery>? Include { get; set; }
@@ -18,7 +18,7 @@ public sealed class ListTransactionsQuery : PaddleBillingQuery
     public DateTimeFilter? BilledAt { get; set; }
 
     /// <summary>Return entities that match the specified collection mode.</summary>
-    public CollectionMode2? CollectionMode { get; set; }
+    public CollectionMode? CollectionMode { get; set; }
 
     /// <summary>Return entities created at a specific time. Pass an RFC 3339 datetime string, or use [LT] (less than), [LTE] (less than or equal to), [GT] (greater than), or [GTE] (greater than or equal to) operators. For example, created_at=2023-04-18T17:03:26 or created_at[LT]=2023-04-18T17:03:26.</summary>
     public DateTimeFilter? CreatedAt { get; set; }
@@ -36,7 +36,7 @@ public sealed class ListTransactionsQuery : PaddleBillingQuery
     public string? OrderBy { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<TransactionStatusQuery>? Status { get; set; }
+    public IReadOnlyList<TransactionStatus>? Status { get; set; }
 
     /// <summary>Return entities related to the specified subscription. Use a comma-separated list to specify multiple subscription IDs. Pass null to return entities that aren't related to any subscription.</summary>
     public IReadOnlyList<string>? SubscriptionId { get; set; }
@@ -119,7 +119,7 @@ public sealed class UpdateTransactionQuery : PaddleBillingQuery
 public sealed class GetTransactionInvoiceQuery : PaddleBillingQuery
 {
     /// <summary>Determine whether the generated URL should download the PDF as an attachment saved locally, or open it inline in the browser. Default: attachment.</summary>
-    public Disposition3? Disposition { get; set; }
+    public Disposition? Disposition { get; set; }
 
     /// <inheritdoc />
     protected override void WriteCore(QueryStringBuilder builder)

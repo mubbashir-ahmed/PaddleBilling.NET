@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>TransactionPreviewItemsItem.</summary>
+/// <summary>An item in <see cref="TransactionPreview.Items"/>.</summary>
 public sealed class TransactionPreviewItemsItem
 {
     /// <summary>Quantity of this item on the transaction.</summary>

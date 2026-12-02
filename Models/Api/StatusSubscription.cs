@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Status of this subscription. Set automatically by Paddle. Use the pause subscription or cancel subscription operations to change.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<StatusSubscription>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<StatusSubscription>))]
 public enum StatusSubscription
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Subscription is active. Paddle is billing for this subscription and related transactions aren't past due.</summary>
     [JsonStringEnumMemberName("active")]
     Active,

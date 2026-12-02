@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a paginated list of discount groups. Use the query parameters to page through results.</summary>
+/// <summary>Calls the Paddle Billing discount groups endpoints. Each method names the operation and path it sends.</summary>
 public interface IDiscountGroupsClient : IApiClient
 {
     /// <summary>List discount groups. <c>GET /discount-groups</c>.</summary>
@@ -19,12 +19,12 @@ public interface IDiscountGroupsClient : IApiClient
     Task<PaddleBillingResponse<DiscountGroup>> CreateAsync(DiscountGroupCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>Get a discount group. <c>GET /discount-groups/{discount_group_id}</c>.</summary>
-    /// <param name="discountGroupId">Paddle ID of the discount group entity to work with..</param>
+    /// <param name="discountGroupId">Paddle ID of the discount group entity to work with.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<DiscountGroup>> GetAsync(string discountGroupId, CancellationToken cancellationToken = default);
 
     /// <summary>Update a discount group. <c>PATCH /discount-groups/{discount_group_id}</c>.</summary>
-    /// <param name="discountGroupId">Paddle ID of the discount group entity to work with..</param>
+    /// <param name="discountGroupId">Paddle ID of the discount group entity to work with.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<DiscountGroup>> UpdateAsync(string discountGroupId, DiscountGroupUpdate body, CancellationToken cancellationToken = default);

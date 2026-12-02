@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a paginated list of client-side tokens. Use the query parameters to page through results.</summary>
+/// <summary>Calls the Paddle Billing client tokens endpoints. Each method names the operation and path it sends.</summary>
 public interface IClientTokensClient : IApiClient
 {
     /// <summary>List client-side tokens. <c>GET /client-tokens</c>.</summary>
@@ -19,12 +19,12 @@ public interface IClientTokensClient : IApiClient
     Task<PaddleBillingResponse<ClientToken>> CreateAsync(ClientTokenCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>Get a client-side token. <c>GET /client-tokens/{client_token_id}</c>.</summary>
-    /// <param name="clientTokenId">Paddle ID of the client-side token entity..</param>
+    /// <param name="clientTokenId">Paddle ID of the client-side token entity.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<ClientToken>> GetAsync(string clientTokenId, CancellationToken cancellationToken = default);
 
     /// <summary>Update a client-side token. <c>PATCH /client-tokens/{client_token_id}</c>.</summary>
-    /// <param name="clientTokenId">Paddle ID of the client-side token entity..</param>
+    /// <param name="clientTokenId">Paddle ID of the client-side token entity.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingResponse<ClientToken>> UpdateAsync(string clientTokenId, ClientTokenUpdate body, CancellationToken cancellationToken = default);

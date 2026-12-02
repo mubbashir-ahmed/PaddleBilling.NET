@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>PriceTrialDurationCreate.</summary>
+/// <summary>Trial period to set when creating a price.</summary>
 public sealed class PriceTrialDurationCreate
 {
     /// <summary>Unit of time.</summary>

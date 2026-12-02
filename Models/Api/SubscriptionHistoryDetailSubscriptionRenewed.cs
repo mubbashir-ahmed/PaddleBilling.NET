@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Details specific to subscription_renewed actions.</summary>
-public sealed class SubscriptionHistoryDetailSubscriptionRenewed
+public sealed class SubscriptionHistoryDetailSubscriptionRenewed : SubscriptionHistoryDetail
 {
     /// <summary>What happened on the subscription.</summary>
     public SubscriptionHistoryDetailSubscriptionRenewedAction? Action { get; set; }

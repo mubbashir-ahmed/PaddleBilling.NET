@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Status of this adjustment. Set automatically by Paddle. Most refunds for live accounts are created with the status of pending_approval until reviewed by Paddle, but some are automatically approved. For sandbox accounts, Paddle automatically approves refunds every ten minutes. Credit adjustments don't require approval from Paddle, so they're created as approved.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<AdjustmentStatus>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<AdjustmentStatus>))]
 public enum AdjustmentStatus
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Adjustment is pending approval by Paddle. Most refunds for live accounts must be approved by Paddle.</summary>
     [JsonStringEnumMemberName("pending_approval")]
     PendingApproval,

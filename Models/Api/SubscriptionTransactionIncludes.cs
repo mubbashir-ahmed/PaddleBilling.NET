@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionTransactionIncludes.</summary>
+/// <summary>A transaction for updating the payment method on a subscription, with related entities.</summary>
 public sealed class SubscriptionTransactionIncludes
 {
     /// <summary>Unique Paddle ID for this transaction entity, prefixed with txn_.</summary>

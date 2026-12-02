@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SimulationConfigOptionsPaymentRecoveredExistingPaymentOutcome.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<SimulationConfigOptionsPaymentRecoveredExistingPaymentOutcome>))]
+/// <summary>Value of <see cref="SimulationConfigOptionsPaymentRecoveredExisting.PaymentOutcome"/>.</summary>
+[JsonConverter(typeof(PaddleBillingEnumConverter<SimulationConfigOptionsPaymentRecoveredExistingPaymentOutcome>))]
 public enum SimulationConfigOptionsPaymentRecoveredExistingPaymentOutcome
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Simulates as if the payment for the subscription fails initially and the payment is recovered when retrying the existing payment method.</summary>
     [JsonStringEnumMemberName("recovered_existing_payment_method")]
     RecoveredExistingPaymentMethod,

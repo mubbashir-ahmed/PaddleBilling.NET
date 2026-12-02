@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionTransactionIncludesPaymentsItem.</summary>
+/// <summary>An item in <see cref="SubscriptionTransactionIncludes.Payments"/>.</summary>
 public sealed class SubscriptionTransactionIncludesPaymentsItem
 {
     /// <summary>UUID for this payment attempt.</summary>

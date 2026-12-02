@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Add a non-catalog price for an existing product in your catalog to a subscription. In this case, the product you're billing for is a catalog product, but you charge a specific price for it.</summary>
-public sealed class SubscriptionChargeCreateWithPriceModel
+public sealed class SubscriptionChargeCreateWithPriceModel : SubscriptionChargeItem
 {
     /// <summary>Quantity to bill for.</summary>
     public int? Quantity { get; set; }

@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Entity when working with a checkouts report.</summary>
-public sealed class ReportCheckoutsCreateModel
+public sealed class ReportCheckoutsCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
     public ReportTypeCheckouts? Type { get; set; }

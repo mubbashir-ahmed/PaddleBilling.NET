@@ -16,7 +16,7 @@ public sealed class CurrencyDefinition
     public bool? CanBeBalance { get; set; }
 
     /// <summary>Countries where this currency is used for automatic price conversion. Only includes countries that Paddle supports sales to. You can set up automatic currency conversion in the dashboard.</summary>
-    public IReadOnlyList<string>? ApplicableCountries { get; set; }
+    public IReadOnlyList<CountryCodeSupported>? ApplicableCountries { get; set; }
 
     /// <summary>Minimum charge for this currency in the lowest denomination for this currency, for example 10 USD = 1000 (cents). Payment can't be attempted for a transaction or checkout below this amount.</summary>
     public string? MinimumPaymentAmount { get; set; }

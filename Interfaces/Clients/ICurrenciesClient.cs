@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a list of currencies that Paddle supports, including the number of decimal places used and the minimum amount that Paddle can process. The response is not paginated.</summary>
+/// <summary>Calls the Paddle Billing currencies endpoints. Each method names the operation and path it sends.</summary>
 public interface ICurrenciesClient : IApiClient
 {
     /// <summary>List Paddle currencies. <c>GET /currencies</c>.</summary>

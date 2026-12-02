@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Options for when the payment outcome is failed.</summary>
-public sealed class SimulationConfigOptionsPaymentFailed
+public sealed class SimulationConfigOptionsPaymentFailed : SimulationConfigOptionsPaymentCreate
 {
     /// <summary>Determines which webhooks are sent based on the outcome of the payment. If omitted, defaults to success.</summary>
     public SimulationConfigOptionsPaymentFailedPaymentOutcome? PaymentOutcome { get; set; }

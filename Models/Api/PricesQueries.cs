@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /prices</c>.</summary>
-public sealed class ListPricesQuery : PaddleBillingQuery
+public sealed class ListPricesQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return only the IDs specified. Use a comma-separated list to get multiple entities.</summary>
     public IReadOnlyList<string>? Id { get; set; }
@@ -24,7 +24,7 @@ public sealed class ListPricesQuery : PaddleBillingQuery
     public IReadOnlyList<string>? ProductId { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<StatusQuery>? Status { get; set; }
+    public IReadOnlyList<Status>? Status { get; set; }
 
     /// <summary>Determine whether returned entities are for recurring prices (true) or one-time prices (false).</summary>
     public bool? Recurring { get; set; }
@@ -36,7 +36,7 @@ public sealed class ListPricesQuery : PaddleBillingQuery
     public int? BillingCycleFrequency { get; set; }
 
     /// <summary>Return items that match the specified type.</summary>
-    public CatalogTypeQuery? Type { get; set; }
+    public CatalogType? Type { get; set; }
 
     /// <summary>Set to true to skip the count query on list operations. When set, meta.pagination.estimated_total returns -1 instead of an exact count.</summary>
     public string? SkipCount { get; set; }

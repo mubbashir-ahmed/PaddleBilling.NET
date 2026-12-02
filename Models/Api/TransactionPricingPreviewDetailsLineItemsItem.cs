@@ -27,6 +27,6 @@ public sealed class TransactionPricingPreviewDetailsLineItemsItem
     /// <summary>Related product entity for this preview line item price.</summary>
     public Product? Product { get; set; }
 
-    /// <summary>discounts</summary>
+    /// <summary>Discounts applied to this line item.</summary>
     public IReadOnlyList<TransactionPricingPreviewDetailsLineItemsItemDiscountsItem>? Discounts { get; set; }
 }

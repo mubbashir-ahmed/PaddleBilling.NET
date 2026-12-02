@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>CustomerBalance.</summary>
+/// <summary>Value of <see cref="CreditBalance.Balance"/>.</summary>
 public sealed class CustomerBalance
 {
     /// <summary>Total amount of credit available to use.</summary>

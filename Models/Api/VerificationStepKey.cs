@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Key of the verification step.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<VerificationStepKey>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<VerificationStepKey>))]
 public enum VerificationStepKey
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>The account holder submits the prerequisite account details.</summary>
     [JsonStringEnumMemberName("account_setup")]
     AccountSetup,

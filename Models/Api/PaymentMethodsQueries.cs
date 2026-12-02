@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /customers/{customer_id}/payment-methods</c>.</summary>
-public sealed class ListCustomerPaymentMethodsQuery : PaddleBillingQuery
+public sealed class ListCustomerPaymentMethodsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return entities after the specified Paddle ID when working with paginated endpoints. Used in the meta.pagination.next URL in responses for list operations.</summary>
     public string? After { get; set; }

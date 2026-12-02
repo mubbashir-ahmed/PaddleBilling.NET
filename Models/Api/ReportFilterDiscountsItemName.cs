@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Field name to filter by.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ReportFilterDiscountsItemName>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ReportFilterDiscountsItemName>))]
 public enum ReportFilterDiscountsItemName
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Filter by discount type. Pass an array of strings containing any valid value for the type field against a discount.</summary>
     [JsonStringEnumMemberName("type")]
     Type,

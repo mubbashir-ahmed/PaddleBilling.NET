@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Field name to filter by.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ReportFilterTransactionsItemName>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ReportFilterTransactionsItemName>))]
 public enum ReportFilterTransactionsItemName
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Filter by collection mode. Pass an array of strings containing any valid value for the collection_mode field against a transaction.</summary>
     [JsonStringEnumMemberName("collection_mode")]
     CollectionMode,

@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /reports</c>.</summary>
-public sealed class ListReportsQuery : PaddleBillingQuery
+public sealed class ListReportsQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return entities after the specified Paddle ID when working with paginated endpoints. Used in the meta.pagination.next URL in responses for list operations.</summary>
     public string? After { get; set; }
@@ -15,7 +15,7 @@ public sealed class ListReportsQuery : PaddleBillingQuery
     public string? OrderBy { get; set; }
 
     /// <summary>Return entities that match the specified status. Use a comma-separated list to specify multiple status values.</summary>
-    public IReadOnlyList<ReportStatusQuery>? Status { get; set; }
+    public IReadOnlyList<ReportStatus>? Status { get; set; }
 
     /// <summary>Set to true to skip the count query on list operations. When set, meta.pagination.estimated_total returns -1 instead of an exact count.</summary>
     public string? SkipCount { get; set; }

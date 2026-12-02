@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>ApiErrorErrorsItem.</summary>
+/// <summary>An item in <see cref="ApiError.Errors"/>.</summary>
 public sealed class ApiErrorErrorsItem
 {
     /// <summary>Field where validation error occurred.</summary>

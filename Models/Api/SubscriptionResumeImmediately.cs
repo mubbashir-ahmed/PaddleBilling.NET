@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>SubscriptionResumeImmediately.</summary>
-public sealed class SubscriptionResumeImmediately
+/// <summary>Resumes a paused subscription immediately.</summary>
+public sealed class SubscriptionResumeImmediately : SubscriptionResume
 {
     /// <summary>When this subscription change should take effect from. You can pass immediately to resume immediately. Valid where subscriptions have the status of paused. Defaults to immediately if omitted.</summary>
     public EffectiveFromImmediately? EffectiveFrom { get; set; }

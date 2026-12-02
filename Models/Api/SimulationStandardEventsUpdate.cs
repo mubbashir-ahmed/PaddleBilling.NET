@@ -5,7 +5,7 @@ using PaddleBilling.NET.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Represents a simulation entity for a single event when updating.</summary>
-public sealed class SimulationStandardEventsUpdate
+public sealed class SimulationStandardEventsUpdate : SimulationUpdate
 {
     /// <summary>Paddle ID of the notification setting where this simulation is sent, prefixed with ntfset_.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

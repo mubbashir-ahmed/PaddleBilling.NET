@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>BusinessCreateContactsItem.</summary>
+/// <summary>An item in <see cref="BusinessCreate.Contacts"/>.</summary>
 public sealed class BusinessCreateContactsItem
 {
     /// <summary>Full name of this contact.</summary>

@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Where the entry originated from.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ActionSource>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ActionSource>))]
 public enum ActionSource
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Entry originated from an internal system process.</summary>
     [JsonStringEnumMemberName("system")]
     System,

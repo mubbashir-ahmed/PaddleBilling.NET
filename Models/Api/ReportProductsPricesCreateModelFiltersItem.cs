@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 
 namespace PaddleBilling.NET.Models;
@@ -13,5 +12,5 @@ public sealed class ReportProductsPricesCreateModelFiltersItem
     public Operator? Operator { get; set; }
 
     /// <summary>Value to filter by.</summary>
-    public JsonElement? Value { get; set; }
+    public ReportFilterValue? Value { get; set; }
 }

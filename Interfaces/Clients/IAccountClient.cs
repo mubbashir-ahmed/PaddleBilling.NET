@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns the business identity of the account that you're authenticated as.</summary>
+/// <summary>Calls the Paddle Billing account endpoints. Each method names the operation and path it sends.</summary>
 public interface IAccountClient : IApiClient
 {
     /// <summary>Get account. <c>GET /account</c>.</summary>

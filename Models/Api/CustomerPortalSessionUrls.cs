@@ -7,5 +7,5 @@ public sealed class CustomerPortalSessionUrls
     public CustomerPortalSessionUrlsGeneral? General { get; set; }
 
     /// <summary>List of generated authenticated customer portal deep links for the subscriptions passed in the subscription_ids array in the request. If subscriptions are paused or canceled, links open the overview page for a subscription. Empty if no subscriptions passed in the request.</summary>
-    public IReadOnlyList<CustomerPortalSessionUrlsSubscriptionsItem2>? Subscriptions { get; set; }
+    public IReadOnlyList<CustomerPortalSessionUrlsSubscriptionsItem>? Subscriptions { get; set; }
 }

@@ -2,13 +2,13 @@
 
 [![NuGet](https://img.shields.io/nuget/v/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/LICENSE)
 [![Build](https://github.com/mubbashir-ahmed/Paddle.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/Paddle.NET/actions/workflows/publish.yml)
-[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20netstandard2.0-512BD4)](PaddleBilling.NET.csproj)
+[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/PaddleBilling.NET.csproj)
 
-> Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about/overview). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
+> Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 
-> **Status — pre-1.0 (`0.1.0`).** The documented Paddle Billing API in the current OpenAPI snapshot is implemented and covered by tests. The public API may still change before 1.0. The classic Paddle API is not included.
+> **Status — pre-1.0 (`0.1.0`).** Covers 126 of the 145 operations in the Paddle Billing API reference, each tested against Paddle's example responses. API keys, inline checkout styles, and usage-based billing are not supported yet; see [Not yet supported](#not-yet-supported). The public API may still change before 1.0. The classic Paddle API is not included.
 
 ---
 
@@ -17,11 +17,11 @@
 - One typed client per Billing resource, exposed from `IPaddleBillingClient`
 - `IHttpClientFactory` + `IOptions<PaddleBillingOptions>` — no static state
 - Bearer auth and the `Paddle-Version` header
-- Cursor pagination (`after`, `per_page`, `meta.pagination`)
+- Cursor pagination (`after`, `per_page`, `meta.pagination`), plus `ListAll…Async` to stream every page
 - Strongly-typed exceptions for 400, 401, 403, 404, 409, and 429
 - `Paddle-Signature` HMAC-SHA256 verification with a replay window, plus pattern-matchable webhook events
-- Optional Polly resilience (`AddPaddleBillingResilience()`)
-- Multi-targets **net10.0** and **netstandard2.0** — modern .NET, .NET Core 2.0+, and .NET Framework 4.7.2+
+- Optional Polly resilience in a separate package (`PaddleBilling.NET.Resilience`)
+- Multi-targets **net10.0** and **netstandard2.0** — .NET 8+ and .NET Framework 4.7.2+
 
 ---
 
@@ -29,21 +29,27 @@
 
 ```bash
 dotnet add package PaddleBilling.NET
+
+# optional: retries, circuit breaker, and timeouts
+dotnet add package PaddleBilling.NET.Resilience
 ```
 
 ---
 
 ## Compatibility
 
-The library multi-targets **net10.0** and **netstandard2.0**. The `netstandard2.0` target is what gives it broad reach:
+The library multi-targets **net10.0** and **netstandard2.0**:
 
-| Platform                 | Supported versions                       |
-| ------------------------ | ---------------------------------------- |
-| .NET / .NET Core         | .NET Core 2.0+, .NET 5, 6, 7, 8, 9, 10   |
-| .NET Framework           | 4.7.2+                                    |
-| Mono / Xamarin / Unity   | any target supporting .NET Standard 2.0  |
+| Platform        | Supported versions | Notes                                                       |
+| --------------- | ------------------ | ----------------------------------------------------------- |
+| .NET            | 8, 9, 10           | .NET 10 uses the `net10.0` build; .NET 8 and 9 use `netstandard2.0`. |
+| .NET Framework  | 4.7.2+             | Uses `netstandard2.0`. Tested on 4.7.2 and 4.8.             |
+
+.NET Core 3.1 and .NET 5, 6, and 7 are not supported. The package installs there through `netstandard2.0`, but its dependencies (`Microsoft.Extensions.*` 10.x and `System.Text.Json` 10.x) report those runtimes as unsupported and warn at build time.
 
 The test suite runs against **net10.0**, **net48**, and **net472**, so the netstandard2.0 / .NET Framework path is verified rather than merely declared. **4.7.2 is the documented minimum floor** — older 4.x versions are technically in-spec for .NET Standard 2.0 but are not tested and may need binding redirects for the modern `System.Text.Json` / `Microsoft.Extensions.*` dependencies.
+
+Resilience is a separate package because `Microsoft.Extensions.Http.Resilience` 10.x does not support .NET Framework: referencing it there produces "not supported" build warnings, and Microsoft does not test it on .NET Framework. The core `PaddleBilling.NET` package has no such dependency. `PaddleBilling.NET.Resilience` still builds for `netstandard2.0` and its tests pass on net48 and net472, but on .NET Framework you use it at your own risk.
 
 ---
 
@@ -132,8 +138,17 @@ Query objects write cursor and filter parameters for you: `after`, `per_page`, c
 var page = await paddle.Products.ListAsync(new ListProductsQuery
 {
     PerPage = 50,
-    Status = new[] { StatusQuery.Active },
+    Status = new[] { Status.Active },
 });
+```
+
+Lists are paged with a cursor. Each page carries `HasMore` and `NextCursor`; set `After = page.NextCursor` on the query to fetch the next one. To walk every page, use the `ListAll…Async` extension on the client. It requests the next page only as you enumerate, so breaking out early stops the requests:
+
+```csharp
+await foreach (var subscription in paddle.Subscriptions.ListAllAsync(new ListSubscriptionsQuery { PerPage = 200 }))
+{
+    Console.WriteLine(subscription.Id);
+}
 ```
 
 JSON is snake_case. Null properties are omitted on write, so a `PATCH` stays partial. Fields Paddle lets you clear with JSON `null` use `Optional<T>`:
@@ -144,7 +159,33 @@ JSON is snake_case. Null properties are omitted on write, so a `PATCH` stays par
 
 Money amounts stay strings in the minor unit, the way Paddle sends them. Timestamps are `DateTimeOffset`. `custom_data` is a `JsonElement`, so unknown keys round-trip. Include expansions are optional properties and are populated only when you request `include`.
 
-Invoice PDFs, credit-note PDFs, and report CSVs come back as `PaddleBillingFile` (`Content`, `ContentType`, `FileName`).
+Enums are read leniently. Paddle adds values (currencies, payment methods, event types) without a new API version, so a value this SDK version doesn't know reads as the enum's `Unrecognized` member instead of failing the whole response or webhook. `Unrecognized` can't be sent back; writing it throws a `JsonException`.
+
+Where Paddle accepts one of several shapes, the property type is an abstract base and you assign the variant you need. For example, transaction items can reference a catalog price or carry a non-catalog price:
+
+```csharp
+await paddle.Transactions.CreateAsync(new TransactionCreate
+{
+    Items = new TransactionItemCreate[]
+    {
+        new TransactionItemCreateWithPriceId { PriceId = "pri_...", Quantity = 1 },
+        new TransactionItemCreateWithPrice
+        {
+            Quantity = 1,
+            Price = new TransactionPriceCreateWithProductId
+            {
+                ProductId = "pro_...",
+                Description = "Setup fee",
+                UnitPrice = new Money { Amount = "5000", CurrencyCode = CurrencyCode.USD },
+            },
+        },
+    },
+});
+```
+
+The same pattern covers subscription update items (`SubscriptionUpdateItem`), one-time charges (`SubscriptionChargeItem`), transaction previews (`TransactionPreviewCreate`), resuming (`SubscriptionResume`), reports (`ReportCreate`), and simulations (`SimulationCreate`, `SimulationUpdate`).
+
+Invoice PDFs, credit-note PDFs, and report CSVs are not returned inline. `Transactions.GetInvoiceAsync`, `Adjustments.GetCreditNoteAsync`, and `Reports.GetCsvAsync` return a `DownloadUrl`: a temporary link. Invoice and credit-note links expire after an hour, report CSV links after 3 minutes. Download the file from `Url` with your own HTTP client, and request a new link instead of storing one.
 
 Subscriptions are not created by a direct call. Create a transaction; Paddle creates the subscription from it.
 
@@ -152,13 +193,14 @@ Subscriptions are not created by a direct call. Create a transaction; Paddle cre
 
 ## Resilience (optional)
 
-Call `AddPaddleBillingResilience()` after `AddPaddleBilling(...)` to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
+Install `PaddleBilling.NET.Resilience` and call `AddPaddleBillingResilience()` after `AddPaddleBilling(...)` to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
 
 ```csharp
 services
     .AddPaddleBilling(options => options.ApiKey = "pdl_...")
     .AddPaddleBillingResilience();
 
+// Or tune the pipeline:
 services.AddPaddleBillingResilience(options =>
 {
     options.Retry.MaxRetryAttempts = 5;
@@ -166,7 +208,9 @@ services.AddPaddleBillingResilience(options =>
 });
 ```
 
-It does not touch other `HttpClient`s in your app. The standard pipeline only retries idempotent requests by default, so it will not blindly re-issue writes such as `CreateAsync`.
+It does not touch other `HttpClient`s in your app.
+
+`GET` requests are retried on any transient failure. `POST`, `PATCH`, and `DELETE` requests are retried only when Paddle returns `429 Too Many Requests`, because Paddle rejects a rate-limited request before acting on it. A timeout or `5xx` on a write is not retried: Paddle may already have created the transaction, charge, or refund, and a retry could create it twice. This rule wraps any `Retry.ShouldHandle` you set in the configure callback.
 
 ---
 
@@ -174,15 +218,17 @@ It does not touch other `HttpClient`s in your app. The standard pipeline only re
 
 `Paddle-Signature` looks like `ts=<unix>;h1=<hex>`. The verifier HMACs `"{ts}:{rawBody}"` with SHA256 and the destination secret, compares in fixed time, and rejects timestamps outside `WebhookTolerance`. During secret rotation a header can carry more than one `h1`; any match is accepted.
 
-Inject `IWebhookEventParser` and call `TryVerifyAndParse`. Each documented `event_type` is its own type. Unknown names fall through to `UnknownWebhookEvent`. Constants live on `WebhookEventNames`.
+Inject `IWebhookEventParser` and call `TryVerifyAndParse`. Each event type in Paddle's OpenAPI spec (56 of them) has its own record with a typed `Data`. Other event names, including the 5 newer ones listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
 
 ```csharp
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using PaddleBilling.NET.Interfaces.Services;
 using PaddleBilling.NET.Models.Webhooks.Events;
 
 [ApiController]
 [Route("webhooks/paddle")]
-public class WebhookController(IWebhookEventParser webhooks) : ControllerBase
+public class WebhookController(IWebhookEventParser webhooks, ILogger<WebhookController> logger) : ControllerBase
 {
     [HttpPost]
     public async Task<IActionResult> Handle()
@@ -199,13 +245,15 @@ public class WebhookController(IWebhookEventParser webhooks) : ControllerBase
         switch (evt)
         {
             case TransactionCompletedEvent e:
-                await FulfillAsync(e.Data!);
+                // Fulfil the order for e.Data.
+                logger.LogInformation("Transaction {Id} completed", e.Data?.Id);
                 break;
             case SubscriptionUpdatedEvent e:
-                await SyncAsync(e.Data!);
+                // Sync e.Data.Status, e.Data.Items, and so on.
+                logger.LogInformation("Subscription {Id} is {Status}", e.Data?.Id, e.Data?.Status);
                 break;
             case UnknownWebhookEvent e:
-                _logger.LogInformation("Unhandled event {Name}", e.EventType);
+                logger.LogInformation("Unhandled event {Name}", e.EventType);
                 break;
         }
 
@@ -222,7 +270,7 @@ public class WebhookController(IWebhookEventParser webhooks) : ControllerBase
 
 ## Error handling
 
-Non-2xx responses become a typed exception. Each one carries `StatusCode`, `RequestId`, `ErrorType`, `ErrorCode`, `DocumentationUrl`, and the raw body.
+Non-2xx responses become a typed exception. Each one derives from `PaddleBillingApiException` and carries `StatusCode`, `RequestId`, `ErrorType`, `ErrorCode`, `DocumentationUrl`, and `RawResponseBody`.
 
 | HTTP status | Exception                              | Extras                          |
 | ----------- | -------------------------------------- | ------------------------------- |
@@ -234,9 +282,11 @@ Non-2xx responses become a typed exception. Each one carries `StatusCode`, `Requ
 | 429         | `PaddleBillingRateLimitException`      | `RetryAfter` (`TimeSpan?`)      |
 | other       | `PaddleBillingApiException`            |                                 |
 
-All inherit from `PaddleBillingException`.
+All SDK exceptions, including `PaddleBillingWebhookVerificationException`, inherit from `PaddleBillingException`.
 
 ```csharp
+using PaddleBilling.NET.Exceptions;
+
 try
 {
     await paddle.Products.GetAsync("pro_missing");
@@ -257,7 +307,8 @@ catch (PaddleBillingRateLimitException ex)
 
 ```
 Paddle.NET/
-├── PaddleBilling.NET.csproj      multi-target net10.0 + netstandard2.0
+├── PaddleBilling.NET.slnx
+├── PaddleBilling.NET.csproj      core package, multi-target net10.0 + netstandard2.0
 ├── Directory.Build.props
 ├── .editorconfig
 │
@@ -267,24 +318,27 @@ Paddle.NET/
 │   └── <Resource>Client.cs
 │
 ├── Interfaces/
-│   ├── Clients/                  one interface per resource
+│   ├── Clients/                  one interface per resource, plus ListAllExtensions
 │   └── Services/                 webhook verifier and parser
 │
 ├── Models/
-│   ├── Api/                      Billing entities, generated from the OpenAPI spec
-│   ├── Common/                   response envelopes and file downloads
-│   ├── Requests/                 query objects and the cursor query builder
+│   ├── Api/                      Billing entities and per-resource query objects, modeled on the OpenAPI spec
+│   ├── Common/                   response envelopes
+│   ├── Requests/                 query base class, query-string builder, date filters, pagination
 │   └── Webhooks/Events/          typed events and WebhookEventNames
 │
 ├── Services/                     WebhookVerifier, WebhookEventParser, PaddleBillingService
-├── Serialization/                JSON options and Optional<T>
+├── Serialization/                JSON options, Optional<T>, lenient enum converter
 ├── Exceptions/
-├── Extensions/                   AddPaddleBilling and AddPaddleBillingResilience
+├── Extensions/                   AddPaddleBilling
 ├── Http/                         auth handler, user-agent handler, endpoint catalogue
 ├── Configurations/               options, environment, validator
 ├── Compatibility/                netstandard2.0 polyfills
 │
+├── PaddleBilling.NET.Resilience/ optional resilience package (AddPaddleBillingResilience)
+│
 └── tests/PaddleBilling.NET.Tests/  xUnit + FluentAssertions + NSubstitute
+    └── Fixtures/                 operations and webhook examples from Paddle's OpenAPI spec
 ```
 
 ---
@@ -330,6 +384,20 @@ Paddle.NET/
 | Transactions | `ITransactionsClient` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync`, `PreviewCreateAsync`, `ReviseAsync`, `GetInvoiceAsync` |
 | Verifications | `IVerificationsClient` | `ListAsync`, `GetAsync` |
 
+Every paginated `List…Async` also has a `ListAll…Async` extension that walks all pages.
+
+### Not yet supported
+
+These are in the [Paddle API reference](https://developer.paddle.com/api-reference/about) but not yet in Paddle's published OpenAPI spec, so the SDK doesn't cover them yet:
+
+| Area | Operations | Paddle status |
+| --- | --- | --- |
+| API keys | list, get, and API key rotations (create, list, get) | Generally available |
+| Inline checkout styles | `GET` / `PATCH /checkout-styles` (overlay styles are supported under Settings) | Generally available |
+| Usage-based billing | meters, usage balance units, usage balances and grants, usage events | Early access (beta) |
+
+The webhook events `api_key_rotation.created`, `api_key_rotation.updated`, `meter.created`, `meter.updated`, and `usage_balance.depleted` arrive as `UnknownWebhookEvent`.
+
 ---
 
 ## Development
@@ -356,12 +424,12 @@ Contributions are welcome: bug reports, fixes, new endpoints, docs, and tests.
 4. Run `dotnet build -c Release` and `dotnet test -c Release`.
 5. Open a pull request against `main`.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). By contributing, you agree that your contributions are licensed under the project's MIT license.
+See [CONTRIBUTING.md](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/CONTRIBUTING.md). By contributing, you agree that your contributions are licensed under the project's MIT license.
 
 ---
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/LICENSE).
 
 Paddle is a trademark of Paddle.com Market Ltd. This project is unofficial and not endorsed by Paddle.

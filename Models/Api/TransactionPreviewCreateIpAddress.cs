@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Paddle fetches location using the IP address to calculate totals.</summary>
-public sealed class TransactionPreviewCreateIpAddress
+public sealed class TransactionPreviewCreateIpAddress : TransactionPreviewCreate
 {
     /// <summary>Unique Paddle ID for this customer entity, prefixed with ctm_.</summary>
     public string? CustomerId { get; set; }
@@ -22,7 +22,7 @@ public sealed class TransactionPreviewCreateIpAddress
     public bool? IgnoreTrials { get; set; }
 
     /// <summary>List of items to preview charging for. You can preview charging for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can preview charging for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to preview charging for a non-catalog product.</summary>
-    public IReadOnlyList<JsonElement>? Items { get; set; }
+    public IReadOnlyList<TransactionPreviewItemRequest>? Items { get; set; }
 
     /// <summary>IP address for this transaction preview.</summary>
     public string? CustomerIpAddress { get; set; }

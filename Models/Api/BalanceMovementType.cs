@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Type of balance movement to filter by.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<BalanceMovementType>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<BalanceMovementType>))]
 public enum BalanceMovementType
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>A manual adjustment to your balance that isn't tied to a specific transaction.</summary>
     [JsonStringEnumMemberName("rebate")]
     Rebate,

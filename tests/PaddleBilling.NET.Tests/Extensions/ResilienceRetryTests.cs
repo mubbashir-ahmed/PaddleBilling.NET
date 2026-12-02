@@ -1,0 +1,76 @@
+using System.Net;
+using PaddleBilling.NET.Exceptions;
+using PaddleBilling.NET.Extensions;
+using PaddleBilling.NET.Interfaces.Clients;
+using PaddleBilling.NET.Models;
+using PaddleBilling.NET.Tests.TestHelpers;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace PaddleBilling.NET.Tests.Extensions;
+
+public class ResilienceRetryTests
+{
+    private const string TransactionEnvelope = """{"data":{"id":"txn_1"},"meta":{"request_id":"req_1"}}""";
+    private const string ListEnvelope = """{"data":[],"meta":{"request_id":"req_1","pagination":{"per_page":1,"has_more":false}}}""";
+
+    [Fact]
+    public async Task Post_is_not_retried_after_a_server_error()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue(HttpStatusCode.ServiceUnavailable, "{}")
+            .EnqueueJson(HttpStatusCode.Created, TransactionEnvelope);
+        var client = CreateTransactionsClient(handler);
+
+        var act = () => client.CreateAsync(new TransactionCreate());
+
+        await act.Should().ThrowAsync<PaddleBillingApiException>();
+        handler.Requests.Should().HaveCount(1);
+    }
+
+    [Fact]
+    public async Task Post_is_retried_when_rate_limited()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue((HttpStatusCode)429, "{}")
+            .EnqueueJson(HttpStatusCode.Created, TransactionEnvelope);
+        var client = CreateTransactionsClient(handler);
+
+        var result = await client.CreateAsync(new TransactionCreate());
+
+        result.Data!.Id.Should().Be("txn_1");
+        handler.Requests.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Get_is_retried_after_a_server_error()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue(HttpStatusCode.ServiceUnavailable, "{}")
+            .EnqueueJson(HttpStatusCode.OK, ListEnvelope);
+        var client = CreateTransactionsClient(handler);
+
+        await client.ListAsync();
+
+        handler.Requests.Should().HaveCount(2);
+    }
+
+    private static ITransactionsClient CreateTransactionsClient(StubHttpMessageHandler handler)
+    {
+        var services = new ServiceCollection();
+        services
+            .AddPaddleBilling(options =>
+            {
+                options.ApiKey = "pdl_test";
+                options.BaseAddress = new Uri("https://api.paddle.test/");
+            })
+            .AddPaddleBillingResilience(options =>
+            {
+                options.Retry.Delay = TimeSpan.Zero;
+                options.Retry.UseJitter = false;
+                options.Retry.MaxRetryAttempts = 2;
+            });
+        services.AddHttpClient(nameof(ITransactionsClient)).ConfigurePrimaryHttpMessageHandler(() => handler);
+
+        return services.BuildServiceProvider().GetRequiredService<ITransactionsClient>();
+    }
+}

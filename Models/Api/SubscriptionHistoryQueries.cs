@@ -3,7 +3,7 @@ using PaddleBilling.NET.Models;
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>Query parameters for <c>GET /subscriptions/{subscription_id}/history</c>.</summary>
-public sealed class ListSubscriptionHistoryQuery : PaddleBillingQuery
+public sealed class ListSubscriptionHistoryQuery : PaddleBillingQuery, ICursorQuery
 {
     /// <summary>Return history entries that match the specified action. Use a comma-separated list to specify multiple action values.</summary>
     public IReadOnlyList<SubscriptionHistoryActionQuery>? Action { get; set; }
@@ -18,7 +18,7 @@ public sealed class ListSubscriptionHistoryQuery : PaddleBillingQuery
     public IReadOnlyList<string>? ActorId { get; set; }
 
     /// <summary>Return history entries that match the specified reason. Use a comma-separated list to specify multiple reason values.</summary>
-    public IReadOnlyList<SubscriptionHistoryReasonQuery>? Reason { get; set; }
+    public IReadOnlyList<SubscriptionHistoryReason>? Reason { get; set; }
 
     /// <summary>Return entities that occurred at a specific time. Use [LTE] (less than or equal to) or [GTE] (greater than or equal to) operators with an RFC 3339 datetime string. For example, occurred_at[LTE]=2023-04-18T17:03:26 or occurred_at[GTE]=2023-04-18T17:03:26.</summary>
     public string? OccurredAt { get; set; }

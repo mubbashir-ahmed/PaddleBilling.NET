@@ -32,12 +32,17 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\PaddleBilling.NET.csproj" />
+    <ProjectReference Include="..\..\PaddleBilling.NET.Resilience\PaddleBilling.NET.Resilience.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <Using Include="Xunit" />
     <Using Include="FluentAssertions" />
     <Using Include="NSubstitute" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="Fixtures\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

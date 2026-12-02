@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Entity when working with a balance report. Deprecated.</summary>
-public sealed class ReportBalanceCreateModel
+public sealed class ReportBalanceCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
     public ReportTypeBalance? Type { get; set; }

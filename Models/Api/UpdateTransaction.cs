@@ -35,7 +35,7 @@ public sealed class UpdateTransaction
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<CurrencyCode>? CurrencyCode { get; set; }
 
-    /// <summary>origin</summary>
+    /// <summary>How this transaction was created.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<TransactionOrigin>? Origin { get; set; }
 
@@ -73,7 +73,7 @@ public sealed class UpdateTransaction
 
     /// <summary>List of items on this transaction. When making a request, each object must contain either a price_id or a price object, and a quantity. Include a price_id to charge for an existing catalog item, or a price object to charge for a non-catalog item.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<IReadOnlyList<JsonElement>>? Items { get; set; }
+    public Optional<IReadOnlyList<TransactionItemCreate>>? Items { get; set; }
 
     /// <summary>Calculated totals for a transaction, including proration, discounts, tax, and currency conversion. Considered the source of truth for totals on a transaction.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

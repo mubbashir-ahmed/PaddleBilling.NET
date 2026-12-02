@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>Field name to filter by.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<ReportFilterSubscriptionsName>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<ReportFilterSubscriptionsName>))]
 public enum ReportFilterSubscriptionsName
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Filter by subscription status. Pass one or more values from the SubscriptionStatusFilter enum.</summary>
     [JsonStringEnumMemberName("subscription_status")]
     SubscriptionStatus,

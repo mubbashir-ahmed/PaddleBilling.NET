@@ -25,7 +25,7 @@ public sealed class ProductUpdate
 
     /// <summary>Image for this product. Included in the checkout and on some customer documents.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<JsonElement>? ImageUrl { get; set; }
+    public Optional<string>? ImageUrl { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

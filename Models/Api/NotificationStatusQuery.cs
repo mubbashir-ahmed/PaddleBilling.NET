@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>NotificationStatusQuery.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<NotificationStatusQuery>))]
+/// <summary>An item in <see cref="PaddleBilling.NET.Models.Requests.ListNotificationsQuery.Status"/>.</summary>
+[JsonConverter(typeof(PaddleBillingEnumConverter<NotificationStatusQuery>))]
 public enum NotificationStatusQuery
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Return notifications where the status is delivered. Returned notifications were delivered successfully.</summary>
     [JsonStringEnumMemberName("delivered")]
     Delivered,

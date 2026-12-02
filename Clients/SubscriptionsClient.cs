@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -72,7 +71,7 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<Subscription>> ResumeAsync(string subscriptionId, JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<Subscription>> ResumeAsync(string subscriptionId, SubscriptionResume? body = null, CancellationToken cancellationToken = default)
     {
         if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         var path = ApiEndpoints.ResumeSubscription;

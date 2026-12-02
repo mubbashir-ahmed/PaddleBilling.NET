@@ -22,7 +22,7 @@ public sealed class ProductPreview
     public TaxCategory? TaxCategory { get; set; }
 
     /// <summary>Image for this product. Included in the checkout and on some customer documents.</summary>
-    public JsonElement? ImageUrl { get; set; }
+    public string? ImageUrl { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }

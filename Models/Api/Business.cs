@@ -25,7 +25,7 @@ public sealed class Business
     public Status? Status { get; set; }
 
     /// <summary>List of contacts related to this business, typically used for sending invoices.</summary>
-    public IReadOnlyList<BusinessContactsItem2>? Contacts { get; set; }
+    public IReadOnlyList<BusinessContactsItem>? Contacts { get; set; }
 
     /// <summary>RFC 3339 datetime string of when this entity was created. Set automatically by Paddle.</summary>
     public DateTimeOffset? CreatedAt { get; set; }

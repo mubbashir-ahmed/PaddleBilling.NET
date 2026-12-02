@@ -1,11 +1,15 @@
 using System.Text.Json.Serialization;
+using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
 /// <summary>How this adjustment impacts the related transaction.</summary>
-[JsonConverter(typeof(JsonStringEnumConverter<AdjustmentAction>))]
+[JsonConverter(typeof(PaddleBillingEnumConverter<AdjustmentAction>))]
 public enum AdjustmentAction
 {
+    /// <summary>A value this SDK version does not recognize. Paddle can add values at any time. This member cannot be sent to Paddle.</summary>
+    Unrecognized = 0,
+
     /// <summary>Credits some or all the related transaction.</summary>
     [JsonStringEnumMemberName("credit")]
     Credit,

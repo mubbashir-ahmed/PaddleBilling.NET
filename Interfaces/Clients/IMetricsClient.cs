@@ -5,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 
 namespace PaddleBilling.NET.Interfaces.Clients;
 
-/// <summary>Returns a list of queryable Explore metrics and their related metadata, including time dimension, the dimensions you can group by, and measures with their allowed aggregations. subscriptions isn't available in sandbox, where it's treated as unknown_entity. By default, Paddle returns all metrics that are available. Use the entity query parameter to return a single one. The response is not paginated.</summary>
+/// <summary>Calls the Paddle Billing metrics endpoints. Each method names the operation and path it sends.</summary>
 public interface IMetricsClient : IApiClient
 {
     /// <summary>List Explore metric entities. <c>GET /metrics/explore/entities</c>.</summary>

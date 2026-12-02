@@ -1,4 +1,3 @@
-using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
@@ -57,8 +56,10 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<TransactionPreview>> PreviewCreateAsync(JsonElement body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<TransactionPreview>> PreviewCreateAsync(TransactionPreviewCreate body, CancellationToken cancellationToken = default)
     {
+        if (body is null) throw new ArgumentNullException(nameof(body));
+
         var path = ApiEndpoints.PreviewTransactionCreate;
         return PostAsync<TransactionPreview>(path, body, null, cancellationToken);
     }
@@ -76,13 +77,13 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<GetInvoicePdf>> GetInvoiceAsync(string transactionId, GetTransactionInvoiceQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<DownloadUrl>> GetInvoiceAsync(string transactionId, GetTransactionInvoiceQuery? query = null, CancellationToken cancellationToken = default)
     {
         if (transactionId is null) throw new ArgumentNullException(nameof(transactionId));
 
         var path = ApiEndpoints.GetTransactionInvoice;
         path = path.Replace("{transaction_id}", Uri.EscapeDataString(transactionId));
 
-        return GetAsync<GetInvoicePdf>(path, query, cancellationToken);
+        return GetAsync<DownloadUrl>(path, query, cancellationToken);
     }
 }

@@ -4,7 +4,7 @@ using PaddleBilling.NET.Serialization;
 
 namespace PaddleBilling.NET.Models;
 
-/// <summary>PriceTrialDurationUpdate.</summary>
+/// <summary>Value of <see cref="PriceUpdate.TrialPeriod"/>.</summary>
 public sealed class PriceTrialDurationUpdate
 {
     /// <summary>Unit of time.</summary>
