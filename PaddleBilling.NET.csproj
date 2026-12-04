@@ -24,6 +24,7 @@
     <PackageTags>paddle;paddle-billing;payments;subscriptions;sdk;dotnet</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>icon.png</PackageIcon>
     <PackageProjectUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -36,6 +37,7 @@
 
   <ItemGroup>
     <None Include="README.md" Pack="true" PackagePath="\" />
+    <None Include="assets/icon.png" Pack="true" PackagePath="\" />
   </ItemGroup>
 
   <ItemGroup>
