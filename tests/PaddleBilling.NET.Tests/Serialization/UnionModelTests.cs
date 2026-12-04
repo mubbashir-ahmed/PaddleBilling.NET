@@ -60,7 +60,7 @@ public class UnionModelTests
     }
 
     [Fact]
-    public async Task ResumeAsync_without_a_body_sends_an_empty_object()
+    public async Task ResumeAsync_without_a_body_sends_no_body()
     {
         var handler = new StubHttpMessageHandler().EnqueueJson(HttpStatusCode.OK, SubscriptionEnvelope);
         var client = new SubscriptionsClient(new HttpClient(handler) { BaseAddress = new Uri("https://api.paddle.com/") });
@@ -68,7 +68,7 @@ public class UnionModelTests
         var result = await client.ResumeAsync("sub_1");
 
         handler.Requests.Single().RequestUri!.AbsolutePath.Should().Be("/subscriptions/sub_1/resume");
-        handler.RequestBodies.Single().Should().Be("{}");
+        handler.RequestBodies.Single().Should().BeNull("Paddle resumes immediately when no body is sent, as in its Node SDK");
         result.Data!.Id.Should().Be("sub_1");
     }
 

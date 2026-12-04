@@ -23,8 +23,8 @@
     <PackageTags>paddle;paddle-billing;polly;resilience;retry;sdk;dotnet</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageProjectUrl>https://github.com/mubbashir-ahmed/Paddle.NET</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/mubbashir-ahmed/Paddle.NET</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <IncludeSymbols>true</IncludeSymbols>

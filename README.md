@@ -2,9 +2,9 @@
 
 [![NuGet](https://img.shields.io/nuget/v/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/LICENSE)
-[![Build](https://github.com/mubbashir-ahmed/Paddle.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/Paddle.NET/actions/workflows/publish.yml)
-[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/PaddleBilling.NET.csproj)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/LICENSE)
+[![Build](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml)
+[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/PaddleBilling.NET.csproj)
 
 > Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 
@@ -418,18 +418,18 @@ The repository uses `Directory.Build.props`, `.editorconfig`, and `TreatWarnings
 
 Contributions are welcome: bug reports, fixes, new endpoints, docs, and tests.
 
-1. Check [existing issues](https://github.com/mubbashir-ahmed/Paddle.NET/issues) or open one to discuss larger changes first.
+1. Check [existing issues](https://github.com/mubbashir-ahmed/PaddleBilling.NET/issues) or open one to discuss larger changes first.
 2. Fork the repo and create a branch from `main`.
 3. Make your change, with tests where it makes sense.
 4. Run `dotnet build -c Release` and `dotnet test -c Release`.
 5. Open a pull request against `main`.
 
-See [CONTRIBUTING.md](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/CONTRIBUTING.md). By contributing, you agree that your contributions are licensed under the project's MIT license.
+See [CONTRIBUTING.md](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/CONTRIBUTING.md). By contributing, you agree that your contributions are licensed under the project's MIT license.
 
 ---
 
 ## License
 
-MIT. See [LICENSE](https://github.com/mubbashir-ahmed/Paddle.NET/blob/main/LICENSE).
+MIT. See [LICENSE](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/LICENSE).
 
 Paddle is a trademark of Paddle.com Market Ltd. This project is unofficial and not endorsed by Paddle.

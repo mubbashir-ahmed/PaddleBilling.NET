@@ -39,7 +39,7 @@ public class EveryOperationTests
             try
             {
                 var task = (Task)method.Invoke(client, method.GetParameters().Select(Argument).ToArray())!;
-                await task.ConfigureAwait(false);
+                await task;
                 RoundTrip(task);
             }
             catch (Exception ex)

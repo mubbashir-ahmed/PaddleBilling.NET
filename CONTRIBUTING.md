@@ -64,7 +64,7 @@ Open an issue with:
 ## Security issues
 
 Do not open a public issue for security problems. Use GitHub's
-[private vulnerability reporting](https://github.com/mubbashir-ahmed/Paddle.NET/security/advisories/new)
+[private vulnerability reporting](https://github.com/mubbashir-ahmed/PaddleBilling.NET/security/advisories/new)
 instead.
 
 ---
