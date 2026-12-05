@@ -16,7 +16,7 @@
 
   <PropertyGroup Label="Package">
     <PackageId>PaddleBilling.NET.Resilience</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Mubbashir Ahmed</Authors>
     <Copyright>Copyright (c) 2026 Mubbashir Ahmed</Copyright>
     <Description>Polly retry, circuit breaker, and timeout pipeline for the PaddleBilling.NET SDK's HTTP clients. Writes are retried only when Paddle rate-limits them.</Description>

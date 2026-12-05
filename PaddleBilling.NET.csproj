@@ -17,7 +17,7 @@
 
   <PropertyGroup Label="Package">
     <PackageId>PaddleBilling.NET</PackageId>
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Authors>Mubbashir Ahmed</Authors>
     <Copyright>Copyright (c) 2026 Mubbashir Ahmed</Copyright>
     <Description>Unofficial .NET SDK for the Paddle Billing API.</Description>
