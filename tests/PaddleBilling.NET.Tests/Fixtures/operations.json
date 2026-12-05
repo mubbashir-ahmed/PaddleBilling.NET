@@ -16801,5 +16801,509 @@
     "request_id": "80e30719-f099-52de-92c4-1d2b7b7247f3"
    }
   }
+ },
+ {
+  "operationId": "list-api-keys",
+  "method": "GET",
+  "path": "api-keys",
+  "status": 200,
+  "example": {
+   "data": [
+    {
+     "id": "apikey_01jkdpbhazdpn3wpcya45as9tg",
+     "name": "CRM integration",
+     "description": "Used to authenticate with the API for storing Paddle customer data in our CRM.",
+     "key": "pdl_live_apikey_01jkdpbhaz****",
+     "status": "active",
+     "permissions": [
+      "address.read",
+      "business.read",
+      "customer.read",
+      "subscription.read",
+      "transaction.read"
+     ],
+     "exposed_at": null,
+     "expires_at": "2026-03-26T06:58:38.517Z",
+     "rotatable": true,
+     "last_used_at": "2025-10-20T09:12:44.000Z",
+     "created_at": "2025-03-26T06:58:38.517Z",
+     "updated_at": "2025-03-26T06:58:38.517Z"
+    },
+    {
+     "id": "apikey_01jkdpcy050kbc638ekh5ps5hj",
+     "name": "Fulfillment service",
+     "description": "Used by our backend to provision access when a subscription is created or changes.",
+     "key": "pdl_live_apikey_01jkdpcy05****",
+     "status": "active",
+     "permissions": [
+      "customer.read",
+      "price.read",
+      "product.read",
+      "subscription.read"
+     ],
+     "exposed_at": null,
+     "expires_at": null,
+     "rotatable": false,
+     "last_used_at": "2025-10-21T14:03:10.000Z",
+     "created_at": "2025-02-12T10:41:02.811Z",
+     "updated_at": "2025-02-12T10:41:02.811Z"
+    }
+   ],
+   "meta": {
+    "request_id": "4a9840c3-1e06-4873-9147-6d467938f992",
+    "pagination": {
+     "per_page": 50,
+     "next": "https://api.paddle.com/api-keys?after=apikey_01jkdpcy050kbc638ekh5ps5hj",
+     "has_more": false,
+     "estimated_total": 2
+    }
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "get-api-key",
+  "method": "GET",
+  "path": "api-keys/{api_key_id}",
+  "status": 200,
+  "example": {
+   "data": {
+    "id": "apikey_01jkdpbhazdpn3wpcya45as9tg",
+    "name": "CRM integration",
+    "description": "Used to authenticate with the API for storing Paddle customer data in our CRM.",
+    "key": "pdl_live_apikey_01jkdpbhaz****",
+    "status": "active",
+    "permissions": [
+     "address.read",
+     "business.read",
+     "customer.read",
+     "subscription.read",
+     "transaction.read"
+    ],
+    "exposed_at": null,
+    "expires_at": "2026-03-26T06:58:38.517Z",
+    "rotatable": true,
+    "last_used_at": "2025-10-20T09:12:44.000Z",
+    "created_at": "2025-03-26T06:58:38.517Z",
+    "updated_at": "2025-03-26T06:58:38.517Z"
+   },
+   "meta": {
+    "request_id": "8f2c41c6-5e0b-4c8e-9a7d-3b1e6f0d2a94"
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "create-api-key-rotation",
+  "method": "POST",
+  "path": "api-keys/{api_key_id}/rotations",
+  "status": 201,
+  "example": {
+   "data": {
+    "id": "apkrot_01kjnm4a3w4jqdbtqvb2jwjdf7",
+    "api_key_id": "apikey_01jkdpbhazdpn3wpcya45as9tg",
+    "new_key": "EXAMPLE_NEW_KEY_SHOWN_ONCE",
+    "grace_period_seconds": 3600,
+    "new_key_expires_at": "2026-11-02T00:00:00Z",
+    "expires_at": null,
+    "status": "pending",
+    "created_at": "2026-10-02T09:00:00.000Z",
+    "updated_at": "2026-10-02T09:00:00.000Z"
+   },
+   "meta": {
+    "request_id": "b2b4b6d7-6b7a-4b8e-9b3e-7a4d9f2a5c6e"
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "list-api-key-rotations",
+  "method": "GET",
+  "path": "api-keys/{api_key_id}/rotations",
+  "status": 200,
+  "example": {
+   "data": [
+    {
+     "id": "apkrot_01kjnm4a3w4jqdbtqvb2jwjdf7",
+     "api_key_id": "apikey_01jkdpbhazdpn3wpcya45as9tg",
+     "new_key": "pdl_live_apikey_01jkdpbhaz****",
+     "grace_period_seconds": 3600,
+     "new_key_expires_at": "2026-11-02T00:00:00Z",
+     "expires_at": "2026-10-02T10:05:00.000Z",
+     "status": "completed",
+     "created_at": "2026-10-02T09:00:00.000Z",
+     "updated_at": "2026-10-02T09:05:00.000Z"
+    }
+   ],
+   "meta": {
+    "request_id": "b2b4b6d7-6b7a-4b8e-9b3e-7a4d9f2a5c6e",
+    "pagination": {
+     "per_page": 50,
+     "next": "https://api.paddle.com/api-keys/apikey_01jkdpbhazdpn3wpcya45as9tg/rotations?after=apkrot_01kjnm4a3w4jqdbtqvb2jwjdf7",
+     "has_more": false,
+     "estimated_total": 1
+    }
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "get-api-key-rotation",
+  "method": "GET",
+  "path": "api-keys/{api_key_id}/rotations/{rotation_id}",
+  "status": 200,
+  "example": {
+   "data": {
+    "id": "apkrot_01kjnm4a3w4jqdbtqvb2jwjdf7",
+    "api_key_id": "apikey_01jkdpbhazdpn3wpcya45as9tg",
+    "new_key": "pdl_live_apikey_01jkdpbhaz****",
+    "grace_period_seconds": 3600,
+    "new_key_expires_at": "2026-11-02T00:00:00Z",
+    "expires_at": "2026-10-02T10:05:00.000Z",
+    "status": "completed",
+    "created_at": "2026-10-02T09:00:00.000Z",
+    "updated_at": "2026-10-02T09:05:00.000Z"
+   },
+   "meta": {
+    "request_id": "b2b4b6d7-6b7a-4b8e-9b3e-7a4d9f2a5c6e"
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "get-checkout-style",
+  "method": "GET",
+  "path": "checkout-styles",
+  "status": 200,
+  "example": {
+   "data": {
+    "shared": {
+     "buttons": {
+      "focus_enabled": true,
+      "primary": {
+       "border_radius": "4px",
+       "border_width": "1px",
+       "font_size": "20px",
+       "height": "44px"
+      },
+      "secondary": {
+       "border_radius": "4px",
+       "border_width": "1px",
+       "font_size": "14px",
+       "height": "38px"
+      },
+      "width": "100%"
+     },
+     "globals": {
+      "font_family": "Lato, Helvetica Neue, HelveticaNeue, Helvetica, Arial, sans-serif",
+      "max_width": "643px",
+      "use_container_padding": true
+     },
+     "inputs": {
+      "border_radius": "4px",
+      "border_width": "1px",
+      "box_shadow": true,
+      "checkbox": {
+       "border_radius": "4px"
+      },
+      "font_size": "14px",
+      "height": "40px"
+     },
+     "labels": {
+      "font_size": "15px",
+      "font_weight": "normal",
+      "position": "left",
+      "visible": true
+     },
+     "links": {
+      "font_size": "12px"
+     },
+     "notifications": {
+      "container": {
+       "border_radius": "4px"
+      },
+      "text": {
+       "font_size": "12px"
+      }
+     }
+    },
+    "modes": {
+     "light": {
+      "buttons": {
+       "payment_method": {
+        "border_color": "#06C668"
+       },
+       "primary": {
+        "background_color": "#06C668",
+        "background_color_hover": "#05B25E",
+        "border_color": "#06C668",
+        "border_color_hover": "#06C668",
+        "color": "#FFFFFF",
+        "color_hover": "#FFFFFF"
+       },
+       "secondary": {
+        "background_color": "#FFFFFF",
+        "background_color_hover": "#FFFFFF",
+        "border_color": "#06C668",
+        "border_color_hover": "#05B25E",
+        "color": "#06C668",
+        "color_hover": "#05B25E"
+       }
+      },
+      "globals": {
+       "focus_border_color_active": "#0096FF",
+       "focus_box_shadow_color_active": "#C0E6FF"
+      },
+      "inputs": {
+       "background_color": "#FFFFFF",
+       "border_color": "#D2D4DE",
+       "checkbox": {
+        "background_color": "#FFFFFF"
+       },
+       "color": "#2B2A35",
+       "text": {
+        "placeholder_color": "#9393A8"
+       }
+      },
+      "labels": {
+       "color": "#2B2A35"
+      },
+      "links": {
+       "color": "#06C668",
+       "color_hover": "#06C668"
+      },
+      "notifications": {
+       "container": {
+        "background_color": "#FFFFFF",
+        "border_color": "#EBECF0"
+       }
+      }
+     },
+     "dark": {
+      "buttons": {
+       "payment_method": {
+        "border_color": "#06C668"
+       },
+       "primary": {
+        "background_color": "#06C668",
+        "background_color_hover": "#05B25E",
+        "border_color": "#06C668",
+        "border_color_hover": "#06C668",
+        "color": "#FFFFFF",
+        "color_hover": "#FFFFFF"
+       },
+       "secondary": {
+        "background_color": "#434343",
+        "background_color_hover": "#333333",
+        "border_color": "#555555",
+        "border_color_hover": "#555555",
+        "color": "#FFFFFF",
+        "color_hover": "#FFFFFF"
+       }
+      },
+      "globals": {
+       "focus_border_color_active": "#0096FF",
+       "focus_box_shadow_color_active": "#C0E6FF"
+      },
+      "inputs": {
+       "background_color": "#333333",
+       "border_color": "#555555",
+       "checkbox": {
+        "background_color": "#434343"
+       },
+       "color": "#FFFFFF",
+       "text": {
+        "placeholder_color": "#757A7A"
+       }
+      },
+      "labels": {
+       "color": "#FFFFFF"
+      },
+      "links": {
+       "color": "#C4C4C4",
+       "color_hover": "#C4C4C4"
+      },
+      "notifications": {
+       "container": {
+        "background_color": "#FFFFFF",
+        "border_color": "#EBECF0"
+       }
+      }
+     }
+    }
+   },
+   "meta": {
+    "request_id": "aeec8d8e-8db1-4278-a0f5-a17330fb783e"
+   }
+  },
+  "source": "docs"
+ },
+ {
+  "operationId": "update-checkout-style",
+  "method": "PATCH",
+  "path": "checkout-styles",
+  "status": 200,
+  "example": {
+   "data": {
+    "shared": {
+     "buttons": {
+      "focus_enabled": true,
+      "primary": {
+       "border_radius": "4px",
+       "border_width": "1px",
+       "font_size": "20px",
+       "height": "44px"
+      },
+      "secondary": {
+       "border_radius": "4px",
+       "border_width": "1px",
+       "font_size": "14px",
+       "height": "38px"
+      },
+      "width": "100%"
+     },
+     "globals": {
+      "font_family": "Lato, Helvetica Neue, HelveticaNeue, Helvetica, Arial, sans-serif",
+      "max_width": "643px",
+      "use_container_padding": true
+     },
+     "inputs": {
+      "border_radius": "4px",
+      "border_width": "1px",
+      "box_shadow": true,
+      "checkbox": {
+       "border_radius": "4px"
+      },
+      "font_size": "14px",
+      "height": "40px"
+     },
+     "labels": {
+      "font_size": "15px",
+      "font_weight": "normal",
+      "position": "left",
+      "visible": true
+     },
+     "links": {
+      "font_size": "12px"
+     },
+     "notifications": {
+      "container": {
+       "border_radius": "4px"
+      },
+      "text": {
+       "font_size": "12px"
+      }
+     }
+    },
+    "modes": {
+     "light": {
+      "buttons": {
+       "payment_method": {
+        "border_color": "#06C668"
+       },
+       "primary": {
+        "background_color": "#06C668",
+        "background_color_hover": "#05B25E",
+        "border_color": "#06C668",
+        "border_color_hover": "#06C668",
+        "color": "#FFFFFF",
+        "color_hover": "#FFFFFF"
+       },
+       "secondary": {
+        "background_color": "#FFFFFF",
+        "background_color_hover": "#FFFFFF",
+        "border_color": "#06C668",
+        "border_color_hover": "#05B25E",
+        "color": "#06C668",
+        "color_hover": "#05B25E"
+       }
+      },
+      "globals": {
+       "focus_border_color_active": "#0096FF",
+       "focus_box_shadow_color_active": "#C0E6FF"
+      },
+      "inputs": {
+       "background_color": "#FFFFFF",
+       "border_color": "#D2D4DE",
+       "checkbox": {
+        "background_color": "#FFFFFF"
+       },
+       "color": "#2B2A35",
+       "text": {
+        "placeholder_color": "#9393A8"
+       }
+      },
+      "labels": {
+       "color": "#2B2A35"
+      },
+      "links": {
+       "color": "#06C668",
+       "color_hover": "#06C668"
+      },
+      "notifications": {
+       "container": {
+        "background_color": "#FFFFFF",
+        "border_color": "#EBECF0"
+       }
+      }
+     },
+     "dark": {
+      "buttons": {
+       "payment_method": {
+        "border_color": "#3A3A46"
+       },
+       "primary": {
+        "background_color": "#06C668",
+        "background_color_hover": "#05B25E",
+        "border_color": "#06C668",
+        "border_color_hover": "#05B25E",
+        "color": "#FFFFFF",
+        "color_hover": "#FFFFFF"
+       },
+       "secondary": {
+        "background_color": "#1F1F27",
+        "background_color_hover": "#1F1F27",
+        "border_color": "#06C668",
+        "border_color_hover": "#05B25E",
+        "color": "#06C668",
+        "color_hover": "#05B25E"
+       }
+      },
+      "globals": {
+       "focus_border_color_active": "#258d84",
+       "focus_box_shadow_color_active": "#36cec2"
+      },
+      "inputs": {
+       "background_color": "#1F1F27",
+       "border_color": "#3A3A46",
+       "checkbox": {
+        "background_color": "#1F1F27"
+       },
+       "color": "#FFFFFF",
+       "text": {
+        "placeholder_color": "#9393A8"
+       }
+      },
+      "labels": {
+       "color": "#FFFFFF"
+      },
+      "links": {
+       "color": "#06C668",
+       "color_hover": "#06C668"
+      },
+      "notifications": {
+       "container": {
+        "background_color": "#1F1F27",
+        "border_color": "#3A3A46"
+       }
+      }
+     }
+    }
+   },
+   "meta": {
+    "request_id": "aeec8d8e-8db1-4278-a0f5-a17330fb783e"
+   }
+  },
+  "source": "docs"
  }
 ]

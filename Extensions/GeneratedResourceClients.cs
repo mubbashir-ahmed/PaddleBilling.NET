@@ -12,9 +12,11 @@ internal static class GeneratedResourceClients
         nameof(IAccountClient),
         nameof(IAddressesClient),
         nameof(IAdjustmentsClient),
+        nameof(IApiKeysClient),
         nameof(IApiRootClient),
         nameof(IBusinessesClient),
         nameof(ICheckoutDomainsClient),
+        nameof(ICheckoutStylesClient),
         nameof(IClientTokensClient),
         nameof(ICountriesClient),
         nameof(ICurrenciesClient),
@@ -51,9 +53,11 @@ internal static class GeneratedResourceClients
         last = Register<IAccountClient, AccountClient>(services, configure);
         last = Register<IAddressesClient, AddressesClient>(services, configure);
         last = Register<IAdjustmentsClient, AdjustmentsClient>(services, configure);
+        last = Register<IApiKeysClient, ApiKeysClient>(services, configure);
         last = Register<IApiRootClient, ApiRootClient>(services, configure);
         last = Register<IBusinessesClient, BusinessesClient>(services, configure);
         last = Register<ICheckoutDomainsClient, CheckoutDomainsClient>(services, configure);
+        last = Register<ICheckoutStylesClient, CheckoutStylesClient>(services, configure);
         last = Register<IClientTokensClient, ClientTokensClient>(services, configure);
         last = Register<ICountriesClient, CountriesClient>(services, configure);
         last = Register<ICurrenciesClient, CurrenciesClient>(services, configure);

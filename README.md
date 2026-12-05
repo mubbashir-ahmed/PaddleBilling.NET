@@ -8,7 +8,7 @@
 
 > Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 
-> **Status — pre-1.0 (`0.1.0`).** Covers 126 of the 145 operations in the Paddle Billing API reference, each tested against Paddle's example responses. API keys, inline checkout styles, and usage-based billing are not supported yet; see [Not yet supported](#not-yet-supported). The public API may still change before 1.0. The classic Paddle API is not included.
+> Covers 133 of the 145 operations in the Paddle Billing API reference. Usage-based billing, which is in early access at Paddle, is not supported yet; see [Not yet supported](#not-yet-supported). The public API may still change before 1.0. The classic Paddle API is not included.
 
 ---
 
@@ -218,7 +218,7 @@ It does not touch other `HttpClient`s in your app.
 
 `Paddle-Signature` looks like `ts=<unix>;h1=<hex>`. The verifier HMACs `"{ts}:{rawBody}"` with SHA256 and the destination secret, compares in fixed time, and rejects timestamps outside `WebhookTolerance`. During secret rotation a header can carry more than one `h1`; any match is accepted.
 
-Inject `IWebhookEventParser` and call `TryVerifyAndParse`. Each event type in Paddle's OpenAPI spec (56 of them) has its own record with a typed `Data`. Other event names, including the 5 newer ones listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
+Inject `IWebhookEventParser` and call `TryVerifyAndParse`. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
 
 ```csharp
 using Microsoft.AspNetCore.Mvc;
@@ -352,9 +352,11 @@ Paddle.NET/
 | Account | `IAccountClient` | `GetAsync`, `PatchAsync` |
 | Addresses | `IAddressesClient` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync` |
 | Adjustments | `IAdjustmentsClient` | `ListAsync`, `CreateAsync`, `GetCreditNoteAsync` |
+| API keys | `IApiKeysClient` | `ListAsync`, `GetAsync`, `CreateRotationAsync`, `ListRotationsAsync`, `GetRotationAsync` |
 | API root | `IApiRootClient` | `GetAsync` |
 | Businesses | `IBusinessesClient` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync` |
 | Checkout domains | `ICheckoutDomainsClient` | `ListAsync`, `GetAsync`, `DeleteAsync`, `VerifyPaymentMethodAsync` |
+| Checkout styles (inline) | `ICheckoutStylesClient` | `GetAsync`, `UpdateAsync` |
 | Client tokens | `IClientTokensClient` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync` |
 | Countries | `ICountriesClient` | `ListAsync` |
 | Currencies | `ICurrenciesClient` | `ListAsync` |
@@ -388,15 +390,13 @@ Every paginated `List…Async` also has a `ListAll…Async` extension that walks
 
 ### Not yet supported
 
-These are in the [Paddle API reference](https://developer.paddle.com/api-reference/about) but not yet in Paddle's published OpenAPI spec, so the SDK doesn't cover them yet:
+Usage-based billing is in the [Paddle API reference](https://developer.paddle.com/api-reference/about) but in early access (beta) at Paddle, so the SDK doesn't cover it yet:
 
 | Area | Operations | Paddle status |
 | --- | --- | --- |
-| API keys | list, get, and API key rotations (create, list, get) | Generally available |
-| Inline checkout styles | `GET` / `PATCH /checkout-styles` (overlay styles are supported under Settings) | Generally available |
-| Usage-based billing | meters, usage balance units, usage balances and grants, usage events | Early access (beta) |
+| Usage-based billing | meters, usage balance units, usage balances and grants, usage events (12 operations) | Early access (beta) |
 
-The webhook events `api_key_rotation.created`, `api_key_rotation.updated`, `meter.created`, `meter.updated`, and `usage_balance.depleted` arrive as `UnknownWebhookEvent`.
+Its webhook events `meter.created`, `meter.updated`, and `usage_balance.depleted` arrive as `UnknownWebhookEvent`.
 
 ---
 

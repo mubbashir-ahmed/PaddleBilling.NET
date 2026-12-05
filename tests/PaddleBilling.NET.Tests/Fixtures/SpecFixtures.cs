@@ -4,7 +4,9 @@ namespace PaddleBilling.NET.Tests.Fixtures;
 
 /// <summary>
 /// Operations and webhook payloads taken from Paddle's OpenAPI spec (github.com/PaddleHQ/paddle-openapi, v1/openapi.yaml).
-/// Regenerate both JSON files when the spec changes.
+/// Operations the spec doesn't include yet (API keys, inline checkout styles) and their webhooks come from the examples
+/// on Paddle's API reference pages (developer.paddle.com), marked <c>"source": "docs"</c>.
+/// Refresh both JSON files when Paddle changes the API.
 /// </summary>
 internal static class SpecFixtures
 {

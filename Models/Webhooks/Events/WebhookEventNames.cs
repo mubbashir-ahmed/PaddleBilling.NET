@@ -36,6 +36,12 @@ public static class WebhookEventNames
     /// <summary>An api_key_exposure.created event.</summary>
     public const string ApiKeyExposureCreated = "api_key_exposure.created";
 
+    /// <summary>An api_key_rotation.created event.</summary>
+    public const string ApiKeyRotationCreated = "api_key_rotation.created";
+
+    /// <summary>An api_key_rotation.updated event.</summary>
+    public const string ApiKeyRotationUpdated = "api_key_rotation.updated";
+
     /// <summary>A business.created event.</summary>
     public const string BusinessCreated = "business.created";
 

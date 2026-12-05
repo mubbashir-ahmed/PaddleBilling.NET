@@ -19,6 +19,8 @@ public sealed partial class WebhookEventParser
             "api_key.revoked" => Create<ApiKeyRevokedEvent, ApiKey>(payload),
             "api_key.updated" => Create<ApiKeyUpdatedEvent, ApiKey>(payload),
             "api_key_exposure.created" => Create<ApiKeyExposureCreatedEvent, ApiKeyExposure>(payload),
+            "api_key_rotation.created" => Create<ApiKeyRotationCreatedEvent, ApiKeyRotation>(payload),
+            "api_key_rotation.updated" => Create<ApiKeyRotationUpdatedEvent, ApiKeyRotation>(payload),
             "business.created" => Create<BusinessCreatedEvent, Business>(payload),
             "business.imported" => Create<BusinessImportedEvent, Business>(payload),
             "business.updated" => Create<BusinessUpdatedEvent, Business>(payload),

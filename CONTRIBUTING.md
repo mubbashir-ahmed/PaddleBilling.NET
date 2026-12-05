@@ -44,7 +44,9 @@ Models and clients are maintained by hand against [Paddle's OpenAPI spec](https:
 - `operations.json`: method, path, status, and example response for each operation. `EveryOperationTests` calls every client method against these and fails if an operation has no client method, a method calls an undocumented path, or an example doesn't deserialize.
 - `webhooks.json`: an example payload for each webhook event. `WebhookExampleTests` fails if an event doesn't parse into a typed event.
 
-When Paddle changes the spec, refresh both files from it, run the tests, and add or update models until they pass.
+Paddle's spec can lag its online API reference. Operations that are only in the online reference (API keys, inline checkout styles) were added from the examples on their reference pages and are marked `"source": "docs"` in the fixtures.
+
+When Paddle changes the API, refresh both files, run the tests, and add or update models until they pass.
 
 Enums use `PaddleBillingEnumConverter`, so every enum needs an `Unrecognized = 0` member and `[JsonStringEnumMemberName]` on each value.
 

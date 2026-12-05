@@ -1,6 +1,6 @@
 namespace PaddleBilling.NET.Models;
 
-/// <summary>An API key, as sent in <c>api_key.*</c> webhooks. The key itself is obfuscated.</summary>
+/// <summary>An API key. The key itself is always obfuscated: Paddle only shows the full key when it is created or rotated.</summary>
 public sealed class ApiKey
 {
     /// <summary>Unique Paddle ID for this API key entity, prefixed with apikey_.</summary>
@@ -18,16 +18,16 @@ public sealed class ApiKey
     /// <summary>Status of this API key.</summary>
     public ApiKeyStatus? Status { get; set; }
 
-    /// <summary>Permissions granted to this API key, such as <c>transaction.read</c> or <c>customer.write</c>.</summary>
+    /// <summary>Permissions granted to this API key, such as <c>transaction.read</c> or <c>customer.write</c>. null for legacy API keys, whose access doesn't come from permissions.</summary>
     public IReadOnlyList<string>? Permissions { get; set; }
 
     /// <summary>RFC 3339 datetime string of when this API key was first exposed. null if never exposed.</summary>
     public DateTimeOffset? ExposedAt { get; set; }
 
-    /// <summary>RFC 3339 datetime string of when this API key expires.</summary>
+    /// <summary>RFC 3339 datetime string of when this API key expires. null if it never expires.</summary>
     public DateTimeOffset? ExpiresAt { get; set; }
 
-    /// <summary>Whether this API key can be rotated. null for events that occurred before this field was introduced.</summary>
+    /// <summary>Whether this API key can be rotated with <c>CreateRotationAsync</c>. null in webhooks for events that occurred before this field was introduced.</summary>
     public bool? Rotatable { get; set; }
 
     /// <summary>RFC 3339 datetime string of when this API key was last used (accurate to within 1 hour). null if never used.</summary>

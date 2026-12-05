@@ -9,6 +9,36 @@ namespace PaddleBilling.NET.Interfaces.Clients;
 /// </summary>
 public static class ListAllExtensions
 {
+    /// <summary>Every result of <see cref="IApiKeysClient.ListAsync"/>, across all pages.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="query">Filters applied to every page. It is copied, never modified.</param>
+    /// <param name="cancellationToken">A token that can cancel the requests.</param>
+    public static IAsyncEnumerable<ApiKey> ListAllAsync(this IApiKeysClient client, ListApiKeysQuery? query = null, CancellationToken cancellationToken = default)
+    {
+        if (client is null) throw new ArgumentNullException(nameof(client));
+
+        return PaddleBillingPagination.ListAllAsync<ApiKey, ListApiKeysQuery>(
+            (page, token) => client.ListAsync(page, token),
+            query,
+            cancellationToken);
+    }
+
+    /// <summary>Every result of <see cref="IApiKeysClient.ListRotationsAsync"/>, across all pages.</summary>
+    /// <param name="client">The client.</param>
+    /// <param name="apiKeyId">Passed to <see cref="IApiKeysClient.ListRotationsAsync"/>.</param>
+    /// <param name="query">Filters applied to every page. It is copied, never modified.</param>
+    /// <param name="cancellationToken">A token that can cancel the requests.</param>
+    public static IAsyncEnumerable<ApiKeyRotation> ListAllAsync(this IApiKeysClient client, string apiKeyId, ListApiKeyRotationsQuery? query = null, CancellationToken cancellationToken = default)
+    {
+        if (client is null) throw new ArgumentNullException(nameof(client));
+        if (apiKeyId is null) throw new ArgumentNullException(nameof(apiKeyId));
+
+        return PaddleBillingPagination.ListAllAsync<ApiKeyRotation, ListApiKeyRotationsQuery>(
+            (page, token) => client.ListRotationsAsync(apiKeyId, page, token),
+            query,
+            cancellationToken);
+    }
+
     /// <summary>Every result of <see cref="IAddressesClient.ListAsync"/>, across all pages.</summary>
     /// <param name="client">The client.</param>
     /// <param name="customerId">Passed to <see cref="IAddressesClient.ListAsync"/>.</param>

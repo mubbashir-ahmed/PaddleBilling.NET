@@ -11,12 +11,16 @@ public interface IPaddleBillingClient
     IAddressesClient Addresses { get; }
     /// <summary>Client for Adjustments.</summary>
     IAdjustmentsClient Adjustments { get; }
+    /// <summary>Client for API keys and their rotations.</summary>
+    IApiKeysClient ApiKeys { get; }
     /// <summary>Client for API root.</summary>
     IApiRootClient ApiRoot { get; }
     /// <summary>Client for Businesses.</summary>
     IBusinessesClient Businesses { get; }
     /// <summary>Client for Checkout domains.</summary>
     ICheckoutDomainsClient CheckoutDomains { get; }
+    /// <summary>Client for inline checkout styles.</summary>
+    ICheckoutStylesClient CheckoutStyles { get; }
     /// <summary>Client for Client tokens.</summary>
     IClientTokensClient ClientTokens { get; }
     /// <summary>Client for Countries.</summary>

@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
+using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Serialization;
 using PaddleBilling.NET.Tests.Fixtures;
 using PaddleBilling.NET.Tests.TestHelpers;
@@ -110,7 +111,13 @@ public class EveryOperationTests
             return Activator.CreateInstance(Sdk.GetTypes().First(t => !t.IsAbstract && type.IsAssignableFrom(t)));
         }
 
-        return Activator.CreateInstance(type);
+        var body = Activator.CreateInstance(type);
+        if (body is ApiKeyRotationCreate rotation)
+        {
+            rotation.GracePeriodSeconds = 3600; // required; the client rejects a rotation without it
+        }
+
+        return body;
     }
 
     private static string IdFor(ParameterInfo parameter) => parameter.Name + "_test";

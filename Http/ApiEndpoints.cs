@@ -12,6 +12,11 @@ internal static class ApiEndpoints
     internal const string ListAdjustments = "adjustments";
     internal const string CreateAdjustment = "adjustments";
     internal const string GetAdjustmentCreditNote = "adjustments/{adjustment_id}/credit-note";
+    internal const string ListApiKeys = "api-keys";
+    internal const string GetApiKey = "api-keys/{api_key_id}";
+    internal const string CreateApiKeyRotation = "api-keys/{api_key_id}/rotations";
+    internal const string ListApiKeyRotations = "api-keys/{api_key_id}/rotations";
+    internal const string GetApiKeyRotation = "api-keys/{api_key_id}/rotations/{rotation_id}";
     internal const string GetApiRoot = "";
     internal const string ListBusinesses = "customers/{customer_id}/businesses";
     internal const string CreateBusiness = "customers/{customer_id}/businesses";
@@ -21,6 +26,8 @@ internal static class ApiEndpoints
     internal const string GetCheckoutDomain = "checkout-domains/{domain_id}";
     internal const string DeleteCheckoutDomain = "checkout-domains/{domain_id}";
     internal const string VerifyCheckoutDomainPaymentMethod = "checkout-domains/{domain_id}/verify-payment-method";
+    internal const string GetCheckoutStyle = "checkout-styles";
+    internal const string UpdateCheckoutStyle = "checkout-styles";
     internal const string ListClientTokens = "client-tokens";
     internal const string CreateClientToken = "client-tokens";
     internal const string GetClientToken = "client-tokens/{client_token_id}";

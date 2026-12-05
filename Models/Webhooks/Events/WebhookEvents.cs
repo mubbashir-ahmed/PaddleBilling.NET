@@ -35,6 +35,12 @@ public sealed record ApiKeyUpdatedEvent : PaddleBillingWebhookEvent<ApiKey>;
 /// <summary>An api_key_exposure.created event.</summary>
 public sealed record ApiKeyExposureCreatedEvent : PaddleBillingWebhookEvent<ApiKeyExposure>;
 
+/// <summary>An api_key_rotation.created event. The payload never includes the new secret.</summary>
+public sealed record ApiKeyRotationCreatedEvent : PaddleBillingWebhookEvent<ApiKeyRotation>;
+
+/// <summary>An api_key_rotation.updated event: the new secret was first used, or a newer rotation replaced this one.</summary>
+public sealed record ApiKeyRotationUpdatedEvent : PaddleBillingWebhookEvent<ApiKeyRotation>;
+
 /// <summary>A business.created event.</summary>
 public sealed record BusinessCreatedEvent : PaddleBillingWebhookEvent<Business>;
 
