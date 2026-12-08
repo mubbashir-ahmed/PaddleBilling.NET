@@ -8,6 +8,8 @@ namespace PaddleBilling.NET.Tests.Clients;
 
 public class ListQueryTests
 {
+    private static readonly string[] ProductIds = { "pro_2", "pro_3" };
+
     private const string EmptyPage =
         """{"data":[],"meta":{"request_id":"req_test","pagination":{"per_page":0,"has_more":false,"estimated_total":-1}}}""";
 
@@ -21,7 +23,7 @@ public class ListQueryTests
             After = "pro_1",
             PerPage = 25,
             OrderBy = "id[DESC]",
-            Id = new[] { "pro_2", "pro_3" },
+            Id = ProductIds,
         });
 
         var query = handler.Requests.Single().RequestUri!.Query;
