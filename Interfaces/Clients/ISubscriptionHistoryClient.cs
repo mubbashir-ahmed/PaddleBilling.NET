@@ -12,5 +12,7 @@ public interface ISubscriptionHistoryClient : IApiClient
     /// <param name="subscriptionId">subscription_id.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="subscriptionId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="subscriptionId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingListResponse<SubscriptionHistory>> ListAsync(string subscriptionId, ListSubscriptionHistoryQuery? query = null, CancellationToken cancellationToken = default);
 }

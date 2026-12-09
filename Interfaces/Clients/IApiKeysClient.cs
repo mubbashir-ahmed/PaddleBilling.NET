@@ -16,6 +16,8 @@ public interface IApiKeysClient : IApiClient
     /// <summary>Get an API key. <c>GET /api-keys/{api_key_id}</c>. An API key can always get itself, even without the <c>api_key.read</c> permission.</summary>
     /// <param name="apiKeyId">Paddle ID of the API key, prefixed with <c>apikey_</c>.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="apiKeyId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<ApiKey>> GetAsync(string apiKeyId, CancellationToken cancellationToken = default);
 
     /// <summary>
@@ -26,17 +28,23 @@ public interface IApiKeysClient : IApiClient
     /// <param name="apiKeyId">Paddle ID of the API key, prefixed with <c>apikey_</c>.</param>
     /// <param name="body">The rotation. <see cref="ApiKeyRotationCreate.GracePeriodSeconds"/> is required.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="apiKeyId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<ApiKeyRotation>> CreateRotationAsync(string apiKeyId, ApiKeyRotationCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>List rotations for an API key. <c>GET /api-keys/{api_key_id}/rotations</c>. A key can only list its own rotations.</summary>
     /// <param name="apiKeyId">Paddle ID of the API key, prefixed with <c>apikey_</c>.</param>
     /// <param name="query">Optional query parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="apiKeyId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingListResponse<ApiKeyRotation>> ListRotationsAsync(string apiKeyId, ListApiKeyRotationsQuery? query = null, CancellationToken cancellationToken = default);
 
     /// <summary>Get a rotation for an API key. <c>GET /api-keys/{api_key_id}/rotations/{rotation_id}</c>. A key can only get its own rotations.</summary>
     /// <param name="apiKeyId">Paddle ID of the API key, prefixed with <c>apikey_</c>.</param>
     /// <param name="rotationId">Paddle ID of the rotation, prefixed with <c>apkrot_</c>.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> or <paramref name="rotationId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="apiKeyId"/> or <paramref name="rotationId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<ApiKeyRotation>> GetRotationAsync(string apiKeyId, string rotationId, CancellationToken cancellationToken = default);
 }

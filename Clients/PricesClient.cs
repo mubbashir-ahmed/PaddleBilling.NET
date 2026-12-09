@@ -35,10 +35,8 @@ public sealed class PricesClient : ApiClientBase, IPricesClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<PriceWithProductCollectionIncludes>> GetAsync(string priceId, GetPriceQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (priceId is null) throw new ArgumentNullException(nameof(priceId));
-
         var path = ApiEndpoints.GetPrice;
-        path = path.Replace("{price_id}", Uri.EscapeDataString(priceId));
+        path = path.Replace("{price_id}", EscapePathSegment(priceId, nameof(priceId)));
 
         return GetAsync<PriceWithProductCollectionIncludes>(path, query, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class PricesClient : ApiClientBase, IPricesClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Price>> UpdateAsync(string priceId, PriceUpdate body, CancellationToken cancellationToken = default)
     {
-        if (priceId is null) throw new ArgumentNullException(nameof(priceId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdatePrice;
-        path = path.Replace("{price_id}", Uri.EscapeDataString(priceId));
+        path = path.Replace("{price_id}", EscapePathSegment(priceId, nameof(priceId)));
 
         return PatchAsync<Price>(path, body, null, cancellationToken);
     }

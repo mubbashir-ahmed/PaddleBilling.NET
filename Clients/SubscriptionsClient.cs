@@ -26,10 +26,8 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SubscriptionIncludes>> GetAsync(string subscriptionId, GetSubscriptionQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
-
         var path = ApiEndpoints.GetSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return GetAsync<SubscriptionIncludes>(path, query, cancellationToken);
     }
@@ -37,11 +35,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> UpdateAsync(string subscriptionId, SubscriptionUpdate body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PatchAsync<Subscription>(path, body, null, cancellationToken);
     }
@@ -49,11 +46,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> CancelAsync(string subscriptionId, SubscriptionCancel body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.CancelSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<Subscription>(path, body, null, cancellationToken);
     }
@@ -61,11 +57,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> PauseAsync(string subscriptionId, SubscriptionPause body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.PauseSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<Subscription>(path, body, null, cancellationToken);
     }
@@ -73,9 +68,8 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> ResumeAsync(string subscriptionId, SubscriptionResume? body = null, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         var path = ApiEndpoints.ResumeSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<Subscription>(path, body, null, cancellationToken);
     }
@@ -83,10 +77,8 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> ActivateAsync(string subscriptionId, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
-
         var path = ApiEndpoints.ActivateSubscription;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<Subscription>(path, null, null, cancellationToken);
     }
@@ -94,10 +86,8 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SubscriptionTransactionIncludes>> GetUpdatePaymentMethodTransactionAsync(string subscriptionId, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
-
         var path = ApiEndpoints.GetSubscriptionUpdatePaymentMethodTransaction;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return GetAsync<SubscriptionTransactionIncludes>(path, null, cancellationToken);
     }
@@ -105,11 +95,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SubscriptionPreview>> PreviewUpdateAsync(string subscriptionId, SubscriptionUpdate body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.PreviewSubscriptionUpdate;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PatchAsync<SubscriptionPreview>(path, body, null, cancellationToken);
     }
@@ -117,11 +106,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Subscription>> CreateChargeAsync(string subscriptionId, SubscriptionCharge body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.CreateSubscriptionCharge;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<Subscription>(path, body, null, cancellationToken);
     }
@@ -129,11 +117,10 @@ public sealed class SubscriptionsClient : ApiClientBase, ISubscriptionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SubscriptionPreview>> PreviewChargeAsync(string subscriptionId, SubscriptionCharge body, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.PreviewSubscriptionCharge;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return PostAsync<SubscriptionPreview>(path, body, null, cancellationToken);
     }

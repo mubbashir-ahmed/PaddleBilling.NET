@@ -19,10 +19,8 @@ public sealed class SubscriptionHistoryClient : ApiClientBase, ISubscriptionHist
     /// <inheritdoc />
     public Task<PaddleBillingListResponse<SubscriptionHistory>> ListAsync(string subscriptionId, ListSubscriptionHistoryQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (subscriptionId is null) throw new ArgumentNullException(nameof(subscriptionId));
-
         var path = ApiEndpoints.ListSubscriptionHistory;
-        path = path.Replace("{subscription_id}", Uri.EscapeDataString(subscriptionId));
+        path = path.Replace("{subscription_id}", EscapePathSegment(subscriptionId, nameof(subscriptionId)));
 
         return GetListAsync<SubscriptionHistory>(path, query, cancellationToken);
     }

@@ -26,10 +26,8 @@ public sealed class NotificationsClient : ApiClientBase, INotificationsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Notification>> GetAsync(string notificationId, CancellationToken cancellationToken = default)
     {
-        if (notificationId is null) throw new ArgumentNullException(nameof(notificationId));
-
         var path = ApiEndpoints.GetNotification;
-        path = path.Replace("{notification_id}", Uri.EscapeDataString(notificationId));
+        path = path.Replace("{notification_id}", EscapePathSegment(notificationId, nameof(notificationId)));
 
         return GetAsync<Notification>(path, null, cancellationToken);
     }
@@ -37,10 +35,8 @@ public sealed class NotificationsClient : ApiClientBase, INotificationsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<NotificationReplay>> ReplayAsync(string notificationId, CancellationToken cancellationToken = default)
     {
-        if (notificationId is null) throw new ArgumentNullException(nameof(notificationId));
-
         var path = ApiEndpoints.ReplayNotification;
-        path = path.Replace("{notification_id}", Uri.EscapeDataString(notificationId));
+        path = path.Replace("{notification_id}", EscapePathSegment(notificationId, nameof(notificationId)));
 
         return PostAsync<NotificationReplay>(path, null, null, cancellationToken);
     }

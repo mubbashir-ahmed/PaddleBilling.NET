@@ -26,10 +26,8 @@ public sealed class CheckoutDomainsClient : ApiClientBase, ICheckoutDomainsClien
     /// <inheritdoc />
     public Task<PaddleBillingResponse<CheckoutDomain>> GetAsync(string domainId, CancellationToken cancellationToken = default)
     {
-        if (domainId is null) throw new ArgumentNullException(nameof(domainId));
-
         var path = ApiEndpoints.GetCheckoutDomain;
-        path = path.Replace("{domain_id}", Uri.EscapeDataString(domainId));
+        path = path.Replace("{domain_id}", EscapePathSegment(domainId, nameof(domainId)));
 
         return GetAsync<CheckoutDomain>(path, null, cancellationToken);
     }
@@ -37,10 +35,8 @@ public sealed class CheckoutDomainsClient : ApiClientBase, ICheckoutDomainsClien
     /// <inheritdoc />
     public Task DeleteAsync(string domainId, CancellationToken cancellationToken = default)
     {
-        if (domainId is null) throw new ArgumentNullException(nameof(domainId));
-
         var path = ApiEndpoints.DeleteCheckoutDomain;
-        path = path.Replace("{domain_id}", Uri.EscapeDataString(domainId));
+        path = path.Replace("{domain_id}", EscapePathSegment(domainId, nameof(domainId)));
 
         return DeleteNoContentAsync(path, null, cancellationToken);
     }
@@ -48,11 +44,10 @@ public sealed class CheckoutDomainsClient : ApiClientBase, ICheckoutDomainsClien
     /// <inheritdoc />
     public Task<PaddleBillingResponse<CheckoutDomain>> VerifyPaymentMethodAsync(string domainId, CheckoutDomainVerifyPaymentMethod body, CancellationToken cancellationToken = default)
     {
-        if (domainId is null) throw new ArgumentNullException(nameof(domainId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.VerifyCheckoutDomainPaymentMethod;
-        path = path.Replace("{domain_id}", Uri.EscapeDataString(domainId));
+        path = path.Replace("{domain_id}", EscapePathSegment(domainId, nameof(domainId)));
 
         return PostAsync<CheckoutDomain>(path, body, null, cancellationToken);
     }

@@ -35,10 +35,8 @@ public sealed class ClientTokensClient : ApiClientBase, IClientTokensClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ClientToken>> GetAsync(string clientTokenId, CancellationToken cancellationToken = default)
     {
-        if (clientTokenId is null) throw new ArgumentNullException(nameof(clientTokenId));
-
         var path = ApiEndpoints.GetClientToken;
-        path = path.Replace("{client_token_id}", Uri.EscapeDataString(clientTokenId));
+        path = path.Replace("{client_token_id}", EscapePathSegment(clientTokenId, nameof(clientTokenId)));
 
         return GetAsync<ClientToken>(path, null, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class ClientTokensClient : ApiClientBase, IClientTokensClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ClientToken>> UpdateAsync(string clientTokenId, ClientTokenUpdate body, CancellationToken cancellationToken = default)
     {
-        if (clientTokenId is null) throw new ArgumentNullException(nameof(clientTokenId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateClientToken;
-        path = path.Replace("{client_token_id}", Uri.EscapeDataString(clientTokenId));
+        path = path.Replace("{client_token_id}", EscapePathSegment(clientTokenId, nameof(clientTokenId)));
 
         return PatchAsync<ClientToken>(path, body, null, cancellationToken);
     }

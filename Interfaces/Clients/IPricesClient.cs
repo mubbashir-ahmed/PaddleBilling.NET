@@ -22,11 +22,15 @@ public interface IPricesClient : IApiClient
     /// <param name="priceId">Paddle ID of the price entity to work with.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="priceId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="priceId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<PriceWithProductCollectionIncludes>> GetAsync(string priceId, GetPriceQuery? query = null, CancellationToken cancellationToken = default);
 
     /// <summary>Update a price. <c>PATCH /prices/{price_id}</c>.</summary>
     /// <param name="priceId">Paddle ID of the price entity to work with.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="priceId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="priceId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<Price>> UpdateAsync(string priceId, PriceUpdate body, CancellationToken cancellationToken = default);
 }

@@ -21,16 +21,22 @@ public interface INotificationSettingsClient : IApiClient
     /// <summary>Get a notification setting. <c>GET /notification-settings/{notification_setting_id}</c>.</summary>
     /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="notificationSettingId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="notificationSettingId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<NotificationSetting>> GetAsync(string notificationSettingId, CancellationToken cancellationToken = default);
 
     /// <summary>Update a notification setting. <c>PATCH /notification-settings/{notification_setting_id}</c>.</summary>
     /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="notificationSettingId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="notificationSettingId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<NotificationSetting>> UpdateAsync(string notificationSettingId, NotificationSettingUpdate body, CancellationToken cancellationToken = default);
 
     /// <summary>Delete a notification setting. <c>DELETE /notification-settings/{notification_setting_id}</c>.</summary>
     /// <param name="notificationSettingId">Paddle ID of the notification setting entity (notification destination) to work with.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="notificationSettingId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="notificationSettingId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task DeleteAsync(string notificationSettingId, CancellationToken cancellationToken = default);
 }

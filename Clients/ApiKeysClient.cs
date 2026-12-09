@@ -23,16 +23,13 @@ public sealed class ApiKeysClient : ApiClientBase, IApiKeysClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ApiKey>> GetAsync(string apiKeyId, CancellationToken cancellationToken = default)
     {
-        if (apiKeyId is null) throw new ArgumentNullException(nameof(apiKeyId));
-
-        var path = ApiEndpoints.GetApiKey.Replace("{api_key_id}", Uri.EscapeDataString(apiKeyId));
+        var path = ApiEndpoints.GetApiKey.Replace("{api_key_id}", EscapePathSegment(apiKeyId, nameof(apiKeyId)));
         return GetAsync<ApiKey>(path, null, cancellationToken);
     }
 
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ApiKeyRotation>> CreateRotationAsync(string apiKeyId, ApiKeyRotationCreate body, CancellationToken cancellationToken = default)
     {
-        if (apiKeyId is null) throw new ArgumentNullException(nameof(apiKeyId));
         if (body is null) throw new ArgumentNullException(nameof(body));
         if (body.GracePeriodSeconds is null)
         {
@@ -41,28 +38,23 @@ public sealed class ApiKeysClient : ApiClientBase, IApiKeysClient
                 nameof(body));
         }
 
-        var path = ApiEndpoints.CreateApiKeyRotation.Replace("{api_key_id}", Uri.EscapeDataString(apiKeyId));
+        var path = ApiEndpoints.CreateApiKeyRotation.Replace("{api_key_id}", EscapePathSegment(apiKeyId, nameof(apiKeyId)));
         return PostAsync<ApiKeyRotation>(path, body, null, cancellationToken);
     }
 
     /// <inheritdoc />
     public Task<PaddleBillingListResponse<ApiKeyRotation>> ListRotationsAsync(string apiKeyId, ListApiKeyRotationsQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (apiKeyId is null) throw new ArgumentNullException(nameof(apiKeyId));
-
-        var path = ApiEndpoints.ListApiKeyRotations.Replace("{api_key_id}", Uri.EscapeDataString(apiKeyId));
+        var path = ApiEndpoints.ListApiKeyRotations.Replace("{api_key_id}", EscapePathSegment(apiKeyId, nameof(apiKeyId)));
         return GetListAsync<ApiKeyRotation>(path, query, cancellationToken);
     }
 
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ApiKeyRotation>> GetRotationAsync(string apiKeyId, string rotationId, CancellationToken cancellationToken = default)
     {
-        if (apiKeyId is null) throw new ArgumentNullException(nameof(apiKeyId));
-        if (rotationId is null) throw new ArgumentNullException(nameof(rotationId));
-
         var path = ApiEndpoints.GetApiKeyRotation
-            .Replace("{api_key_id}", Uri.EscapeDataString(apiKeyId))
-            .Replace("{rotation_id}", Uri.EscapeDataString(rotationId));
+            .Replace("{api_key_id}", EscapePathSegment(apiKeyId, nameof(apiKeyId)))
+            .Replace("{rotation_id}", EscapePathSegment(rotationId, nameof(rotationId)));
         return GetAsync<ApiKeyRotation>(path, null, cancellationToken);
     }
 }

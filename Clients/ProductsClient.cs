@@ -35,10 +35,8 @@ public sealed class ProductsClient : ApiClientBase, IProductsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<ProductIncludes>> GetAsync(string productId, GetProductQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (productId is null) throw new ArgumentNullException(nameof(productId));
-
         var path = ApiEndpoints.GetProduct;
-        path = path.Replace("{product_id}", Uri.EscapeDataString(productId));
+        path = path.Replace("{product_id}", EscapePathSegment(productId, nameof(productId)));
 
         return GetAsync<ProductIncludes>(path, query, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class ProductsClient : ApiClientBase, IProductsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Product>> UpdateAsync(string productId, ProductUpdate body, CancellationToken cancellationToken = default)
     {
-        if (productId is null) throw new ArgumentNullException(nameof(productId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateProduct;
-        path = path.Replace("{product_id}", Uri.EscapeDataString(productId));
+        path = path.Replace("{product_id}", EscapePathSegment(productId, nameof(productId)));
 
         return PatchAsync<Product>(path, body, null, cancellationToken);
     }

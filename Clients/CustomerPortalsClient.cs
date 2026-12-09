@@ -19,11 +19,10 @@ public sealed class CustomerPortalsClient : ApiClientBase, ICustomerPortalsClien
     /// <inheritdoc />
     public Task<PaddleBillingResponse<CustomerPortalSession>> CreateSessionAsync(string customerId, CustomerPortalSessionCreate body, CancellationToken cancellationToken = default)
     {
-        if (customerId is null) throw new ArgumentNullException(nameof(customerId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.CreateCustomerPortalSession;
-        path = path.Replace("{customer_id}", Uri.EscapeDataString(customerId));
+        path = path.Replace("{customer_id}", EscapePathSegment(customerId, nameof(customerId)));
 
         return PostAsync<CustomerPortalSession>(path, body, null, cancellationToken);
     }

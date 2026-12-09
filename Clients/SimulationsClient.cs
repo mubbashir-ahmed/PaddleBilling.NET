@@ -35,10 +35,8 @@ public sealed class SimulationsClient : ApiClientBase, ISimulationsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Simulation>> GetAsync(string simulationId, CancellationToken cancellationToken = default)
     {
-        if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
-
         var path = ApiEndpoints.GetSimulation;
-        path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
+        path = path.Replace("{simulation_id}", EscapePathSegment(simulationId, nameof(simulationId)));
 
         return GetAsync<Simulation>(path, null, cancellationToken);
     }
@@ -47,9 +45,8 @@ public sealed class SimulationsClient : ApiClientBase, ISimulationsClient
     public Task<PaddleBillingResponse<Simulation>> UpdateAsync(string simulationId, SimulationUpdate body, CancellationToken cancellationToken = default)
     {
         if (body is null) throw new ArgumentNullException(nameof(body));
-        if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
         var path = ApiEndpoints.UpdateSimulation;
-        path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
+        path = path.Replace("{simulation_id}", EscapePathSegment(simulationId, nameof(simulationId)));
 
         return PatchAsync<Simulation>(path, body, null, cancellationToken);
     }

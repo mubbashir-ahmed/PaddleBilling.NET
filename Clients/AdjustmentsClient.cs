@@ -35,10 +35,8 @@ public sealed class AdjustmentsClient : ApiClientBase, IAdjustmentsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<DownloadUrl>> GetCreditNoteAsync(string adjustmentId, GetAdjustmentCreditNoteQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (adjustmentId is null) throw new ArgumentNullException(nameof(adjustmentId));
-
         var path = ApiEndpoints.GetAdjustmentCreditNote;
-        path = path.Replace("{adjustment_id}", Uri.EscapeDataString(adjustmentId));
+        path = path.Replace("{adjustment_id}", EscapePathSegment(adjustmentId, nameof(adjustmentId)));
 
         return GetAsync<DownloadUrl>(path, query, cancellationToken);
     }

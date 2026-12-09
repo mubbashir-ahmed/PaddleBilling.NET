@@ -26,10 +26,8 @@ public sealed class VerificationsClient : ApiClientBase, IVerificationsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Verification>> GetAsync(string verificationId, CancellationToken cancellationToken = default)
     {
-        if (verificationId is null) throw new ArgumentNullException(nameof(verificationId));
-
         var path = ApiEndpoints.GetVerification;
-        path = path.Replace("{verification_id}", Uri.EscapeDataString(verificationId));
+        path = path.Replace("{verification_id}", EscapePathSegment(verificationId, nameof(verificationId)));
 
         return GetAsync<Verification>(path, null, cancellationToken);
     }
