@@ -12,5 +12,7 @@ public interface ICustomerPortalsClient : IApiClient
     /// <param name="customerId">Paddle ID of the customer entity to work with.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="customerId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="customerId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<CustomerPortalSession>> CreateSessionAsync(string customerId, CustomerPortalSessionCreate body, CancellationToken cancellationToken = default);
 }

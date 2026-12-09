@@ -21,11 +21,15 @@ public interface IClientTokensClient : IApiClient
     /// <summary>Get a client-side token. <c>GET /client-tokens/{client_token_id}</c>.</summary>
     /// <param name="clientTokenId">Paddle ID of the client-side token entity.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="clientTokenId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="clientTokenId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<ClientToken>> GetAsync(string clientTokenId, CancellationToken cancellationToken = default);
 
     /// <summary>Update a client-side token. <c>PATCH /client-tokens/{client_token_id}</c>.</summary>
     /// <param name="clientTokenId">Paddle ID of the client-side token entity.</param>
     /// <param name="body">Request body.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="clientTokenId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="clientTokenId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<ClientToken>> UpdateAsync(string clientTokenId, ClientTokenUpdate body, CancellationToken cancellationToken = default);
 }

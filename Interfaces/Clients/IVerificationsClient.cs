@@ -16,5 +16,7 @@ public interface IVerificationsClient : IApiClient
     /// <summary>Get a verification. <c>GET /verifications/{verification_id}</c>.</summary>
     /// <param name="verificationId">verification_id.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="verificationId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="verificationId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<Verification>> GetAsync(string verificationId, CancellationToken cancellationToken = default);
 }

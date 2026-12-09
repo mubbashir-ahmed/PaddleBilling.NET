@@ -21,10 +21,14 @@ public interface IReportsClient : IApiClient
     /// <summary>Get a report. <c>GET /reports/{report_id}</c>.</summary>
     /// <param name="reportId">Paddle ID of the report entity.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reportId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="reportId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<Report>> GetAsync(string reportId, CancellationToken cancellationToken = default);
 
     /// <summary>Get a CSV file for a report. <c>GET /reports/{report_id}/download-url</c>.</summary>
     /// <param name="reportId">Paddle ID of the report entity.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="reportId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="reportId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<DownloadUrl>> GetCsvAsync(string reportId, CancellationToken cancellationToken = default);
 }

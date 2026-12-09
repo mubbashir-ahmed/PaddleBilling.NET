@@ -16,10 +16,14 @@ public interface INotificationsClient : IApiClient
     /// <summary>Get a notification. <c>GET /notifications/{notification_id}</c>.</summary>
     /// <param name="notificationId">Paddle ID of the notification entity to work with.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="notificationId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="notificationId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<Notification>> GetAsync(string notificationId, CancellationToken cancellationToken = default);
 
     /// <summary>Replay a notification. <c>POST /notifications/{notification_id}/replay</c>.</summary>
     /// <param name="notificationId">Paddle ID of the notification entity to work with.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="notificationId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="notificationId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
     Task<PaddleBillingResponse<NotificationReplay>> ReplayAsync(string notificationId, CancellationToken cancellationToken = default);
 }
