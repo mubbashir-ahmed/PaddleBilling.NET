@@ -35,10 +35,8 @@ public sealed class NotificationSettingsClient : ApiClientBase, INotificationSet
     /// <inheritdoc />
     public Task<PaddleBillingResponse<NotificationSetting>> GetAsync(string notificationSettingId, CancellationToken cancellationToken = default)
     {
-        if (notificationSettingId is null) throw new ArgumentNullException(nameof(notificationSettingId));
-
         var path = ApiEndpoints.GetNotificationSetting;
-        path = path.Replace("{notification_setting_id}", Uri.EscapeDataString(notificationSettingId));
+        path = path.Replace("{notification_setting_id}", EscapePathSegment(notificationSettingId, nameof(notificationSettingId)));
 
         return GetAsync<NotificationSetting>(path, null, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class NotificationSettingsClient : ApiClientBase, INotificationSet
     /// <inheritdoc />
     public Task<PaddleBillingResponse<NotificationSetting>> UpdateAsync(string notificationSettingId, NotificationSettingUpdate body, CancellationToken cancellationToken = default)
     {
-        if (notificationSettingId is null) throw new ArgumentNullException(nameof(notificationSettingId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateNotificationSetting;
-        path = path.Replace("{notification_setting_id}", Uri.EscapeDataString(notificationSettingId));
+        path = path.Replace("{notification_setting_id}", EscapePathSegment(notificationSettingId, nameof(notificationSettingId)));
 
         return PatchAsync<NotificationSetting>(path, body, null, cancellationToken);
     }
@@ -58,10 +55,8 @@ public sealed class NotificationSettingsClient : ApiClientBase, INotificationSet
     /// <inheritdoc />
     public Task DeleteAsync(string notificationSettingId, CancellationToken cancellationToken = default)
     {
-        if (notificationSettingId is null) throw new ArgumentNullException(nameof(notificationSettingId));
-
         var path = ApiEndpoints.DeleteNotificationSetting;
-        path = path.Replace("{notification_setting_id}", Uri.EscapeDataString(notificationSettingId));
+        path = path.Replace("{notification_setting_id}", EscapePathSegment(notificationSettingId, nameof(notificationSettingId)));
 
         return DeleteNoContentAsync(path, null, cancellationToken);
     }

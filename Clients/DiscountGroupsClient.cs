@@ -35,10 +35,8 @@ public sealed class DiscountGroupsClient : ApiClientBase, IDiscountGroupsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<DiscountGroup>> GetAsync(string discountGroupId, CancellationToken cancellationToken = default)
     {
-        if (discountGroupId is null) throw new ArgumentNullException(nameof(discountGroupId));
-
         var path = ApiEndpoints.GetDiscountGroup;
-        path = path.Replace("{discount_group_id}", Uri.EscapeDataString(discountGroupId));
+        path = path.Replace("{discount_group_id}", EscapePathSegment(discountGroupId, nameof(discountGroupId)));
 
         return GetAsync<DiscountGroup>(path, null, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class DiscountGroupsClient : ApiClientBase, IDiscountGroupsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<DiscountGroup>> UpdateAsync(string discountGroupId, DiscountGroupUpdate body, CancellationToken cancellationToken = default)
     {
-        if (discountGroupId is null) throw new ArgumentNullException(nameof(discountGroupId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateDiscountGroup;
-        path = path.Replace("{discount_group_id}", Uri.EscapeDataString(discountGroupId));
+        path = path.Replace("{discount_group_id}", EscapePathSegment(discountGroupId, nameof(discountGroupId)));
 
         return PatchAsync<DiscountGroup>(path, body, null, cancellationToken);
     }

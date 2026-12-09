@@ -19,12 +19,9 @@ public sealed class SimulationRunEventsClient : ApiClientBase, ISimulationRunEve
     /// <inheritdoc />
     public Task<PaddleBillingListResponse<SimulationEvent>> ListAsync(string simulationId, string simulationRunId, ListSimulationsEventsQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
-        if (simulationRunId is null) throw new ArgumentNullException(nameof(simulationRunId));
-
         var path = ApiEndpoints.ListSimulationsEvents;
-        path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
-        path = path.Replace("{simulation_run_id}", Uri.EscapeDataString(simulationRunId));
+        path = path.Replace("{simulation_id}", EscapePathSegment(simulationId, nameof(simulationId)));
+        path = path.Replace("{simulation_run_id}", EscapePathSegment(simulationRunId, nameof(simulationRunId)));
 
         return GetListAsync<SimulationEvent>(path, query, cancellationToken);
     }
@@ -32,14 +29,10 @@ public sealed class SimulationRunEventsClient : ApiClientBase, ISimulationRunEve
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SimulationEvent>> GetAsync(string simulationId, string simulationRunId, string simulationEventId, CancellationToken cancellationToken = default)
     {
-        if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
-        if (simulationRunId is null) throw new ArgumentNullException(nameof(simulationRunId));
-        if (simulationEventId is null) throw new ArgumentNullException(nameof(simulationEventId));
-
         var path = ApiEndpoints.GetSimulationEvent;
-        path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
-        path = path.Replace("{simulation_run_id}", Uri.EscapeDataString(simulationRunId));
-        path = path.Replace("{simulation_event_id}", Uri.EscapeDataString(simulationEventId));
+        path = path.Replace("{simulation_id}", EscapePathSegment(simulationId, nameof(simulationId)));
+        path = path.Replace("{simulation_run_id}", EscapePathSegment(simulationRunId, nameof(simulationRunId)));
+        path = path.Replace("{simulation_event_id}", EscapePathSegment(simulationEventId, nameof(simulationEventId)));
 
         return GetAsync<SimulationEvent>(path, null, cancellationToken);
     }
@@ -47,14 +40,10 @@ public sealed class SimulationRunEventsClient : ApiClientBase, ISimulationRunEve
     /// <inheritdoc />
     public Task<PaddleBillingResponse<SimulationEvent>> ReplayAsync(string simulationId, string simulationRunId, string simulationEventId, CancellationToken cancellationToken = default)
     {
-        if (simulationId is null) throw new ArgumentNullException(nameof(simulationId));
-        if (simulationRunId is null) throw new ArgumentNullException(nameof(simulationRunId));
-        if (simulationEventId is null) throw new ArgumentNullException(nameof(simulationEventId));
-
         var path = ApiEndpoints.ReplaySimulationRunEvent;
-        path = path.Replace("{simulation_id}", Uri.EscapeDataString(simulationId));
-        path = path.Replace("{simulation_run_id}", Uri.EscapeDataString(simulationRunId));
-        path = path.Replace("{simulation_event_id}", Uri.EscapeDataString(simulationEventId));
+        path = path.Replace("{simulation_id}", EscapePathSegment(simulationId, nameof(simulationId)));
+        path = path.Replace("{simulation_run_id}", EscapePathSegment(simulationRunId, nameof(simulationRunId)));
+        path = path.Replace("{simulation_event_id}", EscapePathSegment(simulationEventId, nameof(simulationEventId)));
 
         return PostAsync<SimulationEvent>(path, null, null, cancellationToken);
     }

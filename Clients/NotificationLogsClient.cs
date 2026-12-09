@@ -19,10 +19,8 @@ public sealed class NotificationLogsClient : ApiClientBase, INotificationLogsCli
     /// <inheritdoc />
     public Task<PaddleBillingListResponse<NotificationLog>> ListAsync(string notificationId, ListNotificationLogsQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (notificationId is null) throw new ArgumentNullException(nameof(notificationId));
-
         var path = ApiEndpoints.ListNotificationLogs;
-        path = path.Replace("{notification_id}", Uri.EscapeDataString(notificationId));
+        path = path.Replace("{notification_id}", EscapePathSegment(notificationId, nameof(notificationId)));
 
         return GetListAsync<NotificationLog>(path, query, cancellationToken);
     }

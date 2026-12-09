@@ -19,10 +19,8 @@ public sealed class BusinessesClient : ApiClientBase, IBusinessesClient
     /// <inheritdoc />
     public Task<PaddleBillingListResponse<Business>> ListAsync(string customerId, ListBusinessesQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (customerId is null) throw new ArgumentNullException(nameof(customerId));
-
         var path = ApiEndpoints.ListBusinesses;
-        path = path.Replace("{customer_id}", Uri.EscapeDataString(customerId));
+        path = path.Replace("{customer_id}", EscapePathSegment(customerId, nameof(customerId)));
 
         return GetListAsync<Business>(path, query, cancellationToken);
     }
@@ -30,11 +28,10 @@ public sealed class BusinessesClient : ApiClientBase, IBusinessesClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Business>> CreateAsync(string customerId, BusinessCreate body, CancellationToken cancellationToken = default)
     {
-        if (customerId is null) throw new ArgumentNullException(nameof(customerId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.CreateBusiness;
-        path = path.Replace("{customer_id}", Uri.EscapeDataString(customerId));
+        path = path.Replace("{customer_id}", EscapePathSegment(customerId, nameof(customerId)));
 
         return PostAsync<Business>(path, body, null, cancellationToken);
     }
@@ -42,12 +39,9 @@ public sealed class BusinessesClient : ApiClientBase, IBusinessesClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Business>> GetAsync(string businessId, string customerId, CancellationToken cancellationToken = default)
     {
-        if (businessId is null) throw new ArgumentNullException(nameof(businessId));
-        if (customerId is null) throw new ArgumentNullException(nameof(customerId));
-
         var path = ApiEndpoints.GetBusiness;
-        path = path.Replace("{business_id}", Uri.EscapeDataString(businessId));
-        path = path.Replace("{customer_id}", Uri.EscapeDataString(customerId));
+        path = path.Replace("{business_id}", EscapePathSegment(businessId, nameof(businessId)));
+        path = path.Replace("{customer_id}", EscapePathSegment(customerId, nameof(customerId)));
 
         return GetAsync<Business>(path, null, cancellationToken);
     }
@@ -55,13 +49,11 @@ public sealed class BusinessesClient : ApiClientBase, IBusinessesClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Business>> UpdateAsync(string businessId, string customerId, BusinessUpdate body, CancellationToken cancellationToken = default)
     {
-        if (businessId is null) throw new ArgumentNullException(nameof(businessId));
-        if (customerId is null) throw new ArgumentNullException(nameof(customerId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateBusiness;
-        path = path.Replace("{business_id}", Uri.EscapeDataString(businessId));
-        path = path.Replace("{customer_id}", Uri.EscapeDataString(customerId));
+        path = path.Replace("{business_id}", EscapePathSegment(businessId, nameof(businessId)));
+        path = path.Replace("{customer_id}", EscapePathSegment(customerId, nameof(customerId)));
 
         return PatchAsync<Business>(path, body, null, cancellationToken);
     }

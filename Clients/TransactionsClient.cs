@@ -35,10 +35,8 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<TransactionIncludes>> GetAsync(string transactionId, GetTransactionQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (transactionId is null) throw new ArgumentNullException(nameof(transactionId));
-
         var path = ApiEndpoints.GetTransaction;
-        path = path.Replace("{transaction_id}", Uri.EscapeDataString(transactionId));
+        path = path.Replace("{transaction_id}", EscapePathSegment(transactionId, nameof(transactionId)));
 
         return GetAsync<TransactionIncludes>(path, query, cancellationToken);
     }
@@ -46,11 +44,10 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<TransactionIncludes>> UpdateAsync(string transactionId, UpdateTransaction body, UpdateTransactionQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (transactionId is null) throw new ArgumentNullException(nameof(transactionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.UpdateTransaction;
-        path = path.Replace("{transaction_id}", Uri.EscapeDataString(transactionId));
+        path = path.Replace("{transaction_id}", EscapePathSegment(transactionId, nameof(transactionId)));
 
         return PatchAsync<TransactionIncludes>(path, body, query, cancellationToken);
     }
@@ -67,11 +64,10 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Transaction>> ReviseAsync(string transactionId, TransactionRevise body, CancellationToken cancellationToken = default)
     {
-        if (transactionId is null) throw new ArgumentNullException(nameof(transactionId));
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.ReviseTransaction;
-        path = path.Replace("{transaction_id}", Uri.EscapeDataString(transactionId));
+        path = path.Replace("{transaction_id}", EscapePathSegment(transactionId, nameof(transactionId)));
 
         return PostAsync<Transaction>(path, body, null, cancellationToken);
     }
@@ -79,10 +75,8 @@ public sealed class TransactionsClient : ApiClientBase, ITransactionsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<DownloadUrl>> GetInvoiceAsync(string transactionId, GetTransactionInvoiceQuery? query = null, CancellationToken cancellationToken = default)
     {
-        if (transactionId is null) throw new ArgumentNullException(nameof(transactionId));
-
         var path = ApiEndpoints.GetTransactionInvoice;
-        path = path.Replace("{transaction_id}", Uri.EscapeDataString(transactionId));
+        path = path.Replace("{transaction_id}", EscapePathSegment(transactionId, nameof(transactionId)));
 
         return GetAsync<DownloadUrl>(path, query, cancellationToken);
     }

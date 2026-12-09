@@ -35,10 +35,8 @@ public sealed class ReportsClient : ApiClientBase, IReportsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<Report>> GetAsync(string reportId, CancellationToken cancellationToken = default)
     {
-        if (reportId is null) throw new ArgumentNullException(nameof(reportId));
-
         var path = ApiEndpoints.GetReport;
-        path = path.Replace("{report_id}", Uri.EscapeDataString(reportId));
+        path = path.Replace("{report_id}", EscapePathSegment(reportId, nameof(reportId)));
 
         return GetAsync<Report>(path, null, cancellationToken);
     }
@@ -46,10 +44,8 @@ public sealed class ReportsClient : ApiClientBase, IReportsClient
     /// <inheritdoc />
     public Task<PaddleBillingResponse<DownloadUrl>> GetCsvAsync(string reportId, CancellationToken cancellationToken = default)
     {
-        if (reportId is null) throw new ArgumentNullException(nameof(reportId));
-
         var path = ApiEndpoints.GetReportCsv;
-        path = path.Replace("{report_id}", Uri.EscapeDataString(reportId));
+        path = path.Replace("{report_id}", EscapePathSegment(reportId, nameof(reportId)));
 
         return GetAsync<DownloadUrl>(path, null, cancellationToken);
     }

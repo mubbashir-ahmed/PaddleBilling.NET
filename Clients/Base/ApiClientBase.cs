@@ -85,6 +85,27 @@ public abstract class ApiClientBase : IApiClient
         CancellationToken cancellationToken)
         => SendListAsync<T>(HttpMethod.Post, requestUri, query, body, cancellationToken);
 
+    /// <summary>
+    /// Escapes a resource id for use as one path segment. Rejects ids that are empty, whitespace,
+    /// <c>.</c> or <c>..</c>: the URI parser would collapse those and send the request to a different endpoint.
+    /// </summary>
+    /// <exception cref="ArgumentNullException"><paramref name="value"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentException"><paramref name="value"/> is not a usable id.</exception>
+    protected static string EscapePathSegment(string value, string paramName)
+    {
+        if (value is null)
+        {
+            throw new ArgumentNullException(paramName);
+        }
+
+        if (string.IsNullOrWhiteSpace(value) || value == "." || value == "..")
+        {
+            throw new ArgumentException($"'{value}' is not a valid id.", paramName);
+        }
+
+        return Uri.EscapeDataString(value);
+    }
+
     /// <summary>Translates a non-success response into a typed exception.</summary>
     protected static async Task EnsureSuccessAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
