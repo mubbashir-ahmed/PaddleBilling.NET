@@ -45,7 +45,10 @@ public sealed class QueryStringBuilder
         Add(key, value.Value ? "true" : "false");
     }
 
-    /// <summary>Appends an RFC 3339 UTC timestamp.</summary>
+    /// <summary>
+    /// Appends an RFC 3339 UTC timestamp. Fractional seconds are kept to the microsecond, as Paddle stores them,
+    /// so a filter built from a timestamp Paddle returned matches it exactly.
+    /// </summary>
     public void Add(string key, DateTimeOffset? value)
     {
         if (value is null)
@@ -53,7 +56,7 @@ public sealed class QueryStringBuilder
             return;
         }
 
-        Add(key, value.Value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture));
+        Add(key, value.Value.ToUniversalTime().ToString("yyyy-MM-dd'T'HH:mm:ss.FFFFFF'Z'", CultureInfo.InvariantCulture));
     }
 
     /// <summary>Appends a comma-separated list. Each item is escaped; the commas are not.</summary>
