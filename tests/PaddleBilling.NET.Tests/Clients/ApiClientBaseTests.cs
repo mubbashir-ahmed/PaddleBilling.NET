@@ -35,9 +35,11 @@ public class ApiClientBaseTests
         var result = await client.ListAsync("products");
 
         result.HasMore.Should().BeTrue();
-        result.PerPage.Should().Be(1);
-        result.EstimatedTotal.Should().Be(4);
-        result.Next.Should().Contain("after=pro_1");
+        result.NextCursor.Should().Be("pro_1");
+        result.Pagination.Should().NotBeNull();
+        result.Pagination!.PerPage.Should().Be(1);
+        result.Pagination.EstimatedTotal.Should().Be(4);
+        result.Pagination.Next.Should().Contain("after=pro_1");
         result.Data.Should().ContainSingle().Which.Id.Should().Be("pro_1");
     }
 
