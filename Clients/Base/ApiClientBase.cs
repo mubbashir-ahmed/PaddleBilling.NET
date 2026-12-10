@@ -228,23 +228,14 @@ public abstract class ApiClientBase : IApiClient
         var body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(body))
         {
-            return new PaddleBillingListResponse<T>(
-                Array.Empty<T>(),
-                ReadHeaderRequestId(response),
-                null,
-                null,
-                false,
-                null);
+            return new PaddleBillingListResponse<T>(Array.Empty<T>(), ReadHeaderRequestId(response), null);
         }
 
         using var document = JsonDocument.Parse(body);
         var root = document.RootElement;
         var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
         IReadOnlyList<T> data = Array.Empty<T>();
-        int? perPage = null;
-        string? next = null;
-        var hasMore = false;
-        int? estimatedTotal = null;
+        PaddleBillingPageInfo? pageInfo = null;
 
         if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var dataElement) &&
             dataElement.ValueKind == JsonValueKind.Array)
@@ -258,6 +249,11 @@ public abstract class ApiClientBase : IApiClient
             meta.TryGetProperty("pagination", out var pagination) &&
             pagination.ValueKind == JsonValueKind.Object)
         {
+            int? perPage = null;
+            string? next = null;
+            var hasMore = false;
+            int? estimatedTotal = null;
+
             if (pagination.TryGetProperty("per_page", out var perPageElement) && perPageElement.TryGetInt32(out var perPageValue))
             {
                 perPage = perPageValue;
@@ -278,9 +274,11 @@ public abstract class ApiClientBase : IApiClient
             {
                 estimatedTotal = totalValue;
             }
+
+            pageInfo = new PaddleBillingPageInfo(perPage, next, hasMore, estimatedTotal);
         }
 
-        return new PaddleBillingListResponse<T>(data, requestId, perPage, next, hasMore, estimatedTotal);
+        return new PaddleBillingListResponse<T>(data, requestId, pageInfo);
     }
 
     private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)

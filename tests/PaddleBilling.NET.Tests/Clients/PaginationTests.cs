@@ -72,5 +72,5 @@ public class PaginationTests
     }
 
     private static PaddleBillingListResponse<object> Page(string? next)
-        => new(Array.Empty<object>(), null, null, next, true, null);
+        => new(Array.Empty<object>(), null, new PaddleBillingPageInfo(null, next, true, null));
 }
