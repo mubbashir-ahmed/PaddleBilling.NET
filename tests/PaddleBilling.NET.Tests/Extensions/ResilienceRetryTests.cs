@@ -78,6 +78,31 @@ public class ResilienceRetryTests
         act.Should().Throw<InvalidOperationException>();
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Resilience_turns_off_the_HttpClient_timeout_in_either_order(bool resilienceFirst)
+    {
+        var services = new ServiceCollection();
+        if (resilienceFirst)
+        {
+            services.AddPaddleBillingResilience();
+        }
+
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_test");
+        if (!resilienceFirst)
+        {
+            services.AddPaddleBillingResilience();
+        }
+
+        using var provider = services.BuildServiceProvider();
+
+        using var client = provider.GetRequiredService<IHttpClientFactory>()
+            .CreateClient(ServiceCollectionExtensions.HttpClientName);
+
+        client.Timeout.Should().Be(Timeout.InfiniteTimeSpan);
+    }
+
     private static ITransactionsClient CreateTransactionsClient(StubHttpMessageHandler handler)
     {
         var services = new ServiceCollection();

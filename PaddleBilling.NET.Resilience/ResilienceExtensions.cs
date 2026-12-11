@@ -1,6 +1,7 @@
 using System.Net;
 using PaddleBilling.NET.Interfaces.Extensions;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using Microsoft.Extensions.Http.Resilience;
 using Polly;
 
@@ -25,7 +26,7 @@ public static class ResilienceExtensions
     /// breaker, total-request timeout, per-attempt timeout, and a concurrency limiter — to the one
     /// <see cref="HttpClient"/> every Paddle Billing resource client shares
     /// (<see cref="ServiceCollectionExtensions.HttpClientName"/>), and only that client.
-    /// Call after <c>AddPaddleBilling(...)</c>, once.
+    /// Call once, before or after <c>AddPaddleBilling(...)</c>.
     /// </summary>
     /// <remarks>
     /// <para>
@@ -63,8 +64,11 @@ public static class ResilienceExtensions
 
         services.AddSingleton<PaddleBillingResilienceMarker>();
 
+        // PostConfigure runs last, so this wins even when AddPaddleBilling, which sets the timeout, is called later.
+        services.PostConfigure<HttpClientFactoryOptions>(ServiceCollectionExtensions.HttpClientName, options =>
+            options.HttpClientActions.Add(client => client.Timeout = Timeout.InfiniteTimeSpan));
+
         services.AddHttpClient(ServiceCollectionExtensions.HttpClientName)
-            .ConfigureHttpClient(client => client.Timeout = Timeout.InfiniteTimeSpan)
             .AddStandardResilienceHandler(options =>
             {
                 configure?.Invoke(options);
