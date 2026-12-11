@@ -107,6 +107,22 @@ public class BillingService(IPaddleBillingClient paddle)
 
 Live requests go to `https://api.paddle.com/`. Sandbox requests go to `https://sandbox-api.paddle.com/`. Set `BaseAddress` only when you need a test server or a proxy. The API key is sent only to the configured address.
 
+`IPaddleBillingClient` and the resource clients are transient. They all share one named `HttpClient`, `"PaddleBilling.NET"` (`ServiceCollectionExtensions.HttpClientName`), so the SDK uses one handler chain and one connection pool. Inject them where you use them rather than holding one in a singleton, so `IHttpClientFactory` can rotate connections.
+
+`IPaddleBillingClient` builds its resource clients itself, on first use. To fake one in tests, mock `IPaddleBillingClient`, or inject the resource client interface (for example `IProductsClient`) and register your fake before `AddPaddleBilling(...)`.
+
+### 3. Add your own handlers (optional)
+
+`AddPaddleBilling(...)` returns an `IPaddleBillingBuilder`. `ConfigureHttpClients` configures the SDK's shared `HttpClient`, so a handler or proxy applies to every resource client and to nothing else in your app:
+
+```csharp
+services
+    .AddPaddleBilling(options => options.ApiKey = "pdl_...")
+    .ConfigureHttpClients(client => client
+        .AddHttpMessageHandler<LoggingHandler>()
+        .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { Proxy = proxy }));
+```
+
 ---
 
 ## Configuration
@@ -119,12 +135,14 @@ All options live on `PaddleBillingOptions` (binding section: `PaddleBilling`):
 | `Environment`       | `PaddleBillingEnvironment`| `Live`                               | `Live` or `Sandbox`. Ignored when `BaseAddress` is set. |
 | `BaseAddress`       | `Uri?`                    | `null`                               | Absolute override for tests or a proxy.                 |
 | `ApiVersion`        | `string`                  | `"1"`                                | Sent as the `Paddle-Version` header.                    |
-| `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`.      |
+| `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`. Replaced by the pipeline's `TotalRequestTimeout` when resilience is added. |
 | `WebhookSecret`     | `string?`                 | `null`                               | Destination secret. Required when verifying webhooks.   |
 | `WebhookTolerance`  | `TimeSpan`                | `5s`                                 | Reject `Paddle-Signature` timestamps older than this.   |
 | `UserAgent`         | `string?`                 | `PaddleBilling.NET/{version}`        | Override the outbound `User-Agent`.                     |
 
-Validation runs on startup via `IValidateOptions<PaddleBillingOptions>`, so a missing API key fails fast. The webhook secret is checked when you verify a signature, not at startup.
+Options are validated by `IValidateOptions<PaddleBillingOptions>`. Under a .NET host (`WebApplication`, `Host.CreateApplicationBuilder`) validation runs at startup, so a missing API key fails fast; with a bare `ServiceCollection` it runs the first time a client is resolved. The webhook secret is checked when you verify a signature, not at startup.
+
+On a configuration reload, `ApiKey`, `ApiVersion`, `UserAgent`, `WebhookSecret` and `WebhookTolerance` apply to the next request. `Environment`, `BaseAddress` and `Timeout` apply to clients resolved after the reload.
 
 ---
 
@@ -200,7 +218,7 @@ services
     .AddPaddleBilling(options => options.ApiKey = "pdl_...")
     .AddPaddleBillingResilience();
 
-// Or tune the pipeline:
+// Or tune the pipeline (call it once; a second call throws):
 services.AddPaddleBillingResilience(options =>
 {
     options.Retry.MaxRetryAttempts = 5;
@@ -208,9 +226,11 @@ services.AddPaddleBillingResilience(options =>
 });
 ```
 
-It does not touch other `HttpClient`s in your app.
+It does not touch other `HttpClient`s in your app. All resource clients share one pipeline, so one circuit breaker and one concurrency limit cover all of the SDK's traffic to Paddle.
 
-`GET` requests are retried on any transient failure. `POST`, `PATCH`, and `DELETE` requests are retried only when Paddle returns `429 Too Many Requests`, because Paddle rejects a rate-limited request before acting on it. A timeout or `5xx` on a write is not retried: Paddle may already have created the transaction, charge, or refund, and a retry could create it twice. This rule wraps any `Retry.ShouldHandle` you set in the configure callback.
+`GET` requests, and the read-only previews (`pricing-preview`, `transactions/preview`, the subscription previews, and `metrics/explore`), are retried on any transient failure. Other `POST`, `PATCH`, and `DELETE` requests are retried only when Paddle returns `429 Too Many Requests`, because Paddle rejects a rate-limited request before acting on it. A timeout or `5xx` on a write is not retried: Paddle may already have created the transaction, charge, or refund, and a retry could create it twice. This rule wraps any `Retry.ShouldHandle` you set in the configure callback.
+
+With resilience added, the pipeline's `TotalRequestTimeout` (30 seconds by default) bounds each call, retries included, and `PaddleBillingOptions.Timeout` no longer applies.
 
 ---
 

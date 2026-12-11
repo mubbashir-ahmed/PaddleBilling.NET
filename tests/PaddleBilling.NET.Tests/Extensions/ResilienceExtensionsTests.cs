@@ -42,17 +42,4 @@ public class ResilienceExtensionsTests
         act.Should().Throw<ArgumentNullException>();
     }
 
-    [Fact]
-    public void HttpClientNames_covers_every_resource_client_interface()
-    {
-        var resourceInterfaces = typeof(IPaddleBillingClient).Assembly
-            .GetExportedTypes()
-            .Where(type => type.IsInterface
-                && type.Namespace == "PaddleBilling.NET.Interfaces.Clients"
-                && type != typeof(IPaddleBillingClient))
-            .Select(type => type.Name)
-            .ToArray();
-
-        ServiceCollectionExtensions.HttpClientNames.Should().BeEquivalentTo(resourceInterfaces);
-    }
 }

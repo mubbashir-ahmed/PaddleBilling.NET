@@ -38,4 +38,25 @@ public class WebhookExampleTests
 
         SpecFixtures.Webhooks.Keys.Should().BeSubsetOf(names);
     }
+
+    public static IEnumerable<object[]> EventNameConstants => typeof(WebhookEventNames)
+        .GetFields(BindingFlags.Public | BindingFlags.Static)
+        .Select(f => new object[] { (string)f.GetValue(null)! });
+
+    /// <summary>
+    /// Covers events added by hand before the spec fixtures have them: a constant without a parser arm
+    /// would otherwise come back as <see cref="UnknownWebhookEvent"/> without any test failing.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(EventNameConstants))]
+    public void Every_event_name_constant_parses_into_a_typed_event(string eventType)
+    {
+        var parser = new WebhookEventParser(Substitute.For<IWebhookVerifier>());
+        var body = $$"""{"event_id":"evt_1","event_type":"{{eventType}}","occurred_at":"2024-01-01T00:00:00Z","data":null}""";
+
+        var parsed = parser.Parse(body);
+
+        parsed.Should().NotBeOfType<UnknownWebhookEvent>();
+        parsed.EventType.Should().Be(eventType);
+    }
 }

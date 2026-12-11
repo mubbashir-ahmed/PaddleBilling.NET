@@ -2,6 +2,7 @@ using PaddleBilling.NET.Clients;
 using PaddleBilling.NET.Configurations;
 using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
+using PaddleBilling.NET.Interfaces.Extensions;
 using PaddleBilling.NET.Interfaces.Services;
 using PaddleBilling.NET.Services;
 using Microsoft.Extensions.Configuration;
@@ -17,16 +18,21 @@ namespace PaddleBilling.NET.Extensions;
 public static class ServiceCollectionExtensions
 {
     /// <summary>
-    /// The <see cref="HttpClient"/> names under which the SDK registers its typed resource clients.
-    /// A typed client's name is its interface name, for example <c>IProductsClient</c>. Use these to add your own
-    /// handlers with <c>services.AddHttpClient(name)</c>; <c>PaddleBilling.NET.Resilience</c> uses them too.
+    /// The name of the one <see cref="HttpClient"/> every resource client uses. Add your own handlers with
+    /// <c>services.AddHttpClient(HttpClientName)</c>, or call <see cref="IPaddleBillingBuilder.ConfigureHttpClients"/>
+    /// on the result of <c>AddPaddleBilling(...)</c>.
     /// </summary>
-    public static IReadOnlyList<string> HttpClientNames => GeneratedResourceClients.Names;
+    public const string HttpClientName = "PaddleBilling.NET";
+
+    /// <summary>The SDK's <see cref="HttpClient"/> names. There is now only one, <see cref="HttpClientName"/>.</summary>
+    [Obsolete("Every resource client now shares one HttpClient. Use HttpClientName. Will be removed in v0.4.0.")]
+    public static IReadOnlyList<string> HttpClientNames { get; } = Array.AsReadOnly(new[] { HttpClientName });
 
     /// <summary>
     /// Registers the SDK with options bound from <see cref="IConfiguration"/>.
     /// </summary>
-    public static IHttpClientBuilder AddPaddleBilling(
+    /// <returns>A builder whose <see cref="IPaddleBillingBuilder.ConfigureHttpClients"/> applies to every resource client.</returns>
+    public static IPaddleBillingBuilder AddPaddleBilling(
         this IServiceCollection services,
         IConfiguration configuration,
         string sectionName = PaddleBillingOptions.SectionName)
@@ -51,7 +57,8 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Registers the SDK with imperatively configured options.
     /// </summary>
-    public static IHttpClientBuilder AddPaddleBilling(
+    /// <returns>A builder whose <see cref="IPaddleBillingBuilder.ConfigureHttpClients"/> applies to every resource client.</returns>
+    public static IPaddleBillingBuilder AddPaddleBilling(
         this IServiceCollection services,
         Action<PaddleBillingOptions> configureOptions)
     {
@@ -72,25 +79,35 @@ public static class ServiceCollectionExtensions
         return services.AddPaddleBillingCore();
     }
 
-    private static IHttpClientBuilder AddPaddleBillingCore(this IServiceCollection services)
+    private static PaddleBillingBuilder AddPaddleBillingCore(this IServiceCollection services)
     {
-        services.TryAddEnumerable(ServiceDescriptor
-            .Singleton<IValidateOptions<PaddleBillingOptions>, PaddleBillingOptionsValidator>());
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PaddleBillingOptions>, PaddleBillingOptionsValidator>());
 
         services.AddTransient<PaddleBillingAuthenticationHandler>();
         services.AddTransient<PaddleBillingUserAgentHandler>();
 
         services.AddSingleton<IWebhookVerifier, WebhookVerifier>();
         services.AddSingleton<IWebhookEventParser, WebhookEventParser>();
-        services.AddSingleton<IPaddleBillingService, PaddleBillingService>();
-        services.AddSingleton<IPaddleBillingClient, PaddleBillingClient>();
 
-        return GeneratedResourceClients.Register(services, ConfigureClient);
+        // Transient, like the resource clients they hold. A singleton would keep one HttpClient for the life of
+        // the app, so IHttpClientFactory could never rotate handlers (and pick up DNS changes).
+        services.AddTransient<IPaddleBillingService, PaddleBillingService>();
+        services.AddTransient<IPaddleBillingClient, PaddleBillingClient>();
+
+        // One named client for every resource: one handler chain, one connection pool, and with resilience one
+        // circuit breaker. Its name can't collide with an app's own typed clients, unlike interface names did.
+        services.AddHttpClient(HttpClientName, ConfigureClient)
+            .AddHttpMessageHandler<PaddleBillingAuthenticationHandler>()
+            .AddHttpMessageHandler<PaddleBillingUserAgentHandler>();
+
+        GeneratedResourceClients.Register(services);
+        return new PaddleBillingBuilder(services);
     }
 
     private static void ConfigureClient(IServiceProvider serviceProvider, HttpClient httpClient)
     {
-        var options = serviceProvider.GetRequiredService<IOptions<PaddleBillingOptions>>().Value;
+        // CurrentValue, like the auth handler and webhook verifier, so a reloaded configuration reaches new clients.
+        var options = serviceProvider.GetRequiredService<IOptionsMonitor<PaddleBillingOptions>>().CurrentValue;
         httpClient.BaseAddress = options.ResolveBaseAddress();
         httpClient.Timeout = options.Timeout;
     }

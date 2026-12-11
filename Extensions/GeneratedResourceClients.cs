@@ -1,102 +1,57 @@
 using PaddleBilling.NET.Clients;
-using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace PaddleBilling.NET.Extensions;
 
 internal static class GeneratedResourceClients
 {
-    internal static readonly string[] Names =
+    internal static void Register(IServiceCollection services)
     {
-        nameof(IAccountClient),
-        nameof(IAddressesClient),
-        nameof(IAdjustmentsClient),
-        nameof(IApiKeysClient),
-        nameof(IApiRootClient),
-        nameof(IBusinessesClient),
-        nameof(ICheckoutDomainsClient),
-        nameof(ICheckoutStylesClient),
-        nameof(IClientTokensClient),
-        nameof(ICountriesClient),
-        nameof(ICurrenciesClient),
-        nameof(ICustomerPortalsClient),
-        nameof(ICustomersClient),
-        nameof(IDiscountGroupsClient),
-        nameof(IDiscountsClient),
-        nameof(IEventTypesClient),
-        nameof(IEventsClient),
-        nameof(IIpAddressesClient),
-        nameof(IMetricsClient),
-        nameof(INotificationLogsClient),
-        nameof(INotificationSettingsClient),
-        nameof(INotificationsClient),
-        nameof(IPaymentMethodsClient),
-        nameof(IPricesClient),
-        nameof(IPricingPreviewClient),
-        nameof(IProductsClient),
-        nameof(IReportsClient),
-        nameof(ISettingsClient),
-        nameof(ISimulationRunEventsClient),
-        nameof(ISimulationRunsClient),
-        nameof(ISimulationTypesClient),
-        nameof(ISimulationsClient),
-        nameof(ISubscriptionHistoryClient),
-        nameof(ISubscriptionsClient),
-        nameof(ITransactionsClient),
-        nameof(IVerificationsClient),
-    };
-
-    internal static IHttpClientBuilder Register(IServiceCollection services, Action<IServiceProvider, HttpClient> configure)
-    {
-        IHttpClientBuilder last = null!;
-        last = Register<IAccountClient, AccountClient>(services, configure);
-        last = Register<IAddressesClient, AddressesClient>(services, configure);
-        last = Register<IAdjustmentsClient, AdjustmentsClient>(services, configure);
-        last = Register<IApiKeysClient, ApiKeysClient>(services, configure);
-        last = Register<IApiRootClient, ApiRootClient>(services, configure);
-        last = Register<IBusinessesClient, BusinessesClient>(services, configure);
-        last = Register<ICheckoutDomainsClient, CheckoutDomainsClient>(services, configure);
-        last = Register<ICheckoutStylesClient, CheckoutStylesClient>(services, configure);
-        last = Register<IClientTokensClient, ClientTokensClient>(services, configure);
-        last = Register<ICountriesClient, CountriesClient>(services, configure);
-        last = Register<ICurrenciesClient, CurrenciesClient>(services, configure);
-        last = Register<ICustomerPortalsClient, CustomerPortalsClient>(services, configure);
-        last = Register<ICustomersClient, CustomersClient>(services, configure);
-        last = Register<IDiscountGroupsClient, DiscountGroupsClient>(services, configure);
-        last = Register<IDiscountsClient, DiscountsClient>(services, configure);
-        last = Register<IEventTypesClient, EventTypesClient>(services, configure);
-        last = Register<IEventsClient, EventsClient>(services, configure);
-        last = Register<IIpAddressesClient, IpAddressesClient>(services, configure);
-        last = Register<IMetricsClient, MetricsClient>(services, configure);
-        last = Register<INotificationLogsClient, NotificationLogsClient>(services, configure);
-        last = Register<INotificationSettingsClient, NotificationSettingsClient>(services, configure);
-        last = Register<INotificationsClient, NotificationsClient>(services, configure);
-        last = Register<IPaymentMethodsClient, PaymentMethodsClient>(services, configure);
-        last = Register<IPricesClient, PricesClient>(services, configure);
-        last = Register<IPricingPreviewClient, PricingPreviewClient>(services, configure);
-        last = Register<IProductsClient, ProductsClient>(services, configure);
-        last = Register<IReportsClient, ReportsClient>(services, configure);
-        last = Register<ISettingsClient, SettingsClient>(services, configure);
-        last = Register<ISimulationRunEventsClient, SimulationRunEventsClient>(services, configure);
-        last = Register<ISimulationRunsClient, SimulationRunsClient>(services, configure);
-        last = Register<ISimulationTypesClient, SimulationTypesClient>(services, configure);
-        last = Register<ISimulationsClient, SimulationsClient>(services, configure);
-        last = Register<ISubscriptionHistoryClient, SubscriptionHistoryClient>(services, configure);
-        last = Register<ISubscriptionsClient, SubscriptionsClient>(services, configure);
-        last = Register<ITransactionsClient, TransactionsClient>(services, configure);
-        last = Register<IVerificationsClient, VerificationsClient>(services, configure);
-        return last;
+        Add<IAccountClient>(services, http => new AccountClient(http));
+        Add<IAddressesClient>(services, http => new AddressesClient(http));
+        Add<IAdjustmentsClient>(services, http => new AdjustmentsClient(http));
+        Add<IApiKeysClient>(services, http => new ApiKeysClient(http));
+        Add<IApiRootClient>(services, http => new ApiRootClient(http));
+        Add<IBusinessesClient>(services, http => new BusinessesClient(http));
+        Add<ICheckoutDomainsClient>(services, http => new CheckoutDomainsClient(http));
+        Add<ICheckoutStylesClient>(services, http => new CheckoutStylesClient(http));
+        Add<IClientTokensClient>(services, http => new ClientTokensClient(http));
+        Add<ICountriesClient>(services, http => new CountriesClient(http));
+        Add<ICurrenciesClient>(services, http => new CurrenciesClient(http));
+        Add<ICustomerPortalsClient>(services, http => new CustomerPortalsClient(http));
+        Add<ICustomersClient>(services, http => new CustomersClient(http));
+        Add<IDiscountGroupsClient>(services, http => new DiscountGroupsClient(http));
+        Add<IDiscountsClient>(services, http => new DiscountsClient(http));
+        Add<IEventTypesClient>(services, http => new EventTypesClient(http));
+        Add<IEventsClient>(services, http => new EventsClient(http));
+        Add<IIpAddressesClient>(services, http => new IpAddressesClient(http));
+        Add<IMetricsClient>(services, http => new MetricsClient(http));
+        Add<INotificationLogsClient>(services, http => new NotificationLogsClient(http));
+        Add<INotificationSettingsClient>(services, http => new NotificationSettingsClient(http));
+        Add<INotificationsClient>(services, http => new NotificationsClient(http));
+        Add<IPaymentMethodsClient>(services, http => new PaymentMethodsClient(http));
+        Add<IPricesClient>(services, http => new PricesClient(http));
+        Add<IPricingPreviewClient>(services, http => new PricingPreviewClient(http));
+        Add<IProductsClient>(services, http => new ProductsClient(http));
+        Add<IReportsClient>(services, http => new ReportsClient(http));
+        Add<ISettingsClient>(services, http => new SettingsClient(http));
+        Add<ISimulationRunEventsClient>(services, http => new SimulationRunEventsClient(http));
+        Add<ISimulationRunsClient>(services, http => new SimulationRunsClient(http));
+        Add<ISimulationTypesClient>(services, http => new SimulationTypesClient(http));
+        Add<ISimulationsClient>(services, http => new SimulationsClient(http));
+        Add<ISubscriptionHistoryClient>(services, http => new SubscriptionHistoryClient(http));
+        Add<ISubscriptionsClient>(services, http => new SubscriptionsClient(http));
+        Add<ITransactionsClient>(services, http => new TransactionsClient(http));
+        Add<IVerificationsClient>(services, http => new VerificationsClient(http));
     }
 
-    private static IHttpClientBuilder Register<TInterface, TImplementation>(
-        IServiceCollection services,
-        Action<IServiceProvider, HttpClient> configure)
-        where TInterface : class
-        where TImplementation : class, TInterface
-    {
-        return services.AddHttpClient<TInterface, TImplementation>(configure)
-            .AddHttpMessageHandler<PaddleBillingAuthenticationHandler>()
-            .AddHttpMessageHandler<PaddleBillingUserAgentHandler>();
-    }
+    // Transient, built on the SDK's one named HttpClient. TryAdd keeps a client the app registered first.
+    private static void Add<T>(IServiceCollection services, Func<HttpClient, T> create)
+        where T : class
+        => services.TryAddTransient(serviceProvider => create(
+            serviceProvider
+                .GetRequiredService<IHttpClientFactory>()
+                .CreateClient(ServiceCollectionExtensions.HttpClientName)));
 }
