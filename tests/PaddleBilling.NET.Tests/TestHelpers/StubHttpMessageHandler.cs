@@ -41,7 +41,7 @@ internal sealed class StubHttpMessageHandler : HttpMessageHandler
 
         if (request.Content is not null)
         {
-#if NET10_0_OR_GREATER
+#if NET8_0_OR_GREATER
             RequestBodies.Add(await request.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false));
 #else
             RequestBodies.Add(await request.Content.ReadAsStringAsync().ConfigureAwait(false));

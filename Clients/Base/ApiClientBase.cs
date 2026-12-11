@@ -114,7 +114,7 @@ public abstract class ApiClientBase : IApiClient
             return;
         }
 
-#if NET10_0_OR_GREATER
+#if NET8_0_OR_GREATER
         var body = await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 #else
         var body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -288,7 +288,7 @@ public abstract class ApiClientBase : IApiClient
             return string.Empty;
         }
 
-#if NET10_0_OR_GREATER
+#if NET8_0_OR_GREATER
         return await response.Content.ReadAsStringAsync(cancellationToken).ConfigureAwait(false);
 #else
         return await response.Content.ReadAsStringAsync().ConfigureAwait(false);

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0;netstandard2.0</TargetFrameworks>
+    <TargetFrameworks>net10.0;net8.0;netstandard2.0</TargetFrameworks>
     <RootNamespace>PaddleBilling.NET</RootNamespace>
     <AssemblyName>PaddleBilling.NET.Resilience</AssemblyName>
     <LangVersion>latest</LangVersion>
@@ -44,7 +44,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="8.10.0" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.0.0" Condition="'$(TargetFramework)' != 'net8.0'" />
   </ItemGroup>
 
 </Project>
