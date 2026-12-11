@@ -1,157 +1,172 @@
+using PaddleBilling.NET.Extensions;
 using PaddleBilling.NET.Interfaces.Clients;
 
 namespace PaddleBilling.NET.Clients;
 
 /// <summary>Default <see cref="IPaddleBillingClient"/> implementation.</summary>
+/// <remarks>
+/// Every resource client shares one <see cref="HttpClient"/>, created from the SDK's named client
+/// (<see cref="ServiceCollectionExtensions.HttpClientName"/>). A resource client is built the first time you use it.
+/// It does not use resource clients registered in dependency injection: to fake one in tests, mock
+/// <see cref="IPaddleBillingClient"/>, or inject the resource client interface directly.
+/// </remarks>
 public sealed class PaddleBillingClient : IPaddleBillingClient
 {
+    private readonly HttpClient _httpClient;
+    private IAccountClient? _account;
+    private IAddressesClient? _addresses;
+    private IAdjustmentsClient? _adjustments;
+    private IApiKeysClient? _apiKeys;
+    private IApiRootClient? _apiRoot;
+    private IBusinessesClient? _businesses;
+    private ICheckoutDomainsClient? _checkoutDomains;
+    private ICheckoutStylesClient? _checkoutStyles;
+    private IClientTokensClient? _clientTokens;
+    private ICountriesClient? _countries;
+    private ICurrenciesClient? _currencies;
+    private ICustomerPortalsClient? _customerPortals;
+    private ICustomersClient? _customers;
+    private IDiscountGroupsClient? _discountGroups;
+    private IDiscountsClient? _discounts;
+    private IEventTypesClient? _eventTypes;
+    private IEventsClient? _events;
+    private IIpAddressesClient? _ipAddresses;
+    private IMetricsClient? _metrics;
+    private INotificationLogsClient? _notificationLogs;
+    private INotificationSettingsClient? _notificationSettings;
+    private INotificationsClient? _notifications;
+    private IPaymentMethodsClient? _paymentMethods;
+    private IPricesClient? _prices;
+    private IPricingPreviewClient? _pricingPreview;
+    private IProductsClient? _products;
+    private IReportsClient? _reports;
+    private ISettingsClient? _settings;
+    private ISimulationRunEventsClient? _simulationRunEvents;
+    private ISimulationRunsClient? _simulationRuns;
+    private ISimulationTypesClient? _simulationTypes;
+    private ISimulationsClient? _simulations;
+    private ISubscriptionHistoryClient? _subscriptionHistory;
+    private ISubscriptionsClient? _subscriptions;
+    private ITransactionsClient? _transactions;
+    private IVerificationsClient? _verifications;
+
     /// <summary>Initializes a new instance of the <see cref="PaddleBillingClient"/> class.</summary>
-    public PaddleBillingClient(
-        IAccountClient account, 
-        IAddressesClient addresses, 
-        IAdjustmentsClient adjustments, 
-        IApiKeysClient apiKeys, 
-        IApiRootClient apiRoot, 
-        IBusinessesClient businesses, 
-        ICheckoutDomainsClient checkoutDomains, 
-        ICheckoutStylesClient checkoutStyles, 
-        IClientTokensClient clientTokens, 
-        ICountriesClient countries, 
-        ICurrenciesClient currencies, 
-        ICustomerPortalsClient customerPortals, 
-        ICustomersClient customers, 
-        IDiscountGroupsClient discountGroups, 
-        IDiscountsClient discounts, 
-        IEventTypesClient eventTypes, 
-        IEventsClient events, 
-        IIpAddressesClient ipAddresses, 
-        IMetricsClient metrics, 
-        INotificationLogsClient notificationLogs, 
-        INotificationSettingsClient notificationSettings, 
-        INotificationsClient notifications, 
-        IPaymentMethodsClient paymentMethods, 
-        IPricesClient prices, 
-        IPricingPreviewClient pricingPreview, 
-        IProductsClient products, 
-        IReportsClient reports, 
-        ISettingsClient settings, 
-        ISimulationRunEventsClient simulationRunEvents, 
-        ISimulationRunsClient simulationRuns, 
-        ISimulationTypesClient simulationTypes, 
-        ISimulationsClient simulations, 
-        ISubscriptionHistoryClient subscriptionHistory, 
-        ISubscriptionsClient subscriptions, 
-        ITransactionsClient transactions, 
-        IVerificationsClient verifications)
+    /// <param name="httpClientFactory">Creates the SDK's named <see cref="HttpClient"/>.</param>
+    public PaddleBillingClient(IHttpClientFactory httpClientFactory)
     {
-        Account = account ?? throw new ArgumentNullException(nameof(account));
-        Addresses = addresses ?? throw new ArgumentNullException(nameof(addresses));
-        Adjustments = adjustments ?? throw new ArgumentNullException(nameof(adjustments));
-        ApiKeys = apiKeys ?? throw new ArgumentNullException(nameof(apiKeys));
-        ApiRoot = apiRoot ?? throw new ArgumentNullException(nameof(apiRoot));
-        Businesses = businesses ?? throw new ArgumentNullException(nameof(businesses));
-        CheckoutDomains = checkoutDomains ?? throw new ArgumentNullException(nameof(checkoutDomains));
-        CheckoutStyles = checkoutStyles ?? throw new ArgumentNullException(nameof(checkoutStyles));
-        ClientTokens = clientTokens ?? throw new ArgumentNullException(nameof(clientTokens));
-        Countries = countries ?? throw new ArgumentNullException(nameof(countries));
-        Currencies = currencies ?? throw new ArgumentNullException(nameof(currencies));
-        CustomerPortals = customerPortals ?? throw new ArgumentNullException(nameof(customerPortals));
-        Customers = customers ?? throw new ArgumentNullException(nameof(customers));
-        DiscountGroups = discountGroups ?? throw new ArgumentNullException(nameof(discountGroups));
-        Discounts = discounts ?? throw new ArgumentNullException(nameof(discounts));
-        EventTypes = eventTypes ?? throw new ArgumentNullException(nameof(eventTypes));
-        Events = events ?? throw new ArgumentNullException(nameof(events));
-        IpAddresses = ipAddresses ?? throw new ArgumentNullException(nameof(ipAddresses));
-        Metrics = metrics ?? throw new ArgumentNullException(nameof(metrics));
-        NotificationLogs = notificationLogs ?? throw new ArgumentNullException(nameof(notificationLogs));
-        NotificationSettings = notificationSettings ?? throw new ArgumentNullException(nameof(notificationSettings));
-        Notifications = notifications ?? throw new ArgumentNullException(nameof(notifications));
-        PaymentMethods = paymentMethods ?? throw new ArgumentNullException(nameof(paymentMethods));
-        Prices = prices ?? throw new ArgumentNullException(nameof(prices));
-        PricingPreview = pricingPreview ?? throw new ArgumentNullException(nameof(pricingPreview));
-        Products = products ?? throw new ArgumentNullException(nameof(products));
-        Reports = reports ?? throw new ArgumentNullException(nameof(reports));
-        Settings = settings ?? throw new ArgumentNullException(nameof(settings));
-        SimulationRunEvents = simulationRunEvents ?? throw new ArgumentNullException(nameof(simulationRunEvents));
-        SimulationRuns = simulationRuns ?? throw new ArgumentNullException(nameof(simulationRuns));
-        SimulationTypes = simulationTypes ?? throw new ArgumentNullException(nameof(simulationTypes));
-        Simulations = simulations ?? throw new ArgumentNullException(nameof(simulations));
-        SubscriptionHistory = subscriptionHistory ?? throw new ArgumentNullException(nameof(subscriptionHistory));
-        Subscriptions = subscriptions ?? throw new ArgumentNullException(nameof(subscriptions));
-        Transactions = transactions ?? throw new ArgumentNullException(nameof(transactions));
-        Verifications = verifications ?? throw new ArgumentNullException(nameof(verifications));
+        if (httpClientFactory is null)
+        {
+            throw new ArgumentNullException(nameof(httpClientFactory));
+        }
+
+        _httpClient = httpClientFactory.CreateClient(ServiceCollectionExtensions.HttpClientName);
     }
 
     /// <inheritdoc />
-    public IAccountClient Account { get; }
+    public IAccountClient Account => _account ??= new AccountClient(_httpClient);
+
     /// <inheritdoc />
-    public IAddressesClient Addresses { get; }
+    public IAddressesClient Addresses => _addresses ??= new AddressesClient(_httpClient);
+
     /// <inheritdoc />
-    public IAdjustmentsClient Adjustments { get; }
+    public IAdjustmentsClient Adjustments => _adjustments ??= new AdjustmentsClient(_httpClient);
+
     /// <inheritdoc />
-    public IApiKeysClient ApiKeys { get; }
+    public IApiKeysClient ApiKeys => _apiKeys ??= new ApiKeysClient(_httpClient);
+
     /// <inheritdoc />
-    public IApiRootClient ApiRoot { get; }
+    public IApiRootClient ApiRoot => _apiRoot ??= new ApiRootClient(_httpClient);
+
     /// <inheritdoc />
-    public IBusinessesClient Businesses { get; }
+    public IBusinessesClient Businesses => _businesses ??= new BusinessesClient(_httpClient);
+
     /// <inheritdoc />
-    public ICheckoutDomainsClient CheckoutDomains { get; }
+    public ICheckoutDomainsClient CheckoutDomains => _checkoutDomains ??= new CheckoutDomainsClient(_httpClient);
+
     /// <inheritdoc />
-    public ICheckoutStylesClient CheckoutStyles { get; }
+    public ICheckoutStylesClient CheckoutStyles => _checkoutStyles ??= new CheckoutStylesClient(_httpClient);
+
     /// <inheritdoc />
-    public IClientTokensClient ClientTokens { get; }
+    public IClientTokensClient ClientTokens => _clientTokens ??= new ClientTokensClient(_httpClient);
+
     /// <inheritdoc />
-    public ICountriesClient Countries { get; }
+    public ICountriesClient Countries => _countries ??= new CountriesClient(_httpClient);
+
     /// <inheritdoc />
-    public ICurrenciesClient Currencies { get; }
+    public ICurrenciesClient Currencies => _currencies ??= new CurrenciesClient(_httpClient);
+
     /// <inheritdoc />
-    public ICustomerPortalsClient CustomerPortals { get; }
+    public ICustomerPortalsClient CustomerPortals => _customerPortals ??= new CustomerPortalsClient(_httpClient);
+
     /// <inheritdoc />
-    public ICustomersClient Customers { get; }
+    public ICustomersClient Customers => _customers ??= new CustomersClient(_httpClient);
+
     /// <inheritdoc />
-    public IDiscountGroupsClient DiscountGroups { get; }
+    public IDiscountGroupsClient DiscountGroups => _discountGroups ??= new DiscountGroupsClient(_httpClient);
+
     /// <inheritdoc />
-    public IDiscountsClient Discounts { get; }
+    public IDiscountsClient Discounts => _discounts ??= new DiscountsClient(_httpClient);
+
     /// <inheritdoc />
-    public IEventTypesClient EventTypes { get; }
+    public IEventTypesClient EventTypes => _eventTypes ??= new EventTypesClient(_httpClient);
+
     /// <inheritdoc />
-    public IEventsClient Events { get; }
+    public IEventsClient Events => _events ??= new EventsClient(_httpClient);
+
     /// <inheritdoc />
-    public IIpAddressesClient IpAddresses { get; }
+    public IIpAddressesClient IpAddresses => _ipAddresses ??= new IpAddressesClient(_httpClient);
+
     /// <inheritdoc />
-    public IMetricsClient Metrics { get; }
+    public IMetricsClient Metrics => _metrics ??= new MetricsClient(_httpClient);
+
     /// <inheritdoc />
-    public INotificationLogsClient NotificationLogs { get; }
+    public INotificationLogsClient NotificationLogs => _notificationLogs ??= new NotificationLogsClient(_httpClient);
+
     /// <inheritdoc />
-    public INotificationSettingsClient NotificationSettings { get; }
+    public INotificationSettingsClient NotificationSettings => _notificationSettings ??= new NotificationSettingsClient(_httpClient);
+
     /// <inheritdoc />
-    public INotificationsClient Notifications { get; }
+    public INotificationsClient Notifications => _notifications ??= new NotificationsClient(_httpClient);
+
     /// <inheritdoc />
-    public IPaymentMethodsClient PaymentMethods { get; }
+    public IPaymentMethodsClient PaymentMethods => _paymentMethods ??= new PaymentMethodsClient(_httpClient);
+
     /// <inheritdoc />
-    public IPricesClient Prices { get; }
+    public IPricesClient Prices => _prices ??= new PricesClient(_httpClient);
+
     /// <inheritdoc />
-    public IPricingPreviewClient PricingPreview { get; }
+    public IPricingPreviewClient PricingPreview => _pricingPreview ??= new PricingPreviewClient(_httpClient);
+
     /// <inheritdoc />
-    public IProductsClient Products { get; }
+    public IProductsClient Products => _products ??= new ProductsClient(_httpClient);
+
     /// <inheritdoc />
-    public IReportsClient Reports { get; }
+    public IReportsClient Reports => _reports ??= new ReportsClient(_httpClient);
+
     /// <inheritdoc />
-    public ISettingsClient Settings { get; }
+    public ISettingsClient Settings => _settings ??= new SettingsClient(_httpClient);
+
     /// <inheritdoc />
-    public ISimulationRunEventsClient SimulationRunEvents { get; }
+    public ISimulationRunEventsClient SimulationRunEvents => _simulationRunEvents ??= new SimulationRunEventsClient(_httpClient);
+
     /// <inheritdoc />
-    public ISimulationRunsClient SimulationRuns { get; }
+    public ISimulationRunsClient SimulationRuns => _simulationRuns ??= new SimulationRunsClient(_httpClient);
+
     /// <inheritdoc />
-    public ISimulationTypesClient SimulationTypes { get; }
+    public ISimulationTypesClient SimulationTypes => _simulationTypes ??= new SimulationTypesClient(_httpClient);
+
     /// <inheritdoc />
-    public ISimulationsClient Simulations { get; }
+    public ISimulationsClient Simulations => _simulations ??= new SimulationsClient(_httpClient);
+
     /// <inheritdoc />
-    public ISubscriptionHistoryClient SubscriptionHistory { get; }
+    public ISubscriptionHistoryClient SubscriptionHistory => _subscriptionHistory ??= new SubscriptionHistoryClient(_httpClient);
+
     /// <inheritdoc />
-    public ISubscriptionsClient Subscriptions { get; }
+    public ISubscriptionsClient Subscriptions => _subscriptions ??= new SubscriptionsClient(_httpClient);
+
     /// <inheritdoc />
-    public ITransactionsClient Transactions { get; }
+    public ITransactionsClient Transactions => _transactions ??= new TransactionsClient(_httpClient);
+
     /// <inheritdoc />
-    public IVerificationsClient Verifications { get; }
+    public IVerificationsClient Verifications => _verifications ??= new VerificationsClient(_httpClient);
 }

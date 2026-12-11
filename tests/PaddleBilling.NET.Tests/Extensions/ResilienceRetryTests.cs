@@ -54,6 +54,30 @@ public class ResilienceRetryTests
         handler.Requests.Should().HaveCount(2);
     }
 
+    [Fact]
+    public async Task Preview_post_is_retried_after_a_server_error()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue(HttpStatusCode.ServiceUnavailable, "{}")
+            .EnqueueJson(HttpStatusCode.OK, TransactionEnvelope);
+        var client = CreateTransactionsClient(handler);
+
+        await client.PreviewCreateAsync(new TransactionPreviewCreatePaddleIds());
+
+        handler.Requests.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public void Adding_resilience_twice_throws()
+    {
+        var services = new ServiceCollection();
+        var builder = services.AddPaddleBilling(options => options.ApiKey = "pdl_test").AddPaddleBillingResilience();
+
+        var act = () => builder.AddPaddleBillingResilience();
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
     private static ITransactionsClient CreateTransactionsClient(StubHttpMessageHandler handler)
     {
         var services = new ServiceCollection();
@@ -69,7 +93,7 @@ public class ResilienceRetryTests
                 options.Retry.UseJitter = false;
                 options.Retry.MaxRetryAttempts = 2;
             });
-        services.AddHttpClient(nameof(ITransactionsClient)).ConfigurePrimaryHttpMessageHandler(() => handler);
+        services.AddHttpClient(ServiceCollectionExtensions.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
 
         return services.BuildServiceProvider().GetRequiredService<ITransactionsClient>();
     }
