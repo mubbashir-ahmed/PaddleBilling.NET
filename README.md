@@ -211,7 +211,7 @@ Subscriptions are not created by a direct call. Create a transaction; Paddle cre
 
 ## Resilience (optional)
 
-Install `PaddleBilling.NET.Resilience` and call `AddPaddleBillingResilience()` after `AddPaddleBilling(...)` to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
+Install `PaddleBilling.NET.Resilience` and call `AddPaddleBillingResilience()`, before or after `AddPaddleBilling(...)`, to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
 
 ```csharp
 services
