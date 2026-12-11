@@ -1,9 +1,12 @@
 using System.Net;
+using PaddleBilling.NET.Configurations;
 using PaddleBilling.NET.Extensions;
+using PaddleBilling.NET.Http;
 using PaddleBilling.NET.Interfaces.Clients;
 using PaddleBilling.NET.Interfaces.Services;
 using PaddleBilling.NET.Tests.TestHelpers;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace PaddleBilling.NET.Tests.Extensions;
 
@@ -143,6 +146,60 @@ public class PaddleBillingBuilderTests
         using var provider = services.BuildServiceProvider();
 
         provider.GetRequiredService<IProductsClient>().Should().BeSameAs(fake);
+    }
+
+    [Fact]
+    public void Adding_the_SDK_twice_adds_each_handler_once()
+    {
+        var services = new ServiceCollection();
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_one");
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_two");
+        using var provider = services.BuildServiceProvider();
+
+        var handler = provider.GetRequiredService<IHttpMessageHandlerFactory>()
+            .CreateHandler(ServiceCollectionExtensions.HttpClientName);
+        var handlers = new List<HttpMessageHandler>();
+        while (handler is DelegatingHandler { InnerHandler: { } inner })
+        {
+            handlers.Add(handler);
+            handler = inner;
+        }
+
+        handlers.OfType<PaddleBillingAuthenticationHandler>().Should().ContainSingle();
+        handlers.OfType<PaddleBillingUserAgentHandler>().Should().ContainSingle();
+    }
+
+    [Fact]
+    public void Adding_the_SDK_twice_uses_the_last_options()
+    {
+        var services = new ServiceCollection();
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_one");
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_two");
+        using var provider = services.BuildServiceProvider();
+
+        provider.GetRequiredService<IOptions<PaddleBillingOptions>>().Value.ApiKey.Should().Be("pdl_two");
+    }
+
+    [Fact]
+    public void Services_registered_by_the_app_first_are_kept()
+    {
+        var verifier = Substitute.For<IWebhookVerifier>();
+        var parser = Substitute.For<IWebhookEventParser>();
+        var service = Substitute.For<IPaddleBillingService>();
+        var client = Substitute.For<IPaddleBillingClient>();
+        var services = new ServiceCollection();
+        services.AddSingleton(verifier);
+        services.AddSingleton(parser);
+        services.AddSingleton(service);
+        services.AddSingleton(client);
+
+        services.AddPaddleBilling(options => options.ApiKey = "pdl_test");
+        using var provider = services.BuildServiceProvider();
+
+        provider.GetRequiredService<IWebhookVerifier>().Should().BeSameAs(verifier);
+        provider.GetRequiredService<IWebhookEventParser>().Should().BeSameAs(parser);
+        provider.GetRequiredService<IPaddleBillingService>().Should().BeSameAs(service);
+        provider.GetRequiredService<IPaddleBillingClient>().Should().BeSameAs(client);
     }
 
     private sealed class CountingHandler
