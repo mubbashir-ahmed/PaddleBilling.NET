@@ -81,18 +81,27 @@ public static class ServiceCollectionExtensions
 
     private static PaddleBillingBuilder AddPaddleBillingCore(this IServiceCollection services)
     {
+        // A second AddPaddleBilling call still applies its options, but must not add the HTTP handlers again.
+        if (services.Any(descriptor => descriptor.ServiceType == typeof(PaddleBillingMarker)))
+        {
+            return new PaddleBillingBuilder(services);
+        }
+
+        services.AddSingleton<PaddleBillingMarker>();
+
         services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PaddleBillingOptions>, PaddleBillingOptionsValidator>());
 
         services.AddTransient<PaddleBillingAuthenticationHandler>();
         services.AddTransient<PaddleBillingUserAgentHandler>();
 
-        services.AddSingleton<IWebhookVerifier, WebhookVerifier>();
-        services.AddSingleton<IWebhookEventParser, WebhookEventParser>();
+        // TryAdd keeps a service the app registered first.
+        services.TryAddSingleton<IWebhookVerifier, WebhookVerifier>();
+        services.TryAddSingleton<IWebhookEventParser, WebhookEventParser>();
 
         // Transient, like the resource clients they hold. A singleton would keep one HttpClient for the life of
         // the app, so IHttpClientFactory could never rotate handlers (and pick up DNS changes).
-        services.AddTransient<IPaddleBillingService, PaddleBillingService>();
-        services.AddTransient<IPaddleBillingClient, PaddleBillingClient>();
+        services.TryAddTransient<IPaddleBillingService, PaddleBillingService>();
+        services.TryAddTransient<IPaddleBillingClient, PaddleBillingClient>();
 
         // One named client for every resource: one handler chain, one connection pool, and with resilience one
         // circuit breaker. Its name can't collide with an app's own typed clients, unlike interface names did.
@@ -110,5 +119,9 @@ public static class ServiceCollectionExtensions
         var options = serviceProvider.GetRequiredService<IOptionsMonitor<PaddleBillingOptions>>().CurrentValue;
         httpClient.BaseAddress = options.ResolveBaseAddress();
         httpClient.Timeout = options.Timeout;
+    }
+
+    private sealed class PaddleBillingMarker
+    {
     }
 }
