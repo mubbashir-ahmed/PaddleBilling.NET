@@ -148,7 +148,7 @@ On a configuration reload, `ApiKey`, `ApiVersion`, `UserAgent`, `WebhookSecret` 
 
 ## Requests and responses
 
-Successful responses unwrap Paddle's `{ "data", "meta" }` envelope into `PaddleBillingResponse<T>` (`Data` and `RequestId`). Lists are `PaddleBillingListResponse<T>` and also carry `PerPage`, `Next`, `HasMore`, and `EstimatedTotal`.
+Successful responses unwrap Paddle's `{ "data", "meta" }` envelope into `PaddleBillingResponse<T>` (`Data` and `RequestId`). Lists are `PaddleBillingListResponse<T>` and also carry `Pagination` (`PerPage`, `Next`, `HasMore`, `EstimatedTotal`), with `HasMore` and `NextCursor` available directly on the response.
 
 Query objects write cursor and filter parameters for you: `after`, `per_page`, comma-separated `id` / `status` / `include`, `order_by=field[ASC|DESC]`, and date operators such as `created_at[GTE]`.
 
