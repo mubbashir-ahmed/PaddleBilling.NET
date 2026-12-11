@@ -6,9 +6,6 @@ namespace PaddleBilling.NET.Models;
 /// <summary>Represents an address entity when creating addresses.</summary>
 public sealed class AddressCreate
 {
-    /// <summary>Unique Paddle ID for this address entity, prefixed with add_.</summary>
-    public string? Id { get; set; }
-
     /// <summary>Memorable description for this address.</summary>
     public string? Description { get; set; }
 
@@ -32,7 +29,4 @@ public sealed class AddressCreate
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    public ImportMeta? ImportMeta { get; set; }
 }

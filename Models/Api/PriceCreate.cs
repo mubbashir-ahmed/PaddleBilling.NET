@@ -6,9 +6,6 @@ namespace PaddleBilling.NET.Models;
 /// <summary>Represents a price entity when creating prices.</summary>
 public sealed class PriceCreate
 {
-    /// <summary>Unique Paddle ID for this price, prefixed with pri_.</summary>
-    public string? Id { get; set; }
-
     /// <summary>Internal description for this price, not shown to customers. Typically notes for your team.</summary>
     public string? Description { get; set; }
 
@@ -41,7 +38,4 @@ public sealed class PriceCreate
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    public ImportMeta? ImportMeta { get; set; }
 }
