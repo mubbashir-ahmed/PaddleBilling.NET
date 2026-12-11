@@ -17,7 +17,7 @@ public abstract class PaddleBillingListQuery : PaddleBillingQuery, ICursorQuery
 
     /// <summary>
     /// How many entities to return per page. Paddle returns its maximum if a larger number is requested;
-    /// check <c>meta.pagination.per_page</c> in the response to see how many were returned.
+    /// check <see cref="Common.PaddleBillingPageInfo.PerPage"/> in the response to see how many were returned.
     /// </summary>
     public int? PerPage { get; set; }
 
@@ -27,7 +27,7 @@ public abstract class PaddleBillingListQuery : PaddleBillingQuery, ICursorQuery
     public string? OrderBy { get; set; }
 
     /// <summary>
-    /// Set to <c>true</c> to skip the count query. <c>meta.pagination.estimated_total</c> is then <c>-1</c>
+    /// Set to <c>true</c> to skip the count query. <see cref="Common.PaddleBillingPageInfo.EstimatedTotal"/> is then <c>-1</c>
     /// instead of an exact count.
     /// </summary>
     public bool? SkipCount { get; set; }
