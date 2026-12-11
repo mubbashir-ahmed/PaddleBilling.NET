@@ -105,7 +105,7 @@ public class BillingService(IPaddleBillingClient paddle)
 }
 ```
 
-Live requests go to `https://api.paddle.com/`. Sandbox requests go to `https://sandbox-api.paddle.com/`. Set `BaseAddress` only when you need a test server or a proxy.
+Live requests go to `https://api.paddle.com/`. Sandbox requests go to `https://sandbox-api.paddle.com/`. Set `BaseAddress` only when you need a test server or a proxy. The API key is sent only to the configured address.
 
 ---
 
