@@ -4,7 +4,7 @@
 [![NuGet Downloads](https://img.shields.io/nuget/dt/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/LICENSE)
 [![Build](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml)
-[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/PaddleBilling.NET.csproj)
+[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20net8.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/PaddleBilling.NET.csproj)
 
 > Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 
@@ -21,7 +21,7 @@
 - Strongly-typed exceptions for 400, 401, 403, 404, 409, and 429
 - `Paddle-Signature` HMAC-SHA256 verification with a replay window, plus pattern-matchable webhook events
 - Optional Polly resilience in a separate package (`PaddleBilling.NET.Resilience`)
-- Multi-targets **net10.0** and **netstandard2.0** — .NET 8+ and .NET Framework 4.7.2+
+- Multi-targets **net10.0**, **net8.0** and **netstandard2.0** — .NET 8+ and .NET Framework 4.7.2+
 
 ---
 
@@ -38,16 +38,16 @@ dotnet add package PaddleBilling.NET.Resilience
 
 ## Compatibility
 
-The library multi-targets **net10.0** and **netstandard2.0**:
+The library multi-targets **net10.0**, **net8.0** and **netstandard2.0**:
 
 | Platform        | Supported versions | Notes                                                       |
 | --------------- | ------------------ | ----------------------------------------------------------- |
-| .NET            | 8, 9, 10           | .NET 10 uses the `net10.0` build; .NET 8 and 9 use `netstandard2.0`. |
+| .NET            | 8, 9, 10           | .NET 10 uses the `net10.0` build; .NET 8 and 9 use `net8.0`, which depends on `Microsoft.Extensions.*` 8.x. |
 | .NET Framework  | 4.7.2+             | Uses `netstandard2.0`. Tested on 4.7.2 and 4.8.             |
 
 .NET Core 3.1 and .NET 5, 6, and 7 are not supported. The package installs there through `netstandard2.0`, but its dependencies (`Microsoft.Extensions.*` 10.x and `System.Text.Json` 10.x) report those runtimes as unsupported and warn at build time.
 
-The test suite runs against **net10.0**, **net48**, and **net472**, so the netstandard2.0 / .NET Framework path is verified rather than merely declared. **4.7.2 is the documented minimum floor** — older 4.x versions are technically in-spec for .NET Standard 2.0 but are not tested and may need binding redirects for the modern `System.Text.Json` / `Microsoft.Extensions.*` dependencies.
+The test suite runs against **net10.0**, **net8.0**, **net48**, and **net472**, so the netstandard2.0 / .NET Framework path is verified rather than merely declared. **4.7.2 is the documented minimum floor** — older 4.x versions are technically in-spec for .NET Standard 2.0 but are not tested and may need binding redirects for the modern `System.Text.Json` / `Microsoft.Extensions.*` dependencies.
 
 Resilience is a separate package because `Microsoft.Extensions.Http.Resilience` 10.x does not support .NET Framework: referencing it there produces "not supported" build warnings, and Microsoft does not test it on .NET Framework. The core `PaddleBilling.NET` package has no such dependency. `PaddleBilling.NET.Resilience` still builds for `netstandard2.0` and its tests pass on net48 and net472, but on .NET Framework you use it at your own risk.
 
@@ -328,7 +328,7 @@ catch (PaddleBillingRateLimitException ex)
 ```
 Paddle.NET/
 ├── PaddleBilling.NET.slnx
-├── PaddleBilling.NET.csproj      core package, multi-target net10.0 + netstandard2.0
+├── PaddleBilling.NET.csproj      core package, multi-target net10.0 + net8.0 + netstandard2.0
 ├── Directory.Build.props
 ├── .editorconfig
 │
@@ -422,7 +422,7 @@ Its webhook events `meter.created`, `meter.updated`, and `usage_balance.depleted
 
 ## Development
 
-Requirements: .NET 10 SDK. The test project multi-targets **net10.0**, **net48**, and **net472**; the two .NET Framework targets only execute on Windows (with the .NET Framework 4.7.2/4.8 developer packs installed). On non-Windows hosts only the net10.0 target runs.
+Requirements: .NET 10 SDK. The test project multi-targets **net10.0**, **net8.0**, **net48**, and **net472**; the two .NET Framework targets only execute on Windows (with the .NET Framework 4.7.2/4.8 developer packs installed). On non-Windows hosts only the net10.0 and net8.0 targets run.
 
 ```bash
 dotnet build

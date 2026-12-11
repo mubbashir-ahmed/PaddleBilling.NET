@@ -6,7 +6,7 @@ Thanks for helping improve this unofficial .NET SDK for the Paddle Billing API.
 
 ## Development setup
 
-- Install the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+- Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), and the .NET 8 runtime to run the net8.0 tests.
 - Clone your fork and run:
 
   ```bash
@@ -15,7 +15,7 @@ Thanks for helping improve this unofficial .NET SDK for the Paddle Billing API.
   dotnet test -c Release
   ```
 
-- The test project also targets .NET Framework (net472), which only runs on Windows.
+- The test project also targets .NET Framework (net472 and net48), which only runs on Windows.
   On Linux/macOS, run only the modern target:
 
   ```bash

@@ -69,7 +69,7 @@ public sealed class WebhookVerifier : IWebhookVerifier
         }
 
         byte[] expected;
-#if NET10_0_OR_GREATER
+#if NET8_0_OR_GREATER
         expected = new byte[32];
         HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), signed, expected);
 #else
@@ -126,7 +126,7 @@ public sealed class WebhookVerifier : IWebhookVerifier
             return false;
         }
 
-#if NET10_0_OR_GREATER
+#if NET8_0_OR_GREATER
         return CryptographicOperations.FixedTimeEquals(left, right);
 #else
         var accum = 0;
