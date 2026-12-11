@@ -105,7 +105,7 @@ public class BillingService(IPaddleBillingClient paddle)
 }
 ```
 
-Live requests go to `https://api.paddle.com/`. Sandbox requests go to `https://sandbox-api.paddle.com/`. Set `BaseAddress` only when you need a test server or a proxy.
+Live requests go to `https://api.paddle.com/`. Sandbox requests go to `https://sandbox-api.paddle.com/`. Set `BaseAddress` only when you need a test server or a proxy. The API key is sent only to the configured address.
 
 `IPaddleBillingClient` and the resource clients are transient. They all share one named `HttpClient`, `"PaddleBilling.NET"` (`ServiceCollectionExtensions.HttpClientName`), so the SDK uses one handler chain and one connection pool. Inject them where you use them rather than holding one in a singleton, so `IHttpClientFactory` can rotate connections.
 

@@ -5,8 +5,13 @@ using Microsoft.Extensions.Options;
 namespace PaddleBilling.NET.Http;
 
 /// <summary>
-/// Attaches the bearer token, <c>Accept</c>, <c>Content-Type</c>, and <c>Paddle-Version</c> headers.
+/// Attaches the bearer token, <c>Accept</c>, <c>Content-Type</c>, and <c>Paddle-Version</c> headers
+/// to requests for the configured Paddle address.
 /// </summary>
+/// <remarks>
+/// A request to any other scheme, host, or port passes through without them, so the API key is not sent to another
+/// server. Handlers added after this one run later: if one of them rewrites the URL, the key is already attached.
+/// </remarks>
 internal sealed class PaddleBillingAuthenticationHandler : DelegatingHandler
 {
     private readonly IOptionsMonitor<PaddleBillingOptions> _options;
@@ -23,6 +28,11 @@ internal sealed class PaddleBillingAuthenticationHandler : DelegatingHandler
         CancellationToken cancellationToken)
     {
         var options = _options.CurrentValue;
+
+        if (!IsConfiguredAddress(request.RequestUri, options.ResolveBaseAddress()))
+        {
+            return base.SendAsync(request, cancellationToken);
+        }
 
         request.Headers.Authorization ??= new AuthenticationHeaderValue("Bearer", options.ApiKey);
 
@@ -42,5 +52,17 @@ internal sealed class PaddleBillingAuthenticationHandler : DelegatingHandler
         }
 
         return base.SendAsync(request, cancellationToken);
+    }
+
+    // Scheme and port count too: http:// or another port on the same host is a different server.
+    private static bool IsConfiguredAddress(Uri? requestUri, Uri baseAddress)
+    {
+        return requestUri is { IsAbsoluteUri: true }
+            && Uri.Compare(
+                requestUri,
+                baseAddress,
+                UriComponents.SchemeAndServer,
+                UriFormat.Unescaped,
+                StringComparison.OrdinalIgnoreCase) == 0;
     }
 }
