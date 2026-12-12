@@ -6,9 +6,6 @@ namespace PaddleBilling.NET.Models;
 /// <summary>Represents a product entity when creating products.</summary>
 public sealed class ProductCreate
 {
-    /// <summary>Unique Paddle ID for this product, prefixed with pro_.</summary>
-    public string? Id { get; set; }
-
     /// <summary>Name of this product.</summary>
     public string? Name { get; set; }
 
@@ -26,7 +23,4 @@ public sealed class ProductCreate
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    public ImportMeta? ImportMeta { get; set; }
 }

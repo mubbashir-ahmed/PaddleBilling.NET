@@ -7,10 +7,6 @@ namespace PaddleBilling.NET.Models;
 /// <summary>Represents a discount entity when updating discounts.</summary>
 public sealed class DiscountUpdate
 {
-    /// <summary>Unique Paddle ID for this discount, prefixed with dsc_.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<string>? Id { get; set; }
-
     /// <summary>Whether this entity can be used in Paddle.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<DiscountStatus>? Status { get; set; }
@@ -67,23 +63,7 @@ public sealed class DiscountUpdate
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<JsonElement>? CustomData { get; set; }
 
-    /// <summary>How many times this discount has been redeemed. Automatically incremented by Paddle. Paddle counts a usage as a redemption on a checkout, transaction, or subscription. Transactions created for subscription renewals, midcycle changes, and one-time charges aren't considered a redemption. Incremented when a transaction completes, rather than when a discount is applied to a checkout. See usage_limit for how this affects enforcement of the limit.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<int>? TimesUsed { get; set; }
-
-    /// <summary>RFC 3339 datetime string of when this entity was created. Set automatically by Paddle.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<DateTimeOffset>? CreatedAt { get; set; }
-
-    /// <summary>RFC 3339 datetime string of when this entity was updated. Set automatically by Paddle.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<DateTimeOffset>? UpdatedAt { get; set; }
-
     /// <summary>Unique Paddle ID for this discount group, prefixed with dsg_.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<string>? DiscountGroupId { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<ImportMeta>? ImportMeta { get; set; }
 }

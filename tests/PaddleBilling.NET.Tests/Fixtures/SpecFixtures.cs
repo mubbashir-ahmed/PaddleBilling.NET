@@ -3,16 +3,18 @@ using System.Text.Json;
 namespace PaddleBilling.NET.Tests.Fixtures;
 
 /// <summary>
-/// Operations and webhook payloads taken from Paddle's OpenAPI spec (github.com/PaddleHQ/paddle-openapi, v1/openapi.yaml).
+/// Operations, request body fields and webhook payloads taken from Paddle's OpenAPI spec (github.com/PaddleHQ/paddle-openapi, v1/openapi.yaml).
 /// Operations the spec doesn't include yet (API keys, inline checkout styles) and their webhooks come from the examples
 /// on Paddle's API reference pages (developer.paddle.com), marked <c>"source": "docs"</c>.
-/// Refresh both JSON files when Paddle changes the API.
+/// Refresh the JSON files when Paddle changes the API.
 /// </summary>
 internal static class SpecFixtures
 {
     public static IReadOnlyList<SpecOperation> Operations { get; } = LoadOperations();
 
     public static IReadOnlyDictionary<string, string> Webhooks { get; } = LoadWebhooks();
+
+    public static IReadOnlyDictionary<string, SpecRequest> Requests { get; } = LoadRequests();
 
     private static JsonDocument Load(string name)
         => JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name)));
@@ -30,11 +32,40 @@ internal static class SpecFixtures
             .ToList();
     }
 
+    private static IReadOnlyDictionary<string, SpecRequest> LoadRequests()
+    {
+        using var document = Load("requests.json");
+        return document.RootElement.EnumerateArray().ToDictionary(
+            request => request.GetProperty("operationId").GetString()!,
+            request => new SpecRequest(Names(request, "fields"), Names(request, "readOnly")));
+    }
+
+    private static IReadOnlyList<string> Names(JsonElement request, string property)
+        => request.TryGetProperty(property, out var names)
+            ? names.EnumerateArray().Select(name => name.GetString()!).ToList()
+            : new List<string>();
+
     private static IReadOnlyDictionary<string, string> LoadWebhooks()
     {
         using var document = Load("webhooks.json");
         return document.RootElement.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetRawText());
     }
+}
+
+/// <summary>The top-level fields of an operation's request body.</summary>
+internal sealed class SpecRequest
+{
+    public SpecRequest(IReadOnlyList<string> fields, IReadOnlyList<string> readOnly)
+    {
+        Fields = fields;
+        ReadOnly = readOnly;
+    }
+
+    /// <summary>Fields a request can set.</summary>
+    public IReadOnlyList<string> Fields { get; }
+
+    /// <summary>Fields the spec lists in the request body but marks read-only.</summary>
+    public IReadOnlyList<string> ReadOnly { get; }
 }
 
 internal sealed class SpecOperation

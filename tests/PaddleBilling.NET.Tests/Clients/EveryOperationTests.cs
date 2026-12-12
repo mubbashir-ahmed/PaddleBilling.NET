@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using PaddleBilling.NET.Clients.Base;
 using PaddleBilling.NET.Models;
+using PaddleBilling.NET.Models.Requests;
 using PaddleBilling.NET.Serialization;
 using PaddleBilling.NET.Tests.Fixtures;
 using PaddleBilling.NET.Tests.TestHelpers;
@@ -12,8 +13,8 @@ namespace PaddleBilling.NET.Tests.Clients;
 
 /// <summary>
 /// Calls every public client method against a stub that answers with the spec's example response for the
-/// matching operation. Covers request method and path, response deserialization, and enum coverage for
-/// every documented operation.
+/// matching operation. Covers request method and path, request body fields, response deserialization, and
+/// enum coverage for every documented operation.
 /// </summary>
 public class EveryOperationTests
 {
@@ -72,6 +73,66 @@ public class EveryOperationTests
         SpecFixtures.Operations.Select(op => op.ToString())
             .Where(op => !covered.Any(id => op.EndsWith($"({id})", StringComparison.Ordinal)))
             .Should().BeEmpty("every documented operation needs a client method");
+    }
+
+    [Fact]
+    public async Task Every_request_model_has_the_fields_in_the_spec()
+    {
+        var operations = SpecFixtures.Operations.OrderBy(op => op.Placeholders).ToList();
+        var covered = new HashSet<string>();
+        var failures = new List<string>();
+
+        foreach (var (clientType, method) in ClientMethods())
+        {
+            var body = method.GetParameters().SingleOrDefault(IsBody);
+            if (body is null)
+            {
+                continue;
+            }
+
+            SpecOperation? matched = null;
+            var handler = new StubHttpMessageHandler().Enqueue(request =>
+            {
+                matched = operations.FirstOrDefault(op => op.Matches(request));
+                return Respond(matched);
+            });
+            var client = Activator.CreateInstance(clientType, new HttpClient(handler) { BaseAddress = new Uri("https://api.paddle.com/") });
+            await (Task)method.Invoke(client, method.GetParameters().Select(Argument).ToArray())!;
+
+            if (matched is null || !SpecFixtures.Requests.TryGetValue(matched.OperationId, out var spec))
+            {
+                failures.Add($"{clientType.Name}.{method.Name}: its operation is not in requests.json");
+                continue;
+            }
+
+            covered.Add(matched.OperationId);
+            var model = body.ParameterType.Name;
+            var fields = JsonFields(body.ParameterType);
+            failures.AddRange(fields.Intersect(spec.ReadOnly).Select(field => $"{model}: {field} is read-only"));
+            failures.AddRange(fields.Except(spec.Fields).Except(spec.ReadOnly).Select(field => $"{model}: {field} is not in the spec"));
+            failures.AddRange(spec.Fields.Except(fields).Select(field => $"{model}: {field} is missing"));
+        }
+
+        string.Join(Environment.NewLine, failures).Should().BeEmpty();
+        SpecFixtures.Requests.Keys.Except(covered).Should().BeEmpty("every request body in the spec needs a client method that sends it");
+    }
+
+    private static bool IsBody(ParameterInfo parameter)
+        => parameter.ParameterType != typeof(string)
+            && parameter.ParameterType != typeof(CancellationToken)
+            && !typeof(PaddleBillingQuery).IsAssignableFrom(parameter.ParameterType);
+
+    /// <summary>The JSON property names a type is written with, including those of its derived types.</summary>
+    private static HashSet<string> JsonFields(Type type)
+    {
+        var info = PaddleBillingJsonOptions.Default.GetTypeInfo(type);
+        var fields = new HashSet<string>(info.Properties.Where(property => property.Get is not null).Select(property => property.Name));
+        foreach (var derived in info.PolymorphismOptions?.DerivedTypes.Where(derived => derived.DerivedType != type) ?? [])
+        {
+            fields.UnionWith(JsonFields(derived.DerivedType));
+        }
+
+        return fields;
     }
 
     private static IEnumerable<(Type Client, MethodInfo Method)> ClientMethods()

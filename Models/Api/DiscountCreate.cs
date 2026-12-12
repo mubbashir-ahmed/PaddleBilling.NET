@@ -6,12 +6,6 @@ namespace PaddleBilling.NET.Models;
 /// <summary>Represents a discount entity when creating discounts.</summary>
 public sealed class DiscountCreate
 {
-    /// <summary>Unique Paddle ID for this discount, prefixed with dsc_.</summary>
-    public string? Id { get; set; }
-
-    /// <summary>Whether this entity can be used in Paddle.</summary>
-    public DiscountStatus? Status { get; set; }
-
     /// <summary>Short description for this discount for your reference. Not shown to customers.</summary>
     public string? Description { get; set; }
 
@@ -51,18 +45,6 @@ public sealed class DiscountCreate
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }
 
-    /// <summary>How many times this discount has been redeemed. Automatically incremented by Paddle. Paddle counts a usage as a redemption on a checkout, transaction, or subscription. Transactions created for subscription renewals, midcycle changes, and one-time charges aren't considered a redemption. Incremented when a transaction completes, rather than when a discount is applied to a checkout. See usage_limit for how this affects enforcement of the limit.</summary>
-    public int? TimesUsed { get; set; }
-
-    /// <summary>RFC 3339 datetime string of when this entity was created. Set automatically by Paddle.</summary>
-    public DateTimeOffset? CreatedAt { get; set; }
-
-    /// <summary>RFC 3339 datetime string of when this entity was updated. Set automatically by Paddle.</summary>
-    public DateTimeOffset? UpdatedAt { get; set; }
-
     /// <summary>Unique Paddle ID for this discount group, prefixed with dsg_.</summary>
     public string? DiscountGroupId { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    public ImportMeta? ImportMeta { get; set; }
 }

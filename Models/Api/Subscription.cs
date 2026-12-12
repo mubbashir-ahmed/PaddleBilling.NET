@@ -9,6 +9,9 @@ public sealed class Subscription
     /// <summary>Unique Paddle ID for this subscription entity, prefixed with sub_.</summary>
     public string? Id { get; set; }
 
+    /// <summary>Paddle ID of the transaction that created this subscription, prefixed with txn_. Only sent in the subscription.created webhook.</summary>
+    public string? TransactionId { get; set; }
+
     /// <summary>Status of this subscription. Set automatically by Paddle. Use the pause subscription or cancel subscription operations to change.</summary>
     public StatusSubscription? Status { get; set; }
 

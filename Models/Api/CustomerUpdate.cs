@@ -15,10 +15,6 @@ public sealed class CustomerUpdate
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<string>? Email { get; set; }
 
-    /// <summary>Whether this customer opted into marketing from you. false unless customers check the marketing consent box when using Paddle Checkout. Set automatically by Paddle.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<bool>? MarketingConsent { get; set; }
-
     /// <summary>Whether this entity can be used in Paddle.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<Status>? Status { get; set; }
@@ -30,8 +26,4 @@ public sealed class CustomerUpdate
     /// <summary>Valid IETF BCP 47 short form locale tag.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public Optional<string>? Locale { get; set; }
-
-    /// <summary>Import information for this entity. null if this entity is not imported.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<ImportMeta>? ImportMeta { get; set; }
 }
