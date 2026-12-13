@@ -21,6 +21,7 @@
 - Strongly-typed exceptions for 400, 401, 403, 404, 409, and 429
 - `Paddle-Signature` HMAC-SHA256 verification with a replay window, plus pattern-matchable webhook events
 - Optional Polly resilience in a separate package (`PaddleBilling.NET.Resilience`)
+- Tracing through `ActivitySource`, with Paddle's request id on every span
 - Multi-targets **net10.0**, **net8.0** and **netstandard2.0** — .NET 8+ and .NET Framework 4.7.2+
 
 ---
@@ -243,6 +244,31 @@ A pipeline timeout throws `PaddleBillingTimeoutException`, and an open circuit b
 
 ---
 
+## Tracing
+
+Each SDK call starts an `Activity` from the `PaddleBilling.NET` source, named after the route with ids replaced, such as `Paddle GET customers/{id}`. Nothing is recorded until something listens. With OpenTelemetry:
+
+```csharp
+using PaddleBilling.NET.Diagnostics;
+
+builder.Services.AddOpenTelemetry().WithTracing(tracing => tracing
+    .AddSource(PaddleBillingTelemetry.SourceName)
+    .AddHttpClientInstrumentation());
+```
+
+| Tag | Value |
+| --- | --- |
+| `http.request.method` | `GET`, `POST`, … |
+| `url.template` | The route, such as `customers/{id}/addresses`. Ids never appear in span names or tags. |
+| `http.response.status_code` | When Paddle answered |
+| `paddle.request_id` | Paddle's `Request-Id`. Quote it to Paddle support. |
+| `paddle.error_code` | Paddle's error code, such as `entity_not_found`, on an error response |
+| `error.type` | The exception type, on any failure |
+
+The `HttpClient` spans sit under the SDK span, so a request retried by the resilience add-on shows as one SDK span with an HTTP span per attempt.
+
+---
+
 ## Verifying webhooks
 
 `Paddle-Signature` looks like `ts=<unix>;h1=<hex>`. The verifier HMACs `"{ts}:{rawBody}"` with SHA256 and the destination secret, compares in fixed time, and rejects timestamps outside `WebhookTolerance`. During secret rotation a header can carry more than one `h1`; any match is accepted.
@@ -407,6 +433,7 @@ Paddle.NET/
 ├── Exceptions/
 ├── Extensions/                   AddPaddleBilling
 ├── Http/                         auth handler, user-agent handler, endpoint catalogue
+├── Diagnostics/                  PaddleBillingTelemetry (ActivitySource)
 ├── Configurations/               options, environment, validator
 ├── Compatibility/                netstandard2.0 polyfills
 │
