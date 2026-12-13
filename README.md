@@ -132,15 +132,15 @@ All options live on `PaddleBillingOptions` (binding section: `PaddleBilling`):
 | Property            | Type                      | Default                              | Description                                              |
 | ------------------- | ------------------------- | ------------------------------------ | -------------------------------------------------------- |
 | `ApiKey`            | `string`                  | _(required)_                         | API key sent as `Authorization: Bearer`.                |
-| `Environment`       | `PaddleBillingEnvironment`| `Live`                               | `Live` or `Sandbox`. Ignored when `BaseAddress` is set. |
+| `Environment`       | `PaddleBillingEnvironment`| `Live`                               | `Live` or `Sandbox`. Ignored when `BaseAddress` is set. Must match the API key. |
 | `BaseAddress`       | `Uri?`                    | `null`                               | Absolute override for tests or a proxy.                 |
 | `ApiVersion`        | `string`                  | `"1"`                                | Sent as the `Paddle-Version` header.                    |
-| `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`. Replaced by the pipeline's `TotalRequestTimeout` when resilience is added. |
+| `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`. `Timeout.InfiniteTimeSpan` turns it off. Replaced by the pipeline's `TotalRequestTimeout` when resilience is added. |
 | `WebhookSecret`     | `string?`                 | `null`                               | Destination secret. Required when verifying webhooks.   |
 | `WebhookTolerance`  | `TimeSpan`                | `5s`                                 | Reject `Paddle-Signature` timestamps older than this.   |
 | `UserAgent`         | `string?`                 | `PaddleBilling.NET/{version}`        | Override the outbound `User-Agent`.                     |
 
-Options are validated by `IValidateOptions<PaddleBillingOptions>`. Under a .NET host (`WebApplication`, `Host.CreateApplicationBuilder`) validation runs at startup, so a missing API key fails fast; with a bare `ServiceCollection` it runs the first time a client is resolved. The webhook secret is checked when you verify a signature, not at startup.
+Options are validated by `IValidateOptions<PaddleBillingOptions>`. Under a .NET host (`WebApplication`, `Host.CreateApplicationBuilder`) validation runs at startup, so a missing API key fails fast; with a bare `ServiceCollection` it runs the first time a client is resolved. A key for the other environment also fails: keys starting `pdl_sdbx_` need `Sandbox`, and keys starting `pdl_live_` need `Live`. Paddle would otherwise answer every call with `403 Invalid or revoked API key`. Legacy keys, which have no prefix, and a custom `BaseAddress` skip this check. With `AddPaddleBilling` the webhook secret is checked when you verify a signature, not at startup.
 
 On a configuration reload, `ApiKey`, `ApiVersion`, `UserAgent`, `WebhookSecret` and `WebhookTolerance` apply to the next request. `Environment`, `BaseAddress` and `Timeout` apply to clients resolved after the reload.
 
@@ -239,6 +239,13 @@ With resilience added, the pipeline's `TotalRequestTimeout` (30 seconds by defau
 ## Verifying webhooks
 
 `Paddle-Signature` looks like `ts=<unix>;h1=<hex>`. The verifier HMACs `"{ts}:{rawBody}"` with SHA256 and the destination secret, compares in fixed time, and rejects timestamps outside `WebhookTolerance`. During secret rotation a header can carry more than one `h1`; any match is accepted.
+
+An app that only receives webhooks, and never calls the API, can register just the verifier and parser. It needs no API key, and a missing `WebhookSecret` fails at startup:
+
+```csharp
+builder.Services.AddPaddleBillingWebhooks(options =>
+    options.WebhookSecret = builder.Configuration["PaddleBilling:WebhookSecret"]);
+```
 
 Inject `IWebhookEventParser` and call `TryVerifyAndParse`. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
 
