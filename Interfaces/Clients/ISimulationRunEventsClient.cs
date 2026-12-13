@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing simulation run events endpoints. Each method names the operation and path it sends.</summary>
-public interface ISimulationRunEventsClient : IApiClient
+public interface ISimulationRunEventsClient
 {
     /// <summary>List events for a simulation run. <c>GET /simulations/{simulation_id}/runs/{simulation_run_id}/events</c>.</summary>
     /// <param name="simulationId">Paddle ID of the simulation entity to work with.</param>

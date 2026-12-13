@@ -3,7 +3,6 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using PaddleBilling.NET.Exceptions;
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
 using PaddleBilling.NET.Serialization;
@@ -15,7 +14,7 @@ namespace PaddleBilling.NET.Clients.Base;
 /// and typed errors. Resource clients call these helpers instead of
 /// <see cref="HttpClient"/> directly.
 /// </summary>
-public abstract class ApiClientBase : IApiClient
+public abstract class ApiClientBase
 {
     private const string RequestIdHeader = "Request-Id";
     private static readonly HttpMethod PatchMethod = new("PATCH");

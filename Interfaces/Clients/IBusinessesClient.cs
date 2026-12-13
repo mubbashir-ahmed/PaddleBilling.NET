@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing businesses endpoints. Each method names the operation and path it sends.</summary>
-public interface IBusinessesClient : IApiClient
+public interface IBusinessesClient
 {
     /// <summary>List businesses for a customer. <c>GET /customers/{customer_id}/businesses</c>.</summary>
     /// <param name="customerId">Paddle ID of the customer entity to work with.</param>

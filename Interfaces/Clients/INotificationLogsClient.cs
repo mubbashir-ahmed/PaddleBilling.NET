@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing notification logs endpoints. Each method names the operation and path it sends.</summary>
-public interface INotificationLogsClient : IApiClient
+public interface INotificationLogsClient
 {
     /// <summary>List logs for a notification. <c>GET /notifications/{notification_id}/logs</c>.</summary>
     /// <param name="notificationId">Paddle ID of the notification entity to work with.</param>

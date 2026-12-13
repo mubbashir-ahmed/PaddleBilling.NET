@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing customer portals endpoints. Each method names the operation and path it sends.</summary>
-public interface ICustomerPortalsClient : IApiClient
+public interface ICustomerPortalsClient
 {
     /// <summary>Create a customer portal session. <c>POST /customers/{customer_id}/portal-sessions</c>.</summary>
     /// <param name="customerId">Paddle ID of the customer entity to work with.</param>
