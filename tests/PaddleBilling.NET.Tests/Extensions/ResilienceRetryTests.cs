@@ -21,7 +21,7 @@ public class ResilienceRetryTests
             .EnqueueJson(HttpStatusCode.Created, TransactionEnvelope);
         var client = CreateTransactionsClient(handler);
 
-        var act = () => client.CreateAsync(new TransactionCreate());
+        var act = () => client.CreateAsync(new TransactionCreate { Items = [] });
 
         await act.Should().ThrowAsync<PaddleBillingApiException>();
         handler.Requests.Should().HaveCount(1);
@@ -35,7 +35,7 @@ public class ResilienceRetryTests
             .EnqueueJson(HttpStatusCode.Created, TransactionEnvelope);
         var client = CreateTransactionsClient(handler);
 
-        var result = await client.CreateAsync(new TransactionCreate());
+        var result = await client.CreateAsync(new TransactionCreate { Items = [] });
 
         result.Data!.Id.Should().Be("txn_1");
         handler.Requests.Should().HaveCount(2);
@@ -62,7 +62,7 @@ public class ResilienceRetryTests
             .EnqueueJson(HttpStatusCode.OK, TransactionEnvelope);
         var client = CreateTransactionsClient(handler);
 
-        await client.PreviewCreateAsync(new TransactionPreviewCreatePaddleIds());
+        await client.PreviewCreateAsync(new TransactionPreviewCreatePaddleIds { CustomerId = "ctm_1", AddressId = "add_1", Items = [] });
 
         handler.Requests.Should().HaveCount(2);
     }

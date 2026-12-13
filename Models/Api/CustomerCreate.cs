@@ -10,7 +10,7 @@ public sealed class CustomerCreate
     public string? Name { get; set; }
 
     /// <summary>Email address for this customer.</summary>
-    public string? Email { get; set; }
+    public required string Email { get; set; }
 
     /// <summary>Your own structured key-value data.</summary>
     public JsonElement? CustomData { get; set; }

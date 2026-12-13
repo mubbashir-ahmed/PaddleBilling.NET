@@ -7,5 +7,5 @@ public sealed class BusinessCreateContactsItem
     public string? Name { get; set; }
 
     /// <summary>Email address for this contact.</summary>
-    public string? Email { get; set; }
+    public required string Email { get; set; }
 }

@@ -7,13 +7,13 @@ namespace PaddleBilling.NET.Models;
 public sealed class DiscountCustom
 {
     /// <summary>Short description for this discount for your reference. Not shown to customers.</summary>
-    public string? Description { get; set; }
+    public required string Description { get; set; }
 
     /// <summary>Type of discount. Determines how this discount impacts the checkout or transaction total.</summary>
-    public DiscountType? Type { get; set; }
+    public required DiscountType Type { get; set; }
 
     /// <summary>Amount to discount by. For percentage discounts, must be an amount between 0.01 and 100. For flat and flat_per_seat discounts, amount in the lowest denomination for a currency.</summary>
-    public string? Amount { get; set; }
+    public required string Amount { get; set; }
 
     /// <summary>Whether this discount applies for multiple subscription billing periods (true) or not (false). If omitted, defaults to false.</summary>
     public bool? Recur { get; set; }

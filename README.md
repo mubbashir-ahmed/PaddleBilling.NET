@@ -100,7 +100,7 @@ public class BillingService(IPaddleBillingClient paddle)
     public async Task<string?> GetProductNameAsync(string productId, CancellationToken ct)
     {
         var response = await paddle.Products.GetAsync(productId, cancellationToken: ct);
-        return response.Data?.Name;
+        return response.Data.Name;
     }
 }
 ```
@@ -174,6 +174,8 @@ JSON is snake_case. Null properties are omitted on write, so a `PATCH` stays par
 - leave the property `null` to omit it
 - assign `Optional<string>.Null` to send JSON `null`
 - assign a value (or rely on the implicit conversion) to send that value
+
+Request properties Paddle requires are C# `required` members, so leaving one out is a compile error. `Data` on a single-resource response is never `null`: a success response without data throws a `PaddleBillingApiException`.
 
 Money amounts stay strings in the minor unit, the way Paddle sends them. Timestamps are `DateTimeOffset`. `custom_data` is a `JsonElement`, so unknown keys round-trip. Include expansions are optional properties and are populated only when you request `include`.
 

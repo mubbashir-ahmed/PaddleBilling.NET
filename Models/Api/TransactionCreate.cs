@@ -40,7 +40,7 @@ public sealed class TransactionCreate
     public TimePeriod? BillingPeriod { get; set; }
 
     /// <summary>List of items to charge for. You can charge for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can charge for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to charge for a non-catalog product.</summary>
-    public IReadOnlyList<TransactionItemCreate>? Items { get; set; }
+    public required IReadOnlyList<TransactionItemCreate> Items { get; set; }
 
     /// <summary>Paddle Checkout details for this transaction. You may pass a URL when creating or updating an automatically-collected transaction, or when creating or updating a manually-collected transaction where billing_details.enable_checkout is true.</summary>
     public TransactionCheckoutCreate? Checkout { get; set; }

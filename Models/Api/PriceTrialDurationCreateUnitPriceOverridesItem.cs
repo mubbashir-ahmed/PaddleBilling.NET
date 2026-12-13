@@ -7,8 +7,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class PriceTrialDurationCreateUnitPriceOverridesItem
 {
     /// <summary>Supported two-letter ISO 3166-1 alpha-2 country code. Customers located in the listed countries are charged the override price.</summary>
-    public IReadOnlyList<CountryCode>? CountryCodes { get; set; }
+    public required IReadOnlyList<CountryCode> CountryCodes { get; set; }
 
     /// <summary>Override price. This price applies to customers located in the countries for this unit price override.</summary>
-    public MoneyOptionalCurrency? UnitPrice { get; set; }
+    public required MoneyOptionalCurrency UnitPrice { get; set; }
 }

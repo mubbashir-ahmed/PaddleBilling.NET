@@ -4,11 +4,11 @@ namespace PaddleBilling.NET.Models;
 public sealed class TransactionPreviewItemWithPriceRequest : TransactionPreviewItemRequest
 {
     /// <summary>Quantity of this item on the transaction.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 
     /// <summary>Whether this item should be included in totals for this transaction preview. Typically used to exclude one-time charges from calculations.</summary>
     public bool? IncludeInTotals { get; set; }
 
     /// <summary>Price object for a non-catalog item to preview charging for. Include a product_id to relate this non-catalog price to an existing catalog price.</summary>
-    public TransactionPriceCreateWithProductId? Price { get; set; }
+    public required TransactionPriceCreateWithProductId Price { get; set; }
 }

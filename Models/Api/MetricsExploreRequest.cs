@@ -4,16 +4,16 @@ namespace PaddleBilling.NET.Models;
 public sealed class MetricsExploreRequest
 {
     /// <summary>Entity name for the metric to query. One metric per request. An unknown value, including subscriptions in sandbox, returns unknown_entity.</summary>
-    public MetricEntity? Entity { get; set; }
+    public required MetricEntity Entity { get; set; }
 
     /// <summary>RFC 3339 datetime string or YYYY-MM-DD date for the start of the range, interpreted at 00:00 UTC. Inclusive. Must be within the metric's max_lookback_days, otherwise Paddle returns max_lookback_exceeded.</summary>
-    public string? From { get; set; }
+    public required string From { get; set; }
 
     /// <summary>RFC 3339 datetime string or YYYY-MM-DD date for the end of the range, interpreted at 00:00 UTC. Exclusive. Clamped to the current time if in the future.</summary>
-    public string? To { get; set; }
+    public required string To { get; set; }
 
     /// <summary>One or more measures to compute.</summary>
-    public IReadOnlyList<MetricsExploreRequestMeasuresItem>? Measures { get; set; }
+    public required IReadOnlyList<MetricsExploreRequestMeasuresItem> Measures { get; set; }
 
     /// <summary>Interval that results are bucketed by. Every query is bucketed, so each entry in timeseries carries a timestamp.</summary>
     public MetricsBucketInterval? Interval { get; set; }
