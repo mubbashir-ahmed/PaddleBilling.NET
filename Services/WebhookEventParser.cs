@@ -51,9 +51,9 @@ public sealed partial class WebhookEventParser : IWebhookEventParser
             throw new ArgumentNullException(nameof(rawBody));
         }
 
-        if (!_verifier.Verify(rawBody, signatureHeader))
+        if (!_verifier.Verify(rawBody, signatureHeader, out var failure))
         {
-            throw new PaddleBillingWebhookVerificationException();
+            throw new PaddleBillingWebhookVerificationException(failure);
         }
 
         return Parse(rawBody);

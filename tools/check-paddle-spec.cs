@@ -895,5 +895,17 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
         public bool Verify(string rawBody, string signatureHeader) => true;
 
         public bool Verify(ReadOnlySpan<byte> rawBody, string signatureHeader) => true;
+
+        public bool Verify(string rawBody, string signatureHeader, out PaddleBilling.NET.Models.Webhooks.WebhookVerificationFailure failure)
+        {
+            failure = default;
+            return true;
+        }
+
+        public bool Verify(ReadOnlySpan<byte> rawBody, string signatureHeader, out PaddleBilling.NET.Models.Webhooks.WebhookVerificationFailure failure)
+        {
+            failure = default;
+            return true;
+        }
     }
 }

@@ -40,14 +40,20 @@ internal sealed class PaddleBillingOptionsValidator : IValidateOptions<PaddleBil
             AddApiFailures(options, failures);
         }
 
-        if (_webhooks && string.IsNullOrWhiteSpace(options.WebhookSecret))
+        if (options.WebhookSecrets is not null && options.WebhookSecrets.Any(string.IsNullOrWhiteSpace))
         {
-            failures.Add($"{nameof(PaddleBillingOptions.WebhookSecret)} is required to verify webhooks.");
+            failures.Add($"{nameof(PaddleBillingOptions.WebhookSecrets)} cannot contain an empty secret.");
+        }
+        else if (_webhooks && options.GetWebhookSecrets().Count == 0)
+        {
+            failures.Add(
+                $"{nameof(PaddleBillingOptions.WebhookSecret)} or {nameof(PaddleBillingOptions.WebhookSecrets)} is required to verify webhooks.");
         }
 
-        if (options.WebhookTolerance < TimeSpan.Zero)
+        if (options.WebhookTolerance < TimeSpan.FromSeconds(1))
         {
-            failures.Add($"{nameof(PaddleBillingOptions.WebhookTolerance)} cannot be negative.");
+            // Paddle's timestamp has whole seconds, so anything less rejects most genuine webhooks.
+            failures.Add($"{nameof(PaddleBillingOptions.WebhookTolerance)} must be at least 1 second.");
         }
 
         return failures.Count == 0

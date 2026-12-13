@@ -45,13 +45,20 @@ public sealed class PaddleBillingOptions
 
     /// <summary>
     /// Notification destination secret used to verify <c>Paddle-Signature</c>.
-    /// Required only when verifying webhooks. <c>AddPaddleBillingWebhooks</c> checks it at startup.
+    /// Required only when verifying webhooks, unless <see cref="WebhookSecrets"/> is set.
+    /// <c>AddPaddleBillingWebhooks</c> checks that one of them is set at startup.
     /// </summary>
     public string? WebhookSecret { get; set; }
 
     /// <summary>
+    /// More destination secrets, for several notification destinations that post to the same endpoint.
+    /// A signature matching any of these or <see cref="WebhookSecret"/> is accepted.
+    /// </summary>
+    public IList<string> WebhookSecrets { get; set; } = new List<string>();
+
+    /// <summary>
     /// Maximum age of a webhook timestamp before it is rejected. Defaults to 5 seconds,
-    /// matching Paddle's official SDKs.
+    /// matching Paddle's official SDKs. Must be at least 1 second; a fraction of a second is rounded up.
     /// </summary>
     public TimeSpan WebhookTolerance { get; set; } = TimeSpan.FromSeconds(5);
 
@@ -76,5 +83,22 @@ public sealed class PaddleBillingOptions
         }
 
         return new Uri(text, UriKind.Absolute);
+    }
+
+    /// <summary><see cref="WebhookSecret"/> followed by <see cref="WebhookSecrets"/>, without blank entries.</summary>
+    internal List<string> GetWebhookSecrets()
+    {
+        var secrets = new List<string>();
+        if (!string.IsNullOrWhiteSpace(WebhookSecret))
+        {
+            secrets.Add(WebhookSecret!);
+        }
+
+        if (WebhookSecrets is not null)
+        {
+            secrets.AddRange(WebhookSecrets.Where(secret => !string.IsNullOrWhiteSpace(secret)));
+        }
+
+        return secrets;
     }
 }

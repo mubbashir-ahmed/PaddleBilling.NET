@@ -128,4 +128,37 @@ public class PaddleBillingOptionsValidatorTests
         validator.Validate(null, new PaddleBillingOptions()).FailureMessage.Should().Contain(nameof(PaddleBillingOptions.WebhookSecret))
             .And.NotContain(nameof(PaddleBillingOptions.ApiKey));
     }
+
+    [Fact]
+    public void Webhooks_only_accepts_a_secrets_list_instead_of_one_secret()
+    {
+        var validator = new PaddleBillingOptionsValidator(api: false, webhooks: true);
+
+        validator.Validate(null, new PaddleBillingOptions { WebhookSecrets = ["pdl_ntfset_1", "pdl_ntfset_2"] }).Succeeded.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Rejects_a_blank_entry_in_webhook_secrets()
+    {
+        var validator = new PaddleBillingOptionsValidator(api: false, webhooks: true);
+
+        var result = validator.Validate(null, new PaddleBillingOptions { WebhookSecret = "pdl_ntfset_1", WebhookSecrets = ["pdl_ntfset_2", " "] });
+
+        result.FailureMessage.Should().Contain(nameof(PaddleBillingOptions.WebhookSecrets));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(500)]
+    [InlineData(-1000)]
+    public void Rejects_a_webhook_tolerance_under_one_second(int milliseconds)
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions
+        {
+            ApiKey = "pdl_test",
+            WebhookTolerance = TimeSpan.FromMilliseconds(milliseconds),
+        });
+
+        result.FailureMessage.Should().Contain(nameof(PaddleBillingOptions.WebhookTolerance));
+    }
 }

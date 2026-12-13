@@ -82,7 +82,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Registers only webhook verification, <see cref="IWebhookVerifier"/> and <see cref="IWebhookEventParser"/>, with options
     /// bound from <see cref="IConfiguration"/>. For an app that receives webhooks but doesn't call the API: no API key is
-    /// needed, and <see cref="PaddleBillingOptions.WebhookSecret"/> is checked at startup.
+    /// needed, and a webhook secret is checked at startup.
     /// </summary>
     /// <returns>The same <see cref="IServiceCollection"/>, for chaining.</returns>
     public static IServiceCollection AddPaddleBillingWebhooks(
@@ -110,7 +110,7 @@ public static class ServiceCollectionExtensions
     /// <summary>
     /// Registers only webhook verification, <see cref="IWebhookVerifier"/> and <see cref="IWebhookEventParser"/>, with
     /// imperatively configured options. For an app that receives webhooks but doesn't call the API: no API key is needed,
-    /// and <see cref="PaddleBillingOptions.WebhookSecret"/> is checked at startup.
+    /// and a webhook secret is checked at startup.
     /// </summary>
     /// <returns>The same <see cref="IServiceCollection"/>, for chaining.</returns>
     public static IServiceCollection AddPaddleBillingWebhooks(
