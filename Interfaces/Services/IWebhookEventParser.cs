@@ -21,7 +21,11 @@ public interface IWebhookEventParser
     PaddleBillingWebhookEvent VerifyAndParse(string rawBody, string signatureHeader);
 
     /// <summary>
-    /// Non-throwing variant of <see cref="VerifyAndParse"/>. Returns <c>false</c> when the signature does not match.
+    /// Variant of <see cref="VerifyAndParse"/> that returns <c>false</c> instead of throwing when the signature
+    /// does not match or the timestamp is outside the tolerance.
     /// </summary>
+    /// <exception cref="InvalidOperationException"><c>WebhookSecret</c> is not configured.</exception>
+    /// <exception cref="PaddleBillingException">The signature matched, but the body is not valid JSON, is missing
+    /// <c>event_type</c>, or its <c>data</c> cannot be read as the event's type.</exception>
     bool TryVerifyAndParse(string rawBody, string signatureHeader, out PaddleBillingWebhookEvent? webhookEvent);
 }

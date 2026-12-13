@@ -133,7 +133,7 @@ All options live on `PaddleBillingOptions` (binding section: `PaddleBilling`):
 | ------------------- | ------------------------- | ------------------------------------ | -------------------------------------------------------- |
 | `ApiKey`            | `string`                  | _(required)_                         | API key sent as `Authorization: Bearer`.                |
 | `Environment`       | `PaddleBillingEnvironment`| `Live`                               | `Live` or `Sandbox`. Ignored when `BaseAddress` is set. Must match the API key. |
-| `BaseAddress`       | `Uri?`                    | `null`                               | Absolute override for tests or a proxy.                 |
+| `BaseAddress`       | `Uri?`                    | `null`                               | Absolute override for tests or a proxy. Must be `https` unless it is a loopback address. |
 | `ApiVersion`        | `string`                  | `"1"`                                | Sent as the `Paddle-Version` header.                    |
 | `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`. `Timeout.InfiniteTimeSpan` turns it off. Replaced by the pipeline's `TotalRequestTimeout` when resilience is added. |
 | `WebhookSecret`     | `string?`                 | `null`                               | Destination secret. Required when verifying webhooks.   |
@@ -247,7 +247,7 @@ builder.Services.AddPaddleBillingWebhooks(options =>
     options.WebhookSecret = builder.Configuration["PaddleBilling:WebhookSecret"]);
 ```
 
-Inject `IWebhookEventParser` and call `TryVerifyAndParse`. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
+Inject `IWebhookEventParser` and call `TryVerifyAndParse`. It returns `false` for a bad signature or timestamp. It throws `InvalidOperationException` if `WebhookSecret` is not set, and `PaddleBillingException` if a correctly signed body can't be parsed. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
 
 ```csharp
 using Microsoft.AspNetCore.Mvc;

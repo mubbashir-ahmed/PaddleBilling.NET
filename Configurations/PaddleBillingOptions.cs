@@ -28,7 +28,7 @@ public sealed class PaddleBillingOptions
 
     /// <summary>
     /// Optional absolute base address. When set, overrides <see cref="Environment"/>.
-    /// Use this for tests or a proxy.
+    /// Use this for tests or a proxy. Must use <c>https</c> unless it points at a loopback address.
     /// </summary>
     public Uri? BaseAddress { get; set; }
 

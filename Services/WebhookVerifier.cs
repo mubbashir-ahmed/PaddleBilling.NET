@@ -54,8 +54,10 @@ public sealed class WebhookVerifier : IWebhookVerifier
             return false;
         }
 
-        var age = Math.Abs(DateTimeOffset.UtcNow.ToUnixTimeSeconds() - unixSeconds);
-        if (age > (long)options.WebhookTolerance.TotalSeconds)
+        // Compare against both bounds separately: subtracting an attacker-chosen value could overflow.
+        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var tolerance = (long)options.WebhookTolerance.TotalSeconds;
+        if (unixSeconds < now - tolerance || unixSeconds > now + tolerance)
         {
             return false;
         }
@@ -63,10 +65,7 @@ public sealed class WebhookVerifier : IWebhookVerifier
         var prefix = Encoding.UTF8.GetBytes(timestamp + ":");
         var signed = new byte[prefix.Length + rawBody.Length];
         Buffer.BlockCopy(prefix, 0, signed, 0, prefix.Length);
-        for (var i = 0; i < rawBody.Length; i++)
-        {
-            signed[prefix.Length + i] = rawBody[i];
-        }
+        rawBody.CopyTo(signed.AsSpan(prefix.Length));
 
         byte[] expected;
 #if NET8_0_OR_GREATER
