@@ -22,5 +22,5 @@ public sealed class TransactionPreviewCreateWithoutAddress : TransactionPreviewC
     public bool? IgnoreTrials { get; set; }
 
     /// <summary>List of items to preview charging for. You can preview charging for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can preview charging for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to preview charging for a non-catalog product.</summary>
-    public IReadOnlyList<TransactionPreviewItemRequest>? Items { get; set; }
+    public required IReadOnlyList<TransactionPreviewItemRequest> Items { get; set; }
 }

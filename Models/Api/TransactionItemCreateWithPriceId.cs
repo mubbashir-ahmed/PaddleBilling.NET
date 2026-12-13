@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class TransactionItemCreateWithPriceId : TransactionItemCreate
 {
     /// <summary>Quantity of this item on the transaction.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 
     /// <summary>Paddle ID of an existing catalog price to add to this transaction, prefixed with pri_.</summary>
-    public string? PriceId { get; set; }
+    public required string PriceId { get; set; }
 }

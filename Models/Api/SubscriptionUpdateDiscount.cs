@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class SubscriptionUpdateDiscount
 {
     /// <summary>Unique Paddle ID for this discount, prefixed with dsc_.</summary>
-    public string? Id { get; set; }
+    public required string Id { get; set; }
 
     /// <summary>When this discount should take effect from.</summary>
-    public EffectiveFrom? EffectiveFrom { get; set; }
+    public required EffectiveFrom EffectiveFrom { get; set; }
 }

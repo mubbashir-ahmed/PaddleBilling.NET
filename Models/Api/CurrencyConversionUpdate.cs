@@ -8,6 +8,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class CurrencyConversionUpdate
 {
     /// <summary>Whether Paddle automatically converts prices into this currency for a customer whose local currency it is. It doesn't control which currencies you can price in, and it isn't a charge permission.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<bool>? Enabled { get; set; }
+    public required bool Enabled { get; set; }
 }

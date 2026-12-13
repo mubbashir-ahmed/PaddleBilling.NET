@@ -4,7 +4,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class ReportBalanceCreateModel : ReportCreate
 {
     /// <summary>Type of report to create.</summary>
-    public ReportTypeBalance? Type { get; set; }
+    public ReportTypeBalance Type { get; set; } = ReportTypeBalance.Balance;
 
     /// <summary>Filter criteria for this report. If no gte filter for updated_at is passed, reports are filtered to include data updated in the last month. This means updated_at is greater than or equal to (gte) the same date and time one calendar month before the report was generated, so the window is between 28 and 31 days depending on the month.</summary>
     public IReadOnlyList<ReportBalanceCreateModelFiltersItem>? Filters { get; set; }

@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class SimulationConfigEntitiesSubscriptionCreationItemsItemsItem
 {
     /// <summary>Quantity to bill for.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 
     /// <summary>Paddle ID of an an existing catalog price to bill for.</summary>
-    public string? PriceId { get; set; }
+    public required string PriceId { get; set; }
 }

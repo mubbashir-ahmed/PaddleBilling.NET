@@ -8,6 +8,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class CheckoutPaymentMethodSettingsUpdate
 {
     /// <summary>Settings to update for each payment method, keyed by payment method. Send only the payment methods that you want to change.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<CheckoutPaymentMethodsUpdate>? PaymentMethods { get; set; }
+    public required CheckoutPaymentMethodsUpdate PaymentMethods { get; set; }
 }

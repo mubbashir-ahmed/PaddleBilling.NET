@@ -19,13 +19,13 @@ public sealed class TransactionPreviewCreatePaddleIds : TransactionPreviewCreate
     public bool? IgnoreTrials { get; set; }
 
     /// <summary>List of items to preview charging for. You can preview charging for items that you've added to your catalog by passing the Paddle ID of an existing price entity, or you can preview charging for non-catalog items by passing a price object. Non-catalog items can be for existing products, or you can pass a product object as part of your price to preview charging for a non-catalog product.</summary>
-    public IReadOnlyList<TransactionPreviewItemRequest>? Items { get; set; }
+    public required IReadOnlyList<TransactionPreviewItemRequest> Items { get; set; }
 
     /// <summary>Paddle ID of the customer that this transaction preview is for, prefixed with ctm_.</summary>
-    public string? CustomerId { get; set; }
+    public required string CustomerId { get; set; }
 
     /// <summary>Paddle ID of the address that this transaction preview is for, prefixed with add_. Requires customer_id.</summary>
-    public string? AddressId { get; set; }
+    public required string AddressId { get; set; }
 
     /// <summary>Unique Paddle ID for this business entity, prefixed with biz_.</summary>
     public string? BusinessId { get; set; }
