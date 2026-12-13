@@ -47,4 +47,60 @@ public class PaddleBillingOptionsValidatorTests
 
         options.ResolveBaseAddress().Should().Be(new Uri("https://example.test/paddle/"));
     }
+
+    [Theory]
+    [InlineData("pdl_sdbx_apikey_test", PaddleBillingEnvironment.Live, false)]
+    [InlineData("pdl_live_apikey_test", PaddleBillingEnvironment.Sandbox, false)]
+    [InlineData("pdl_sdbx_apikey_test", PaddleBillingEnvironment.Sandbox, true)]
+    [InlineData("pdl_live_apikey_test", PaddleBillingEnvironment.Live, true)]
+    [InlineData("da3f01dbed7a549cf0d8eb454bf5fded90d021f9975eba5cae", PaddleBillingEnvironment.Live, true)]
+    [InlineData("da3f01dbed7a549cf0d8eb454bf5fded90d021f9975eba5cae", PaddleBillingEnvironment.Sandbox, true)]
+    public void A_key_must_match_the_environment(string apiKey, PaddleBillingEnvironment environment, bool valid)
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions { ApiKey = apiKey, Environment = environment });
+
+        result.Succeeded.Should().Be(valid);
+        if (!valid)
+        {
+            result.FailureMessage.Should().Contain(nameof(PaddleBillingOptions.Environment));
+        }
+    }
+
+    [Fact]
+    public void A_base_address_skips_the_environment_check()
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions
+        {
+            ApiKey = "pdl_sdbx_apikey_test",
+            BaseAddress = new Uri("https://proxy.internal/paddle/"),
+        });
+
+        result.Succeeded.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Accepts_an_infinite_timeout()
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions { ApiKey = "pdl_test", Timeout = Timeout.InfiniteTimeSpan });
+
+        result.Succeeded.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Rejects_any_other_negative_timeout()
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions { ApiKey = "pdl_test", Timeout = TimeSpan.FromSeconds(-5) });
+
+        result.FailureMessage.Should().Contain(nameof(PaddleBillingOptions.Timeout));
+    }
+
+    [Fact]
+    public void Webhooks_only_needs_the_secret_and_not_the_key()
+    {
+        var validator = new PaddleBillingOptionsValidator(api: false, webhooks: true);
+
+        validator.Validate(null, new PaddleBillingOptions { WebhookSecret = "pdl_ntfset_1" }).Succeeded.Should().BeTrue();
+        validator.Validate(null, new PaddleBillingOptions()).FailureMessage.Should().Contain(nameof(PaddleBillingOptions.WebhookSecret))
+            .And.NotContain(nameof(PaddleBillingOptions.ApiKey));
+    }
 }

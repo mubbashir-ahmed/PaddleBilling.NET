@@ -39,12 +39,13 @@ public sealed class PaddleBillingOptions
 
     /// <summary>
     /// Per-request timeout applied to every <c>HttpClient</c>. Defaults to 100 seconds.
+    /// <see cref="System.Threading.Timeout.InfiniteTimeSpan"/> turns it off.
     /// </summary>
     public TimeSpan Timeout { get; set; } = TimeSpan.FromSeconds(100);
 
     /// <summary>
     /// Notification destination secret used to verify <c>Paddle-Signature</c>.
-    /// Required only when verifying webhooks.
+    /// Required only when verifying webhooks. <c>AddPaddleBillingWebhooks</c> checks it at startup.
     /// </summary>
     public string? WebhookSecret { get; set; }
 
