@@ -10,16 +10,19 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Package version to build (e.g. 0.2.0) — dry run only'
+        description: 'Package version to build (e.g. 0.2.0) — dry run only, nothing is published'
         required: true
 
+# Default for every job. Only the publish job below is allowed to request an OIDC token.
 permissions:
   contents: read
-  id-token: write
 
 concurrency:
   group: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && format('ci-{0}', github.ref) || format('publish-{0}', github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+
+# Actions are pinned to full commit SHAs so a moved tag cannot change what runs.
+# Dependabot (.github/dependabot.yml) opens PRs to update them.
 
 jobs:
   build-and-test:
@@ -27,10 +30,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           # 8.0.x runs the net8.0 tests; 10.0.x is the SDK that builds everything.
           dotnet-version: |
@@ -38,35 +41,37 @@ jobs:
             10.0.x
 
       - name: Cache NuGet packages
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.nuget/packages
-          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj') }}
+          key: ${{ runner.os }}-nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
           restore-keys: ${{ runner.os }}-nuget-
 
-      - name: Resolve version
-        id: version
-        if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
+      - name: Check release tag matches project version
+        if: github.event_name == 'release'
         shell: pwsh
         env:
-          EVENT_NAME: ${{ github.event_name }}
           TAG_NAME: ${{ github.event.release.tag_name }}
-          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if ($env:EVENT_NAME -eq 'release') { $v = $env:TAG_NAME.TrimStart('v') } else { $v = $env:INPUT_VERSION }
-          if ([string]::IsNullOrWhiteSpace($v)) { throw 'Could not resolve a version.' }
-          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
-          Write-Host "Publishing version $v"
+          $tag = $env:TAG_NAME.TrimStart('v')
+          foreach ($project in 'PaddleBilling.NET.csproj', 'PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj') {
+            $version = (dotnet msbuild $project -getProperty:Version).Trim()
+            if ($LASTEXITCODE -ne 0) { throw "Could not read the version of $project." }
+            if ($version -ne $tag) {
+              throw "Release tag '$env:TAG_NAME' does not match $project version '$version'. Bump <Version> in Directory.Build.props, merge it, then tag that commit."
+            }
+          }
+          Write-Host "Publishing version $tag"
 
       - name: Restore
         run: dotnet restore tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj
 
+      # Releases use the version in Directory.Build.props (checked above). Only a manual dry run overrides it.
       - name: Build
         run: >
           dotnet build tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj
           --configuration Release --no-restore
-          ${{ (github.event_name == 'release' || github.event_name == 'workflow_dispatch')
-              && format('-p:Version={0}', steps.version.outputs.version) || '' }}
+          ${{ github.event_name == 'workflow_dispatch' && format('-p:Version={0}', github.event.inputs.version) || '' }}
 
       - name: Test
         run: dotnet test tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj --configuration Release --no-build --verbosity normal
@@ -75,34 +80,53 @@ jobs:
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         run: >
           dotnet pack PaddleBilling.NET.csproj
-          --configuration Release --no-build
-          -p:Version=${{ steps.version.outputs.version }}
-          --output artifacts
+          --configuration Release --no-build --output artifacts
+          ${{ github.event_name == 'workflow_dispatch' && format('-p:Version={0}', github.event.inputs.version) || '' }}
 
       - name: Pack resilience
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         run: >
           dotnet pack PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj
-          --configuration Release --no-build
-          -p:Version=${{ steps.version.outputs.version }}
-          --output artifacts
+          --configuration Release --no-build --output artifacts
+          ${{ github.event_name == 'workflow_dispatch' && format('-p:Version={0}', github.event.inputs.version) || '' }}
 
       - name: Upload package artifact
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: nuget-packages
           path: artifacts/*.*nupkg
+          if-no-files-found: error
+
+  # Runs only for a published GitHub release, after build-and-test passes. It checks out no code and builds
+  # nothing: it pushes the packages build-and-test produced. It is the only job that can get a NuGet key.
+  publish:
+    if: github.event_name == 'release'
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Download package artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: nuget-packages
+          path: artifacts
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: '10.0.x'
 
       - name: NuGet login (Trusted Publishing)
-        if: github.event_name == 'release'
-        uses: NuGet/login@v1
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
         id: nuget-login
         with:
           user: ${{ vars.NUGET_USER }}
 
       - name: Push to NuGet.org
-        if: github.event_name == 'release'
         shell: pwsh
         env:
           NUGET_API_KEY: ${{ steps.nuget-login.outputs.NUGET_API_KEY }}

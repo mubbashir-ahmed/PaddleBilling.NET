@@ -77,3 +77,14 @@ instead.
 1. CI must pass on your PR.
 2. A maintainer will review and may request changes.
 3. PRs are merged by the maintainer. Releases are published by the maintainer only.
+
+## Releasing (maintainer)
+
+The package version is set in one place: `<Version>` in `Directory.Build.props`. Both packages use it.
+
+1. In a PR, bump `<Version>` in `Directory.Build.props` and move the `CHANGELOG.md` entries under that version. Merge it.
+2. Create a GitHub release on that commit with the tag `v<version>`, for example `v0.3.0`.
+3. The `Publish` workflow builds and tests the release, then checks that the tag matches `<Version>`. If they differ, it fails and nothing is published.
+4. The `publish` job pushes both packages to NuGet.org through Trusted Publishing. It is the only job that can request a NuGet key.
+
+To try packing without publishing, run the `Publish` workflow manually with a version. It uploads the packages as a workflow artifact.

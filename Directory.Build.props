@@ -12,4 +12,10 @@
     <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
+  <PropertyGroup Label="Version">
+    <!-- The one place the package version is set. Both packages ship with it, and the Resilience package
+         depends on the matching core version. A release tag (v0.2.0) must match it, or publishing fails. -->
+    <Version>0.2.0</Version>
+  </PropertyGroup>
+
 </Project>
