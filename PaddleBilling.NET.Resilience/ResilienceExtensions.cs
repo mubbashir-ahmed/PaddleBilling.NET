@@ -44,6 +44,10 @@ public static class ResilienceExtensions
     /// The pipeline's <c>TotalRequestTimeout</c> replaces <c>PaddleBillingOptions.Timeout</c>: the SDK's
     /// <see cref="HttpClient.Timeout"/> is turned off so it cannot cut a retrying request short.
     /// </para>
+    /// <para>
+    /// A pipeline timeout throws <c>PaddleBillingTimeoutException</c>, and an open circuit breaker or a full
+    /// concurrency limiter throws <c>PaddleBillingTransportException</c>, instead of Polly's own exceptions.
+    /// </para>
     /// </remarks>
     /// <param name="services">The service collection the SDK was registered into.</param>
     /// <param name="configure">Optional hook to tune the standard pipeline (retry counts, timeouts).</param>
@@ -68,7 +72,9 @@ public static class ResilienceExtensions
         services.PostConfigure<HttpClientFactoryOptions>(ServiceCollectionExtensions.HttpClientName, options =>
             options.HttpClientActions.Add(client => client.Timeout = Timeout.InfiniteTimeSpan));
 
+        // Added first, so it sits outside the pipeline and sees Polly's exceptions after the last retry.
         services.AddHttpClient(ServiceCollectionExtensions.HttpClientName)
+            .AddHttpMessageHandler(() => new PollyExceptionHandler())
             .AddStandardResilienceHandler(options =>
             {
                 configure?.Invoke(options);

@@ -69,9 +69,16 @@ public abstract class ApiClientBase
         PaddleBillingQuery? query,
         CancellationToken cancellationToken)
     {
-        using var response = await SendRawAsync(HttpMethod.Delete, requestUri, query, body: null, cancellationToken)
-            .ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var response = await SendRawAsync(HttpMethod.Delete, requestUri, query, body: null, cancellationToken)
+                .ConfigureAwait(false);
+            await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (TransportFailure(ex, HttpMethod.Delete, requestUri, cancellationToken) is { } transport)
+        {
+            throw transport;
+        }
     }
 
     /// <summary>Sends <c>POST</c> and reads a paginated list envelope.</summary>
@@ -148,9 +155,16 @@ public abstract class ApiClientBase
         object? body,
         CancellationToken cancellationToken)
     {
-        using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-        return await ReadOneAsync<T>(response, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
+            await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+            return await ReadOneAsync<T>(response, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (TransportFailure(ex, method, requestUri, cancellationToken) is { } transport)
+        {
+            throw transport;
+        }
     }
 
     private Task<PaddleBillingListResponse<T>> SendListAsync<T>(
@@ -166,9 +180,38 @@ public abstract class ApiClientBase
         object? body,
         CancellationToken cancellationToken)
     {
-        using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-        return await ReadListAsync<T>(response, cancellationToken).ConfigureAwait(false);
+        try
+        {
+            using var response = await SendRawAsync(method, requestUri, query, body, cancellationToken).ConfigureAwait(false);
+            await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+            return await ReadListAsync<T>(response, cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (TransportFailure(ex, method, requestUri, cancellationToken) is { } transport)
+        {
+            throw transport;
+        }
+    }
+
+    /// <summary>
+    /// Wraps a failure to get a response as a <see cref="PaddleBillingTransportException"/>, or returns <c>null</c>
+    /// to let the exception through: Paddle's own errors, and the caller's own cancellation.
+    /// </summary>
+    private static PaddleBillingTransportException? TransportFailure(
+        Exception exception,
+        HttpMethod method,
+        string requestUri,
+        CancellationToken cancellationToken)
+    {
+        // A leading slash matches the path the resilience add-on reports from the absolute request URI.
+        var path = "/" + requestUri.TrimStart('/');
+        return exception switch
+        {
+            PaddleBillingException => null,
+            OperationCanceledException when cancellationToken.IsCancellationRequested => null,
+            OperationCanceledException => new PaddleBillingTimeoutException(method, path, exception),
+            HttpRequestException or IOException => new PaddleBillingTransportException(method, path, exception),
+            _ => null,
+        };
     }
 
     private async Task<HttpResponseMessage> SendRawAsync(
