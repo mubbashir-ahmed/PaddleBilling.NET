@@ -24,11 +24,16 @@ public sealed class AccountClient : ApiClientBase, IAccountClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<AccountDetails>> PatchAsync(AccountDetailsUpdate body, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<AccountDetails>> UpdateAsync(AccountDetailsUpdate body, CancellationToken cancellationToken = default)
     {
         if (body is null) throw new ArgumentNullException(nameof(body));
 
         var path = ApiEndpoints.PatchAccount;
         return PatchAsync<AccountDetails>(path, body, null, cancellationToken);
     }
+
+    /// <inheritdoc />
+    [Obsolete("Use UpdateAsync. Will be removed in v0.4.0.")]
+    public Task<PaddleBillingResponse<AccountDetails>> PatchAsync(AccountDetailsUpdate body, CancellationToken cancellationToken = default)
+        => UpdateAsync(body, cancellationToken);
 }

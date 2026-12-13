@@ -378,7 +378,7 @@ Paddle.NET/
 
 | Resource | Client | Methods |
 | --- | --- | --- |
-| Account | `IAccountClient` | `GetAsync`, `PatchAsync` |
+| Account | `IAccountClient` | `GetAsync`, `UpdateAsync` |
 | Addresses | `IAddressesClient` | `ListAsync`, `CreateAsync`, `GetAsync`, `UpdateAsync` |
 | Adjustments | `IAdjustmentsClient` | `ListAsync`, `CreateAsync`, `GetCreditNoteAsync` |
 | API keys | `IApiKeysClient` | `ListAsync`, `GetAsync`, `CreateRotationAsync`, `ListRotationsAsync`, `GetRotationAsync` |

@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 
@@ -8,7 +7,7 @@ namespace PaddleBilling.NET.Interfaces.Clients;
 /// Calls the Paddle Billing inline checkout styles endpoints. These styles also apply to hosted checkouts.
 /// Overlay checkout styles are separate: see <see cref="ISettingsClient.GetCheckoutStylesOverlayAsync"/>.
 /// </summary>
-public interface ICheckoutStylesClient : IApiClient
+public interface ICheckoutStylesClient
 {
     /// <summary>Get inline checkout style settings. <c>GET /checkout-styles</c>. Includes the defaults for anything you haven't changed.</summary>
     /// <param name="cancellationToken">A token that can cancel the request.</param>

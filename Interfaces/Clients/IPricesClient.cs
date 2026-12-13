@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing prices endpoints. Each method names the operation and path it sends.</summary>
-public interface IPricesClient : IApiClient
+public interface IPricesClient
 {
     /// <summary>List prices. <c>GET /prices</c>.</summary>
     /// <param name="query">Optional query and header parameters.</param>

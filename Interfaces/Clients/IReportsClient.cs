@@ -1,4 +1,3 @@
-using PaddleBilling.NET.Interfaces.Clients.Base;
 using PaddleBilling.NET.Models;
 using PaddleBilling.NET.Models.Common;
 using PaddleBilling.NET.Models.Requests;
@@ -6,7 +5,7 @@ using PaddleBilling.NET.Models.Requests;
 namespace PaddleBilling.NET.Interfaces.Clients;
 
 /// <summary>Calls the Paddle Billing reports endpoints. Each method names the operation and path it sends.</summary>
-public interface IReportsClient : IApiClient
+public interface IReportsClient
 {
     /// <summary>List reports. <c>GET /reports</c>.</summary>
     /// <param name="query">Optional query and header parameters.</param>
