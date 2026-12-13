@@ -254,11 +254,18 @@ builder.Services.AddPaddleBillingWebhooks(options =>
     options.WebhookSecret = builder.Configuration["PaddleBilling:WebhookSecret"]);
 ```
 
-Inject `IWebhookEventParser` and call `TryVerifyAndParse`. It returns `false` for a bad signature or timestamp. It throws `InvalidOperationException` if no webhook secret is set, and `PaddleBillingException` if a correctly signed body can't be parsed. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
+Inject `IWebhookEventParser` and pass it the request body. `VerifyAndParseAsync` reads `Request.Body` and verifies the bytes as sent; the byte and stream overloads are safer than the `string` ones, because turning bytes into a string and back can change them (a byte order mark is dropped, invalid UTF-8 is replaced) and make a genuine signature fail.
+
+58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent`. Every event has `RawData`, the unparsed `data`, so you can read a field this SDK version does not model yet. Constants live on `WebhookEventNames`.
+
+A correctly signed body that can't be read throws `PaddleBillingWebhookParseException`, with `EventType`, `EventId` and `RawBody`. Retrying won't fix it, so keep the body to process after an SDK update and answer 200, or Paddle resends it (up to 60 times over two days in live).
+
+Paddle delivers at least once and doesn't guarantee order. Deduplicate on `EventId`: it is the same for retries, replays, and every notification destination, while `NotificationId` differs for each. Use `OccurredAt`, not arrival time, to order events.
 
 ```csharp
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using PaddleBilling.NET.Exceptions;
 using PaddleBilling.NET.Interfaces.Services;
 using PaddleBilling.NET.Models.Webhooks.Events;
 
@@ -269,14 +276,26 @@ public class WebhookController(IWebhookEventParser webhooks, ILogger<WebhookCont
     [HttpPost]
     public async Task<IActionResult> Handle()
     {
-        using var reader = new StreamReader(Request.Body);
-        var body = await reader.ReadToEndAsync();
         var signature = Request.Headers["Paddle-Signature"].ToString();
 
-        if (!webhooks.TryVerifyAndParse(body, signature, out var evt))
+        PaddleBillingWebhookEvent evt;
+        try
         {
+            evt = await webhooks.VerifyAndParseAsync(Request.Body, signature, HttpContext.RequestAborted);
+        }
+        catch (PaddleBillingWebhookVerificationException ex)
+        {
+            logger.LogWarning("Rejected a webhook: {Failure}", ex.Failure);
             return Unauthorized();
         }
+        catch (PaddleBillingWebhookParseException ex)
+        {
+            // Signed by Paddle but unreadable: store ex.RawBody to process later, and stop the retries.
+            logger.LogError(ex, "Could not read {EventType} {EventId}", ex.EventType, ex.EventId);
+            return Ok();
+        }
+
+        // Skip an event you have already handled, keyed on evt.EventId.
 
         switch (evt)
         {
@@ -298,7 +317,7 @@ public class WebhookController(IWebhookEventParser webhooks, ILogger<WebhookCont
 }
 ```
 
-`VerifyAndParse` throws `PaddleBillingWebhookVerificationException` on a bad signature; its `Failure` says why (`MissingHeader`, `MalformedHeader`, `TimestampOutOfRange` or `SignatureMismatch`). `IWebhookVerifier.Verify` is the low-level check when you want to parse the body yourself, and its `out WebhookVerificationFailure` overload gives the same reason. A missing webhook secret throws `InvalidOperationException` at verify time.
+`TryVerifyAndParse` returns `false` instead of throwing `PaddleBillingWebhookVerificationException`. `VerifyAndParse` throws `PaddleBillingWebhookVerificationException` on a bad signature; its `Failure` says why (`MissingHeader`, `MalformedHeader`, `TimestampOutOfRange` or `SignatureMismatch`). `IWebhookVerifier.Verify` is the low-level check when you want to parse the body yourself, and its `out WebhookVerificationFailure` overload gives the same reason. A missing webhook secret throws `InvalidOperationException` at verify time.
 
 `IPaddleBillingService` exposes the root client, the verifier, and the parser together if you prefer one injection.
 
