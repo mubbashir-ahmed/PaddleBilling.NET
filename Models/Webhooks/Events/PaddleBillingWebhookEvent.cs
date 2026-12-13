@@ -8,7 +8,10 @@ namespace PaddleBilling.NET.Models.Webhooks.Events;
 /// </summary>
 public abstract record PaddleBillingWebhookEvent
 {
-    /// <summary>Paddle <c>event_id</c>.</summary>
+    /// <summary>
+    /// Paddle <c>event_id</c>. The same for every delivery of one event: retries, replays, and each notification
+    /// destination. Deduplicate on this.
+    /// </summary>
     public string? EventId { get; init; }
 
     /// <summary>Paddle <c>event_type</c>, for example <c>transaction.completed</c>.</summary>
@@ -17,8 +20,16 @@ public abstract record PaddleBillingWebhookEvent
     /// <summary>When the event occurred.</summary>
     public DateTimeOffset OccurredAt { get; init; }
 
-    /// <summary>Paddle <c>notification_id</c>.</summary>
+    /// <summary>
+    /// Paddle <c>notification_id</c>. Differs per notification destination, and a replay gets a new one,
+    /// so don't deduplicate on it.
+    /// </summary>
     public string? NotificationId { get; init; }
+
+    /// <summary>
+    /// The unparsed <c>data</c> element. Use it to read a field this SDK version does not model yet.
+    /// </summary>
+    public JsonElement RawData { get; init; }
 }
 
 /// <summary>
@@ -32,10 +43,6 @@ public abstract record PaddleBillingWebhookEvent<TData> : PaddleBillingWebhookEv
 }
 
 /// <summary>
-/// An event name this SDK version does not recognise. <see cref="RawData"/> keeps the payload.
+/// An event name this SDK version does not recognise. <see cref="PaddleBillingWebhookEvent.RawData"/> keeps the payload.
 /// </summary>
-public sealed record UnknownWebhookEvent : PaddleBillingWebhookEvent
-{
-    /// <summary>The unparsed <c>data</c> element.</summary>
-    public JsonElement RawData { get; init; }
-}
+public sealed record UnknownWebhookEvent : PaddleBillingWebhookEvent;
