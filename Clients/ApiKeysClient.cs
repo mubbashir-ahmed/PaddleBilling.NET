@@ -31,11 +31,12 @@ public sealed class ApiKeysClient : ApiClientBase, IApiKeysClient
     public Task<PaddleBillingResponse<ApiKeyRotation>> CreateRotationAsync(string apiKeyId, ApiKeyRotationCreate body, CancellationToken cancellationToken = default)
     {
         if (body is null) throw new ArgumentNullException(nameof(body));
-        if (body.GracePeriodSeconds is null)
+        if (body.GracePeriodSeconds is < 0 or > 86400)
         {
-            throw new ArgumentException(
-                $"{nameof(ApiKeyRotationCreate.GracePeriodSeconds)} is required. Set 0 to stop the old secret working as soon as the new one is used.",
-                nameof(body));
+            throw new ArgumentOutOfRangeException(
+                nameof(body),
+                body.GracePeriodSeconds,
+                $"{nameof(ApiKeyRotationCreate.GracePeriodSeconds)} must be between 0 and 86400 (24 hours).");
         }
 
         var path = ApiEndpoints.CreateApiKeyRotation.Replace("{api_key_id}", EscapePathSegment(apiKeyId, nameof(apiKeyId)));

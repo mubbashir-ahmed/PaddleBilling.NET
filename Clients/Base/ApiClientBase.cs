@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Headers;
-using System.Net.Http.Json;
 using System.Text.Json;
 using PaddleBilling.NET.Exceptions;
 using PaddleBilling.NET.Models.Common;
@@ -17,7 +16,6 @@ namespace PaddleBilling.NET.Clients.Base;
 public abstract class ApiClientBase
 {
     private const string RequestIdHeader = "Request-Id";
-    private static readonly HttpMethod PatchMethod = new("PATCH");
 
     /// <summary>Initializes a new instance of the <see cref="ApiClientBase"/> class.</summary>
     protected ApiClientBase(HttpClient httpClient)
@@ -56,7 +54,7 @@ public abstract class ApiClientBase
         object? body,
         PaddleBillingQuery? query,
         CancellationToken cancellationToken)
-        => SendAsync<T>(PatchMethod, requestUri, query, body, cancellationToken);
+        => SendAsync<T>(new HttpMethod("PATCH"), requestUri, query, body, cancellationToken);
 
     /// <summary>Sends <c>DELETE</c> and reads a single-resource envelope.</summary>
     protected Task<PaddleBillingResponse<T>> DeleteAsync<T>(
@@ -186,13 +184,35 @@ public abstract class ApiClientBase
 
         if (body is not null)
         {
-            request.Content = JsonContent.Create(
-                body,
-                mediaType: new MediaTypeHeaderValue("application/json"),
-                options: PaddleBillingJsonOptions.Default);
+            request.Content = CreateJsonContent(body);
         }
 
         return await HttpClient.SendAsync(request, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Serializes the body before anything is sent, so a body the SDK cannot write fails here with a clear
+    /// <see cref="ArgumentException"/> instead of partway through the request.
+    /// </summary>
+    private static ByteArrayContent CreateJsonContent(object body)
+    {
+        byte[] json;
+        try
+        {
+            json = JsonSerializer.SerializeToUtf8Bytes(body, body.GetType(), PaddleBillingJsonOptions.Default);
+        }
+        catch (JsonException ex)
+        {
+            throw new ArgumentException(
+                $"The {body.GetType().Name} request body could not be sent: {ex.Message} " +
+                "If it came from a GET response, send a new object with only the values you want to change.",
+                nameof(body),
+                ex);
+        }
+
+        var content = new ByteArrayContent(json);
+        content.Headers.ContentType = new MediaTypeHeaderValue("application/json") { CharSet = "utf-8" };
+        return content;
     }
 
     private static async Task<PaddleBillingResponse<T>> ReadOneAsync<T>(
@@ -205,20 +225,28 @@ public abstract class ApiClientBase
             throw NoData(response, body);
         }
 
-        using var document = JsonDocument.Parse(body);
-        var root = document.RootElement;
-        var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
-
-        // Every Paddle response with a body has a non-null data field.
-        if (root.ValueKind != JsonValueKind.Object ||
-            !root.TryGetProperty("data", out var data) ||
-            data.ValueKind == JsonValueKind.Null ||
-            data.Deserialize<T>(PaddleBillingJsonOptions.Default) is not { } value)
+        try
         {
-            throw NoData(response, body);
-        }
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
+            var pagination = ReadPagination(root);
 
-        return new PaddleBillingResponse<T>(value, requestId);
+            // Every Paddle response with a body has a non-null data field.
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("data", out var data) ||
+                data.ValueKind == JsonValueKind.Null ||
+                data.Deserialize<T>(PaddleBillingJsonOptions.Default) is not { } value)
+            {
+                throw NoData(response, body);
+            }
+
+            return new PaddleBillingResponse<T>(value, requestId, pagination);
+        }
+        catch (JsonException ex)
+        {
+            throw UnreadableResponse(response, body, typeof(T), ex);
+        }
     }
 
     private static PaddleBillingApiException NoData(HttpResponseMessage response, string body)
@@ -238,54 +266,81 @@ public abstract class ApiClientBase
             return new PaddleBillingListResponse<T>(Array.Empty<T>(), ReadHeaderRequestId(response), null);
         }
 
-        using var document = JsonDocument.Parse(body);
-        var root = document.RootElement;
-        var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
-        IReadOnlyList<T> data = Array.Empty<T>();
-        PaddleBillingPageInfo? pageInfo = null;
-
-        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var dataElement) &&
-            dataElement.ValueKind == JsonValueKind.Array)
+        try
         {
-            data = dataElement.Deserialize<List<T>>(PaddleBillingJsonOptions.Default) ?? new List<T>();
+            using var document = JsonDocument.Parse(body);
+            var root = document.RootElement;
+            var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
+            IReadOnlyList<T> data = Array.Empty<T>();
+
+            if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var dataElement) &&
+                dataElement.ValueKind == JsonValueKind.Array)
+            {
+                data = dataElement.Deserialize<List<T>>(PaddleBillingJsonOptions.Default) ?? new List<T>();
+            }
+
+            return new PaddleBillingListResponse<T>(data, requestId, ReadPagination(root));
+        }
+        catch (JsonException ex)
+        {
+            throw UnreadableResponse(response, body, typeof(List<T>), ex);
+        }
+    }
+
+    private static PaddleBillingApiException UnreadableResponse(
+        HttpResponseMessage response,
+        string body,
+        Type expected,
+        JsonException innerException)
+        => new(
+            response.StatusCode,
+            $"The Paddle Billing API returned {(int)response.StatusCode}, but the response body could not be read as {expected.Name}.",
+            body,
+            ReadHeaderRequestId(response),
+            innerException: innerException);
+
+    private static PaddleBillingPageInfo? ReadPagination(JsonElement root)
+    {
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("meta", out var meta) ||
+            meta.ValueKind != JsonValueKind.Object ||
+            !meta.TryGetProperty("pagination", out var pagination) ||
+            pagination.ValueKind != JsonValueKind.Object)
+        {
+            return null;
         }
 
-        if (root.ValueKind == JsonValueKind.Object &&
-            root.TryGetProperty("meta", out var meta) &&
-            meta.ValueKind == JsonValueKind.Object &&
-            meta.TryGetProperty("pagination", out var pagination) &&
-            pagination.ValueKind == JsonValueKind.Object)
+        int? perPage = null;
+        string? next = null;
+        var hasMore = false;
+        int? estimatedTotal = null;
+
+        if (pagination.TryGetProperty("per_page", out var perPageElement) &&
+            perPageElement.ValueKind == JsonValueKind.Number &&
+            perPageElement.TryGetInt32(out var perPageValue))
         {
-            int? perPage = null;
-            string? next = null;
-            var hasMore = false;
-            int? estimatedTotal = null;
-
-            if (pagination.TryGetProperty("per_page", out var perPageElement) && perPageElement.TryGetInt32(out var perPageValue))
-            {
-                perPage = perPageValue;
-            }
-
-            if (pagination.TryGetProperty("next", out var nextElement) && nextElement.ValueKind == JsonValueKind.String)
-            {
-                next = nextElement.GetString();
-            }
-
-            if (pagination.TryGetProperty("has_more", out var hasMoreElement) &&
-                (hasMoreElement.ValueKind is JsonValueKind.True or JsonValueKind.False))
-            {
-                hasMore = hasMoreElement.GetBoolean();
-            }
-
-            if (pagination.TryGetProperty("estimated_total", out var totalElement) && totalElement.TryGetInt32(out var totalValue))
-            {
-                estimatedTotal = totalValue;
-            }
-
-            pageInfo = new PaddleBillingPageInfo(perPage, next, hasMore, estimatedTotal);
+            perPage = perPageValue;
         }
 
-        return new PaddleBillingListResponse<T>(data, requestId, pageInfo);
+        if (pagination.TryGetProperty("next", out var nextElement) && nextElement.ValueKind == JsonValueKind.String)
+        {
+            next = nextElement.GetString();
+        }
+
+        if (pagination.TryGetProperty("has_more", out var hasMoreElement) &&
+            (hasMoreElement.ValueKind is JsonValueKind.True or JsonValueKind.False))
+        {
+            hasMore = hasMoreElement.GetBoolean();
+        }
+
+        if (pagination.TryGetProperty("estimated_total", out var totalElement) &&
+            totalElement.ValueKind == JsonValueKind.Number &&
+            totalElement.TryGetInt32(out var totalValue))
+        {
+            estimatedTotal = totalValue;
+        }
+
+        return new PaddleBillingPageInfo(perPage, next, hasMore, estimatedTotal);
     }
 
     private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken cancellationToken)

@@ -179,7 +179,11 @@ Request properties Paddle requires are C# `required` members, so leaving one out
 
 Money amounts stay strings in the minor unit, the way Paddle sends them. Timestamps are `DateTimeOffset`. `custom_data` is a `JsonElement`, so unknown keys round-trip. Include expansions are optional properties and are populated only when you request `include`.
 
-Enums are read leniently. Paddle adds values (currencies, payment methods, event types) without a new API version, so a value this SDK version doesn't know reads as the enum's `Unrecognized` member instead of failing the whole response or webhook. `Unrecognized` can't be sent back; writing it throws a `JsonException`.
+Enums are read leniently. Paddle adds values (currencies, payment methods, event types) without a new API version, so a value this SDK version doesn't know reads as the enum's `Unrecognized` member instead of failing the whole response or webhook. `Unrecognized` can't be sent back: a request body that holds it throws an `ArgumentException` before anything is sent. For a `PATCH`, build a new object with only the values you want to change rather than sending back one you fetched.
+
+A few single-resource responses are paged, for example `Metrics.RunExploreMetricsQueryAsync`. Their `Pagination` property carries `HasMore` and `NextCursor`; set the query's `After` to `NextCursor` to get the next page.
+
+Ids passed to client methods are escaped as one path segment. An empty id, `.` or `..` throws an `ArgumentException`.
 
 Where Paddle accepts one of several shapes, the property type is an abstract base and you assign the variant you need. For example, transaction items can reference a catalog price or carry a non-catalog price:
 
@@ -312,6 +316,8 @@ Non-2xx responses become a typed exception. Each one derives from `PaddleBilling
 | other       | `PaddleBillingApiException`            |                                 |
 
 All SDK exceptions, including `PaddleBillingWebhookVerificationException`, inherit from `PaddleBillingException`.
+
+Invalid arguments fail before any request is sent, with the standard .NET exceptions rather than `PaddleBillingException`: a `null` resource id throws `ArgumentNullException`, and an empty, whitespace, `.` or `..` id throws `ArgumentException`.
 
 ```csharp
 using PaddleBilling.NET.Exceptions;

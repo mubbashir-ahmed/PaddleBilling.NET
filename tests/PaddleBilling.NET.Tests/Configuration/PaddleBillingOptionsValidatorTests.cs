@@ -65,6 +65,14 @@ public class PaddleBillingOptionsValidatorTests
         result.Succeeded.Should().Be(valid);
     }
 
+    [Fact]
+    public void Shared_json_options_cannot_be_changed()
+    {
+        var act = () => PaddleBilling.NET.Serialization.PaddleBillingJsonOptions.Default.WriteIndented = true;
+
+        act.Should().Throw<InvalidOperationException>();
+    }
+
     [Theory]
     [InlineData("pdl_sdbx_apikey_test", PaddleBillingEnvironment.Live, false)]
     [InlineData("pdl_live_apikey_test", PaddleBillingEnvironment.Sandbox, false)]

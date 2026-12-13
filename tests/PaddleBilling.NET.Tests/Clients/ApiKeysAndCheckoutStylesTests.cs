@@ -33,18 +33,6 @@ public class ApiKeysAndCheckoutStylesTests
     }
 
     [Fact]
-    public async Task CreateRotationAsync_requires_a_grace_period()
-    {
-        var handler = new StubHttpMessageHandler();
-        var client = new ApiKeysClient(new HttpClient(handler) { BaseAddress = new Uri("https://api.paddle.com/") });
-
-        var act = () => client.CreateRotationAsync("apikey_1", new ApiKeyRotationCreate());
-
-        await act.Should().ThrowAsync<ArgumentException>().WithMessage("*GracePeriodSeconds*");
-        handler.Requests.Should().BeEmpty();
-    }
-
-    [Fact]
     public async Task ListAllRotationsAsync_pages_through_a_keys_rotations()
     {
         var handler = new StubHttpMessageHandler().EnqueueJson(
