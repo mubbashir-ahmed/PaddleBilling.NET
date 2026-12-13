@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class TransactionItemCreateWithPriceAndProduct : TransactionItemCreate
 {
     /// <summary>Quantity of this item on the transaction.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 
     /// <summary>Price object for a non-catalog item to charge for. Include a product object to create a non-catalog product for this non-catalog price.</summary>
-    public TransactionPriceCreateWithProduct? Price { get; set; }
+    public required TransactionPriceCreateWithProduct Price { get; set; }
 }

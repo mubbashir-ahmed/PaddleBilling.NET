@@ -7,7 +7,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class BusinessCreate
 {
     /// <summary>Name of this business.</summary>
-    public string? Name { get; set; }
+    public required string Name { get; set; }
 
     /// <summary>Company number for this business.</summary>
     public string? CompanyNumber { get; set; }

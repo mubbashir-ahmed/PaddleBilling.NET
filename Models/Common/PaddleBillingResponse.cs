@@ -7,14 +7,14 @@ namespace PaddleBilling.NET.Models.Common;
 public sealed class PaddleBillingResponse<T>
 {
     /// <summary>Initializes a new instance of the <see cref="PaddleBillingResponse{T}"/> class.</summary>
-    public PaddleBillingResponse(T? data, string? requestId)
+    public PaddleBillingResponse(T data, string? requestId)
     {
-        Data = data;
+        Data = data ?? throw new ArgumentNullException(nameof(data));
         RequestId = requestId;
     }
 
-    /// <summary>The entity returned in <c>data</c>.</summary>
-    public T? Data { get; }
+    /// <summary>The entity returned in <c>data</c>. Never <c>null</c>: a response without data throws <see cref="Exceptions.PaddleBillingApiException"/>.</summary>
+    public T Data { get; }
 
     /// <summary>Paddle <c>meta.request_id</c>.</summary>
     public string? RequestId { get; }

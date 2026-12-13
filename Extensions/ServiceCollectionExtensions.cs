@@ -79,6 +79,77 @@ public static class ServiceCollectionExtensions
         return services.AddPaddleBillingCore();
     }
 
+    /// <summary>
+    /// Registers only webhook verification, <see cref="IWebhookVerifier"/> and <see cref="IWebhookEventParser"/>, with options
+    /// bound from <see cref="IConfiguration"/>. For an app that receives webhooks but doesn't call the API: no API key is
+    /// needed, and <see cref="PaddleBillingOptions.WebhookSecret"/> is checked at startup.
+    /// </summary>
+    /// <returns>The same <see cref="IServiceCollection"/>, for chaining.</returns>
+    public static IServiceCollection AddPaddleBillingWebhooks(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string sectionName = PaddleBillingOptions.SectionName)
+    {
+        if (services is null)
+        {
+            throw new ArgumentNullException(nameof(services));
+        }
+
+        if (configuration is null)
+        {
+            throw new ArgumentNullException(nameof(configuration));
+        }
+
+        services.AddOptions<PaddleBillingOptions>()
+            .Bind(configuration.GetSection(sectionName))
+            .ValidateOnStart();
+
+        return services.AddPaddleBillingWebhooksCore();
+    }
+
+    /// <summary>
+    /// Registers only webhook verification, <see cref="IWebhookVerifier"/> and <see cref="IWebhookEventParser"/>, with
+    /// imperatively configured options. For an app that receives webhooks but doesn't call the API: no API key is needed,
+    /// and <see cref="PaddleBillingOptions.WebhookSecret"/> is checked at startup.
+    /// </summary>
+    /// <returns>The same <see cref="IServiceCollection"/>, for chaining.</returns>
+    public static IServiceCollection AddPaddleBillingWebhooks(
+        this IServiceCollection services,
+        Action<PaddleBillingOptions> configureOptions)
+    {
+        if (services is null)
+        {
+            throw new ArgumentNullException(nameof(services));
+        }
+
+        if (configureOptions is null)
+        {
+            throw new ArgumentNullException(nameof(configureOptions));
+        }
+
+        services.AddOptions<PaddleBillingOptions>()
+            .Configure(configureOptions)
+            .ValidateOnStart();
+
+        return services.AddPaddleBillingWebhooksCore();
+    }
+
+    private static IServiceCollection AddPaddleBillingWebhooksCore(this IServiceCollection services)
+    {
+        services.TryAddSingleton<PaddleBillingWebhooksMarker>();
+        AddValidator(services);
+        services.TryAddSingleton<IWebhookVerifier, WebhookVerifier>();
+        services.TryAddSingleton<IWebhookEventParser, WebhookEventParser>();
+        return services;
+    }
+
+    // One validator for both registrations, so an app that calls both sees each problem once.
+    private static void AddValidator(IServiceCollection services)
+        => services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PaddleBillingOptions>, PaddleBillingOptionsValidator>(
+            serviceProvider => new PaddleBillingOptionsValidator(
+                api: serviceProvider.GetService<PaddleBillingMarker>() is not null,
+                webhooks: serviceProvider.GetService<PaddleBillingWebhooksMarker>() is not null)));
+
     private static PaddleBillingBuilder AddPaddleBillingCore(this IServiceCollection services)
     {
         // A second AddPaddleBilling call still applies its options, but must not add the HTTP handlers again.
@@ -89,7 +160,7 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton<PaddleBillingMarker>();
 
-        services.TryAddEnumerable(ServiceDescriptor.Singleton<IValidateOptions<PaddleBillingOptions>, PaddleBillingOptionsValidator>());
+        AddValidator(services);
 
         services.AddTransient<PaddleBillingAuthenticationHandler>();
         services.AddTransient<PaddleBillingUserAgentHandler>();
@@ -122,6 +193,10 @@ public static class ServiceCollectionExtensions
     }
 
     private sealed class PaddleBillingMarker
+    {
+    }
+
+    private sealed class PaddleBillingWebhooksMarker
     {
     }
 }

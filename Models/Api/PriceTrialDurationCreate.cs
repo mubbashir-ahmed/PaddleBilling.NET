@@ -4,10 +4,10 @@ namespace PaddleBilling.NET.Models;
 public sealed class PriceTrialDurationCreate
 {
     /// <summary>Unit of time.</summary>
-    public DurationInterval? Interval { get; set; }
+    public required DurationInterval Interval { get; set; }
 
     /// <summary>Amount of time.</summary>
-    public int? Frequency { get; set; }
+    public required int Frequency { get; set; }
 
     /// <summary>Whether this price requires a payment method (true) or not (false) when trialing. If false, customers can sign up for subscription without entering their payment details, often referred to as a 'cardless trial.'</summary>
     public bool? RequiresPaymentMethod { get; set; }

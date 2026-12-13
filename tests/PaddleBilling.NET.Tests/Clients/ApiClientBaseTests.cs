@@ -24,6 +24,23 @@ public class ApiClientBaseTests
         handler.Requests[0].RequestUri!.AbsolutePath.Should().Be("/products/pro_123");
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("""{"meta":{"request_id":"req_123"}}""")]
+    [InlineData("""{"data":null,"meta":{"request_id":"req_123"}}""")]
+    public async Task A_success_response_without_data_throws(string body)
+    {
+        var (client, handler) = Create();
+        handler.EnqueueJson(HttpStatusCode.OK, body);
+
+        var act = () => client.GetAsync("products/pro_123");
+
+        var exception = (await act.Should().ThrowAsync<PaddleBillingApiException>()).Which;
+        exception.Message.Should().Contain("no data");
+        exception.StatusCode.Should().Be(HttpStatusCode.OK);
+        exception.RawResponseBody.Should().Be(body);
+    }
+
     [Fact]
     public async Task List_reads_pagination()
     {

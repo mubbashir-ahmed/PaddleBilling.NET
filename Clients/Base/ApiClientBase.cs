@@ -202,23 +202,31 @@ public abstract class ApiClientBase
         var body = await ReadBodyAsync(response, cancellationToken).ConfigureAwait(false);
         if (string.IsNullOrWhiteSpace(body))
         {
-            return new PaddleBillingResponse<T>(default, ReadHeaderRequestId(response));
+            throw NoData(response, body);
         }
 
         using var document = JsonDocument.Parse(body);
         var root = document.RootElement;
         var requestId = ReadHeaderRequestId(response) ?? ReadMetaRequestId(root);
 
-        if (root.ValueKind == JsonValueKind.Object && root.TryGetProperty("data", out var data))
+        // Every Paddle response with a body has a non-null data field.
+        if (root.ValueKind != JsonValueKind.Object ||
+            !root.TryGetProperty("data", out var data) ||
+            data.ValueKind == JsonValueKind.Null ||
+            data.Deserialize<T>(PaddleBillingJsonOptions.Default) is not { } value)
         {
-            var value = data.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined
-                ? default
-                : data.Deserialize<T>(PaddleBillingJsonOptions.Default);
-            return new PaddleBillingResponse<T>(value, requestId);
+            throw NoData(response, body);
         }
 
-        return new PaddleBillingResponse<T>(root.Deserialize<T>(PaddleBillingJsonOptions.Default), requestId);
+        return new PaddleBillingResponse<T>(value, requestId);
     }
+
+    private static PaddleBillingApiException NoData(HttpResponseMessage response, string body)
+        => new(
+            response.StatusCode,
+            $"The Paddle Billing API returned {(int)response.StatusCode}, but the response has no data.",
+            body,
+            ReadHeaderRequestId(response));
 
     private static async Task<PaddleBillingListResponse<T>> ReadListAsync<T>(
         HttpResponseMessage response,

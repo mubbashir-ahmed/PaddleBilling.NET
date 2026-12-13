@@ -7,10 +7,10 @@ namespace PaddleBilling.NET.Models;
 public sealed class SubscriptionChargeCreateWithPriceInternalPriceModel
 {
     /// <summary>Paddle ID for the product that this price is for, prefixed with pro_.</summary>
-    public string? ProductId { get; set; }
+    public required string ProductId { get; set; }
 
     /// <summary>Internal description for this price, not shown to customers. Typically notes for your team.</summary>
-    public string? Description { get; set; }
+    public required string Description { get; set; }
 
     /// <summary>Name of this price, shown to customers at checkout and on invoices. Typically describes how often the related product bills.</summary>
     public string? Name { get; set; }
@@ -19,7 +19,7 @@ public sealed class SubscriptionChargeCreateWithPriceInternalPriceModel
     public TaxMode? TaxMode { get; set; }
 
     /// <summary>Base price. This price applies to all customers, except for customers located in countries where you have unit_price_overrides.</summary>
-    public Money? UnitPrice { get; set; }
+    public required Money UnitPrice { get; set; }
 
     /// <summary>List of unit price overrides. Use to override the base price with a custom price and currency for a country or group of countries.</summary>
     public IReadOnlyList<SubscriptionChargeCreateWithPriceInternalPriceModelUnitPriceOverridesItem>? UnitPriceOverrides { get; set; }

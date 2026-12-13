@@ -20,7 +20,7 @@ public class PricingPreviewClientTests
         handler.EnqueueJson(HttpStatusCode.OK,
             """{"data":{"id":"id_test"},"meta":{"request_id":"req_test"}}""");
 
-        var result = await client.PreviewPricesAsync(new TransactionPricingPreviewRequest());
+        var result = await client.PreviewPricesAsync(new TransactionPricingPreviewRequest { Items = [] });
 
         var request = handler.Requests.Should().ContainSingle().Subject;
         request.Method.Method.Should().Be("POST");

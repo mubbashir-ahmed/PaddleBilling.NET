@@ -8,6 +8,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class ClientTokenUpdate
 {
     /// <summary>Status of this client-side token.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<ClientTokenStatus>? Status { get; set; }
+    public required ClientTokenStatus Status { get; set; }
 }

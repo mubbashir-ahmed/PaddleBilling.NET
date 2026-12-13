@@ -7,7 +7,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class ProductCreate
 {
     /// <summary>Name of this product.</summary>
-    public string? Name { get; set; }
+    public required string Name { get; set; }
 
     /// <summary>Short description for this product.</summary>
     public string? Description { get; set; }
@@ -16,7 +16,7 @@ public sealed class ProductCreate
     public CatalogType? Type { get; set; }
 
     /// <summary>Tax category for this product. Used for charging the correct rate of tax. Selected tax category must be enabled on your Paddle account.</summary>
-    public TaxCategory? TaxCategory { get; set; }
+    public required TaxCategory TaxCategory { get; set; }
 
     /// <summary>Image for this product. Included in the checkout and on some customer documents.</summary>
     public string? ImageUrl { get; set; }
