@@ -12,7 +12,10 @@ public interface IMetricsClient
     /// <param name="cancellationToken">A token that can cancel the request.</param>
     Task<PaddleBillingListResponse<MetricEntityDefinition>> ListExploreMetricEntitiesAsync(ListExploreMetricEntitiesQuery? query = null, CancellationToken cancellationToken = default);
 
-    /// <summary>Run an Explore metrics query. <c>POST /metrics/explore</c>.</summary>
+    /// <summary>
+    /// Run an Explore metrics query. <c>POST /metrics/explore</c>. The result is paged: when
+    /// <c>Pagination.HasMore</c> is true, set the query's <c>After</c> to <c>Pagination.NextCursor</c> and call again.
+    /// </summary>
     /// <param name="body">Request body.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>

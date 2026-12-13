@@ -25,10 +25,11 @@ public interface IApiKeysClient
     /// with the rotatable key you are rotating.
     /// </summary>
     /// <param name="apiKeyId">Paddle ID of the API key, prefixed with <c>apikey_</c>.</param>
-    /// <param name="body">The rotation. <see cref="ApiKeyRotationCreate.GracePeriodSeconds"/> is required.</param>
+    /// <param name="body">The rotation.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
-    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> is <c>null</c>.</exception>
+    /// <exception cref="ArgumentNullException"><paramref name="apiKeyId"/> or <paramref name="body"/> is <c>null</c>.</exception>
     /// <exception cref="ArgumentException"><paramref name="apiKeyId"/> is empty, whitespace, <c>.</c> or <c>..</c>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException"><see cref="ApiKeyRotationCreate.GracePeriodSeconds"/> is outside 0 to 86400.</exception>
     Task<PaddleBillingResponse<ApiKeyRotation>> CreateRotationAsync(string apiKeyId, ApiKeyRotationCreate body, CancellationToken cancellationToken = default);
 
     /// <summary>List rotations for an API key. <c>GET /api-keys/{api_key_id}/rotations</c>. A key can only list its own rotations.</summary>

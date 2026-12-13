@@ -205,18 +205,7 @@ public class EveryOperationTests
             return Activator.CreateInstance(typeof(Dictionary<,>).MakeGenericType(type.GetGenericArguments()));
         }
 
-        if (type.IsAbstract)
-        {
-            return Model(type);
-        }
-
-        var body = Model(type);
-        if (body is ApiKeyRotationCreate rotation)
-        {
-            rotation.GracePeriodSeconds = 3600; // required; the client rejects a rotation without it
-        }
-
-        return body;
+        return Model(type);
     }
 
     private static string IdFor(ParameterInfo parameter) => parameter.Name + "_test";
