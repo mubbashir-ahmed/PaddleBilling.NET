@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
 using PaddleBilling.NET.Configurations;
+using PaddleBilling.NET.Exceptions;
+using PaddleBilling.NET.Models.Webhooks;
 using PaddleBilling.NET.Models.Webhooks.Events;
 using PaddleBilling.NET.Services;
 using Microsoft.Extensions.Options;
@@ -144,20 +146,120 @@ public class WebhookVerifierTests
         verifier.Verify(bytes.AsSpan(0, bytes.Length - 1), Signature(timestamp, Body)).Should().BeFalse();
     }
 
-    private static WebhookVerifier Create(TimeSpan tolerance)
+    [Fact]
+    public void Verify_accepts_a_signature_from_any_configured_secret()
     {
-        var monitor = Substitute.For<IOptionsMonitor<PaddleBillingOptions>>();
-        monitor.CurrentValue.Returns(new PaddleBillingOptions
+        var verifier = Create(new PaddleBillingOptions
+        {
+            WebhookSecret = "whsec_other",
+            WebhookSecrets = ["whsec_third", Secret],
+            WebhookTolerance = TimeSpan.FromMinutes(5),
+        });
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+        verifier.Verify(Body, Signature(timestamp, Body)).Should().BeTrue();
+        verifier.Verify(Body, Signature(timestamp, Body, "whsec_unknown"), out var failure).Should().BeFalse();
+        failure.Should().Be(WebhookVerificationFailure.SignatureMismatch);
+    }
+
+    [Fact]
+    public void Verify_accepts_a_secrets_list_without_a_single_secret()
+    {
+        var verifier = Create(new PaddleBillingOptions { WebhookSecrets = [Secret], WebhookTolerance = TimeSpan.FromMinutes(5) });
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+        verifier.Verify(Body, Signature(timestamp, Body)).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(null, WebhookVerificationFailure.MissingHeader)]
+    [InlineData(" ", WebhookVerificationFailure.MissingHeader)]
+    [InlineData("garbage", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("h1=abcd", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("ts=abc;h1=abcd", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("ts=1;h1=zz", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("ts=1;h1=abcd", WebhookVerificationFailure.TimestampOutOfRange)]
+    public void Verify_reports_why_a_header_failed(string? header, WebhookVerificationFailure expected)
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+
+        verifier.Verify(Body, header!, out var failure).Should().BeFalse();
+        failure.Should().Be(expected);
+        verifier.Verify(Encoding.UTF8.GetBytes(Body).AsSpan(), header!, out var spanFailure).Should().BeFalse();
+        spanFailure.Should().Be(expected);
+    }
+
+    [Fact]
+    public void Verify_reports_a_signature_mismatch_and_none_on_success()
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+        verifier.Verify(Body + " ", Signature(timestamp, Body), out var mismatch).Should().BeFalse();
+        mismatch.Should().Be(WebhookVerificationFailure.SignatureMismatch);
+        verifier.Verify(Body, Signature(timestamp, Body), out var none).Should().BeTrue();
+        none.Should().Be(WebhookVerificationFailure.None);
+    }
+
+    [Fact]
+    public void Verify_throws_for_a_missing_secret_before_looking_at_the_header()
+    {
+        var verifier = Create(new PaddleBillingOptions { WebhookSecrets = [" "] });
+
+        var act = () => verifier.Verify(Body, "not a header");
+
+        act.Should().Throw<InvalidOperationException>().WithMessage("*WebhookSecret*");
+    }
+
+    [Fact]
+    public void Verify_rounds_a_fractional_tolerance_up()
+    {
+        var verifier = Create(TimeSpan.FromSeconds(1.5));
+
+        // Retry if the clock ticks over a second mid-check, which would make the timestamp 3 seconds old.
+        bool accepted;
+        long before, after;
+        do
+        {
+            before = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var twoSecondsAgo = (before - 2).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            accepted = verifier.Verify(Body, Signature(twoSecondsAgo, Body));
+            after = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        }
+        while (before != after);
+
+        accepted.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData(null, WebhookVerificationFailure.MissingHeader)]
+    [InlineData("ts=1;h1=abcd", WebhookVerificationFailure.TimestampOutOfRange)]
+    public void VerifyAndParse_throws_with_the_failure_reason(string? header, WebhookVerificationFailure expected)
+    {
+        var parser = new WebhookEventParser(Create(TimeSpan.FromMinutes(5)));
+
+        var act = () => parser.VerifyAndParse(Body, header!);
+
+        act.Should().Throw<PaddleBillingWebhookVerificationException>().Which.Failure.Should().Be(expected);
+    }
+
+    private static WebhookVerifier Create(TimeSpan tolerance)
+        => Create(new PaddleBillingOptions
         {
             WebhookSecret = Secret,
             WebhookTolerance = tolerance,
         });
+
+    private static WebhookVerifier Create(PaddleBillingOptions options)
+    {
+        var monitor = Substitute.For<IOptionsMonitor<PaddleBillingOptions>>();
+        monitor.CurrentValue.Returns(options);
         return new WebhookVerifier(monitor);
     }
 
-    private static string Signature(string timestamp, string body)
+    private static string Signature(string timestamp, string body, string secret = Secret)
     {
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(Secret));
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
         var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(timestamp + ":" + body));
         var hex = new StringBuilder(hash.Length * 2);
         foreach (var value in hash)

@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using PaddleBilling.NET.Configurations;
 using PaddleBilling.NET.Interfaces.Services;
+using PaddleBilling.NET.Models.Webhooks;
 using Microsoft.Extensions.Options;
 
 namespace PaddleBilling.NET.Services;
@@ -19,46 +20,54 @@ public sealed class WebhookVerifier : IWebhookVerifier
 
     /// <inheritdoc />
     public bool Verify(string rawBody, string signatureHeader)
+        => Verify(rawBody, signatureHeader, out _);
+
+    /// <inheritdoc />
+    public bool Verify(ReadOnlySpan<byte> rawBody, string signatureHeader)
+        => Verify(rawBody, signatureHeader, out _);
+
+    /// <inheritdoc />
+    public bool Verify(string rawBody, string signatureHeader, out WebhookVerificationFailure failure)
     {
         if (rawBody is null)
         {
             throw new ArgumentNullException(nameof(rawBody));
         }
 
-        return Verify(Encoding.UTF8.GetBytes(rawBody), signatureHeader);
+        return Verify(Encoding.UTF8.GetBytes(rawBody), signatureHeader, out failure);
     }
 
     /// <inheritdoc />
-    public bool Verify(ReadOnlySpan<byte> rawBody, string signatureHeader)
+    public bool Verify(ReadOnlySpan<byte> rawBody, string signatureHeader, out WebhookVerificationFailure failure)
     {
-        if (string.IsNullOrWhiteSpace(signatureHeader))
-        {
-            return false;
-        }
-
-        if (!TryParseSignature(signatureHeader, out var timestamp, out var signatures))
-        {
-            return false;
-        }
-
+        // A missing secret is a configuration error, so report it even when the header is also bad.
         var options = _options.CurrentValue;
-        var secret = options.WebhookSecret;
-        if (string.IsNullOrWhiteSpace(secret))
+        var secrets = options.GetWebhookSecrets();
+        if (secrets.Count == 0)
         {
             throw new InvalidOperationException(
-                $"{nameof(PaddleBillingOptions.WebhookSecret)} must be configured before webhook signatures can be verified.");
+                $"{nameof(PaddleBillingOptions.WebhookSecret)} or {nameof(PaddleBillingOptions.WebhookSecrets)} must be configured before webhook signatures can be verified.");
         }
 
-        if (!long.TryParse(timestamp, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var unixSeconds))
+        if (string.IsNullOrWhiteSpace(signatureHeader))
         {
+            failure = WebhookVerificationFailure.MissingHeader;
+            return false;
+        }
+
+        if (!TryParseSignature(signatureHeader, out var timestamp, out var unixSeconds, out var signatures))
+        {
+            failure = WebhookVerificationFailure.MalformedHeader;
             return false;
         }
 
         // Compare against both bounds separately: subtracting an attacker-chosen value could overflow.
+        // Round up so a fractional tolerance never shrinks to a whole second less.
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        var tolerance = (long)options.WebhookTolerance.TotalSeconds;
+        var tolerance = (long)Math.Ceiling(options.WebhookTolerance.TotalSeconds);
         if (unixSeconds < now - tolerance || unixSeconds > now + tolerance)
         {
+            failure = WebhookVerificationFailure.TimestampOutOfRange;
             return false;
         }
 
@@ -67,32 +76,40 @@ public sealed class WebhookVerifier : IWebhookVerifier
         Buffer.BlockCopy(prefix, 0, signed, 0, prefix.Length);
         rawBody.CopyTo(signed.AsSpan(prefix.Length));
 
-        byte[] expected;
-#if NET8_0_OR_GREATER
-        expected = new byte[32];
-        HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), signed, expected);
-#else
-        using (var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret)))
+        foreach (var secret in secrets)
         {
-            expected = hmac.ComputeHash(signed);
-        }
-#endif
-
-        foreach (var signature in signatures)
-        {
-            if (TryParseHex(signature, out var provided) && FixedTimeEquals(expected, provided))
+            var expected = Hash(secret, signed);
+            foreach (var signature in signatures)
             {
-                return true;
+                if (FixedTimeEquals(expected, signature))
+                {
+                    failure = WebhookVerificationFailure.None;
+                    return true;
+                }
             }
         }
 
+        failure = WebhookVerificationFailure.SignatureMismatch;
         return false;
     }
 
-    private static bool TryParseSignature(string header, out string timestamp, out List<string> signatures)
+    private static byte[] Hash(string secret, byte[] signed)
+    {
+#if NET8_0_OR_GREATER
+        var expected = new byte[32];
+        HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), signed, expected);
+        return expected;
+#else
+        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
+        return hmac.ComputeHash(signed);
+#endif
+    }
+
+    private static bool TryParseSignature(string header, out string timestamp, out long unixSeconds, out List<byte[]> signatures)
     {
         timestamp = string.Empty;
-        signatures = new List<string>();
+        unixSeconds = 0;
+        signatures = new List<byte[]>();
 
         var parts = header.Split(';');
         foreach (var part in parts)
@@ -109,13 +126,15 @@ public sealed class WebhookVerifier : IWebhookVerifier
             {
                 timestamp = value;
             }
-            else if (key.Equals("h1", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
+            else if (key.Equals("h1", StringComparison.OrdinalIgnoreCase) && TryParseHex(value, out var signature))
             {
-                signatures.Add(value);
+                signatures.Add(signature);
             }
         }
 
-        return timestamp.Length > 0 && signatures.Count > 0;
+        return timestamp.Length > 0
+            && long.TryParse(timestamp, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out unixSeconds)
+            && signatures.Count > 0;
     }
 
     private static bool FixedTimeEquals(byte[] left, byte[] right)
@@ -141,7 +160,7 @@ public sealed class WebhookVerifier : IWebhookVerifier
     private static bool TryParseHex(string value, out byte[] bytes)
     {
         bytes = Array.Empty<byte>();
-        if (value.Length % 2 != 0)
+        if (value.Length == 0 || value.Length % 2 != 0)
         {
             return false;
         }

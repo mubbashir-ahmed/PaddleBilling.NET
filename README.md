@@ -136,13 +136,14 @@ All options live on `PaddleBillingOptions` (binding section: `PaddleBilling`):
 | `BaseAddress`       | `Uri?`                    | `null`                               | Absolute override for tests or a proxy. Must be `https` unless it is a loopback address. |
 | `ApiVersion`        | `string`                  | `"1"`                                | Sent as the `Paddle-Version` header.                    |
 | `Timeout`           | `TimeSpan`                | `100s`                               | Per-request timeout applied to every `HttpClient`. `Timeout.InfiniteTimeSpan` turns it off. Replaced by the pipeline's `TotalRequestTimeout` when resilience is added. |
-| `WebhookSecret`     | `string?`                 | `null`                               | Destination secret. Required when verifying webhooks.   |
-| `WebhookTolerance`  | `TimeSpan`                | `5s`                                 | Reject `Paddle-Signature` timestamps older than this.   |
+| `WebhookSecret`     | `string?`                 | `null`                               | Destination secret. Required when verifying webhooks, unless `WebhookSecrets` is set. |
+| `WebhookSecrets`    | `IList<string>`           | empty                                | More destination secrets, for several destinations posting to one endpoint. Any match is accepted. |
+| `WebhookTolerance`  | `TimeSpan`                | `5s`                                 | Reject `Paddle-Signature` timestamps further from now than this. At least 1 second. |
 | `UserAgent`         | `string?`                 | `PaddleBilling.NET/{version}`        | Override the outbound `User-Agent`.                     |
 
 Options are validated by `IValidateOptions<PaddleBillingOptions>`. Under a .NET host (`WebApplication`, `Host.CreateApplicationBuilder`) validation runs at startup, so a missing API key fails fast; with a bare `ServiceCollection` it runs the first time a client is resolved. A key for the other environment also fails: keys starting `pdl_sdbx_` need `Sandbox`, and keys starting `pdl_live_` need `Live`. Paddle would otherwise answer every call with `403 Invalid or revoked API key`. Legacy keys, which have no prefix, and a custom `BaseAddress` skip this check. With `AddPaddleBilling` the webhook secret is checked when you verify a signature, not at startup.
 
-On a configuration reload, `ApiKey`, `ApiVersion`, `UserAgent`, `WebhookSecret` and `WebhookTolerance` apply to the next request. `Environment`, `BaseAddress` and `Timeout` apply to clients resolved after the reload.
+On a configuration reload, `ApiKey`, `ApiVersion`, `UserAgent`, `WebhookSecret`, `WebhookSecrets` and `WebhookTolerance` apply to the next request. `Environment`, `BaseAddress` and `Timeout` apply to clients resolved after the reload.
 
 ---
 
@@ -244,14 +245,16 @@ With resilience added, the pipeline's `TotalRequestTimeout` (30 seconds by defau
 
 `Paddle-Signature` looks like `ts=<unix>;h1=<hex>`. The verifier HMACs `"{ts}:{rawBody}"` with SHA256 and the destination secret, compares in fixed time, and rejects timestamps outside `WebhookTolerance`. During secret rotation a header can carry more than one `h1`; any match is accepted.
 
-An app that only receives webhooks, and never calls the API, can register just the verifier and parser. It needs no API key, and a missing `WebhookSecret` fails at startup:
+If several notification destinations post to the same endpoint, list their secrets in `WebhookSecrets`; a signature matching any of them, or `WebhookSecret`, is accepted.
+
+An app that only receives webhooks, and never calls the API, can register just the verifier and parser. It needs no API key, and a missing webhook secret fails at startup:
 
 ```csharp
 builder.Services.AddPaddleBillingWebhooks(options =>
     options.WebhookSecret = builder.Configuration["PaddleBilling:WebhookSecret"]);
 ```
 
-Inject `IWebhookEventParser` and call `TryVerifyAndParse`. It returns `false` for a bad signature or timestamp. It throws `InvalidOperationException` if `WebhookSecret` is not set, and `PaddleBillingException` if a correctly signed body can't be parsed. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
+Inject `IWebhookEventParser` and call `TryVerifyAndParse`. It returns `false` for a bad signature or timestamp. It throws `InvalidOperationException` if no webhook secret is set, and `PaddleBillingException` if a correctly signed body can't be parsed. 58 event types have their own record with a typed `Data`. Other event names, including the 3 usage-billing events listed under [Not yet supported](#not-yet-supported), come back as `UnknownWebhookEvent` with the raw `data`. Constants live on `WebhookEventNames`.
 
 ```csharp
 using Microsoft.AspNetCore.Mvc;
@@ -295,7 +298,7 @@ public class WebhookController(IWebhookEventParser webhooks, ILogger<WebhookCont
 }
 ```
 
-`VerifyAndParse` throws `PaddleBillingWebhookVerificationException` on a bad signature. `IWebhookVerifier.Verify` is the low-level check when you want to parse the body yourself. A missing `WebhookSecret` throws `InvalidOperationException` at verify time.
+`VerifyAndParse` throws `PaddleBillingWebhookVerificationException` on a bad signature; its `Failure` says why (`MissingHeader`, `MalformedHeader`, `TimestampOutOfRange` or `SignatureMismatch`). `IWebhookVerifier.Verify` is the low-level check when you want to parse the body yourself, and its `out WebhookVerificationFailure` overload gives the same reason. A missing webhook secret throws `InvalidOperationException` at verify time.
 
 `IPaddleBillingService` exposes the root client, the verifier, and the parser together if you prefer one injection.
 
