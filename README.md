@@ -239,6 +239,8 @@ It does not touch other `HttpClient`s in your app. All resource clients share on
 
 With resilience added, the pipeline's `TotalRequestTimeout` (30 seconds by default) bounds each call, retries included, and `PaddleBillingOptions.Timeout` no longer applies.
 
+A pipeline timeout throws `PaddleBillingTimeoutException`, and an open circuit breaker or a full concurrency limiter throws `PaddleBillingTransportException`, so you never catch Polly's own exception types. See [Error handling](#error-handling).
+
 ---
 
 ## Verifying webhooks
@@ -337,6 +339,18 @@ Non-2xx responses become a typed exception. Each one derives from `PaddleBilling
 | 429         | `PaddleBillingRateLimitException`      | `RetryAfter` (`TimeSpan?`)      |
 | other       | `PaddleBillingApiException`            |                                 |
 
+A request that gets no response from Paddle throws `PaddleBillingTransportException`, with `Method`, `RequestPath` (without the query string) and the original exception as `InnerException`:
+
+| What happened | Exception |
+| --- | --- |
+| DNS, connection or TLS failure, or the connection dropped mid-response | `PaddleBillingTransportException` |
+| `PaddleBillingOptions.Timeout`, or the resilience pipeline's attempt or total timeout | `PaddleBillingTimeoutException` (derives from `PaddleBillingTransportException`) |
+| Resilience add-on: circuit breaker open, or concurrency limiter full | `PaddleBillingTransportException` |
+
+Cancelling your own `CancellationToken` still throws `OperationCanceledException`, so a timeout and your own cancellation are told apart.
+
+After a transport failure or timeout on a write, such as a create, Paddle may still have acted on it. The SDK sends no idempotency key, so check whether it happened (for example, list by the `custom_data` you sent) before sending it again.
+
 All SDK exceptions, including `PaddleBillingWebhookVerificationException`, inherit from `PaddleBillingException`.
 
 Invalid arguments fail before any request is sent, with the standard .NET exceptions rather than `PaddleBillingException`: a `null` resource id throws `ArgumentNullException`, and an empty, whitespace, `.` or `..` id throws `ArgumentException`.
@@ -355,6 +369,10 @@ catch (PaddleBillingNotFoundException ex)
 catch (PaddleBillingRateLimitException ex)
 {
     await Task.Delay(ex.RetryAfter ?? TimeSpan.FromSeconds(5));
+}
+catch (PaddleBillingTransportException ex)   // includes PaddleBillingTimeoutException
+{
+    _logger.LogWarning(ex, "Paddle unreachable: {Method} {Path}", ex.Method, ex.RequestPath);
 }
 ```
 
