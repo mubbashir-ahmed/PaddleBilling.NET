@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class MetricsExploreRequestOrderByItem
 {
     /// <summary>Measure or dimension to order by.</summary>
-    public string? Field { get; set; }
+    public required string Field { get; set; }
 
     /// <summary>Sort direction.</summary>
-    public MetricsSortDirection? Dir { get; set; }
+    public required MetricsSortDirection Dir { get; set; }
 }

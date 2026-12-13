@@ -4,5 +4,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class DiscountGroupCreate
 {
     /// <summary>Name of this discount group, typically something short and memorable for categorization. Not shown to customers.</summary>
-    public string? Name { get; set; }
+    public required string Name { get; set; }
 }

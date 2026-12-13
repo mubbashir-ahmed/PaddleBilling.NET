@@ -149,6 +149,44 @@ public class EveryOperationTests
         return new HttpResponseMessage(status) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
     }
 
+    /// <summary>Creates a model, or the first type derived from it, with its <c>required</c> properties set.</summary>
+    private static object Model(Type type)
+    {
+        var model = Activator.CreateInstance(type.IsAbstract ? Sdk.GetTypes().First(t => !t.IsAbstract && type.IsAssignableFrom(t)) : type)!;
+        foreach (var property in model.GetType().GetProperties()
+            .Where(property => property.CustomAttributes.Any(attribute => attribute.AttributeType.Name == "RequiredMemberAttribute")))
+        {
+            property.SetValue(model, RequiredValue(property.PropertyType));
+        }
+
+        return model;
+    }
+
+    private static object RequiredValue(Type type)
+    {
+        if (type == typeof(string))
+        {
+            return "sample";
+        }
+
+        if (type.IsEnum)
+        {
+            return Enum.GetValues(type).GetValue(1)!; // 0 is Unrecognized, which can't be sent
+        }
+
+        if (type.IsValueType)
+        {
+            return type == typeof(int) ? 1 : Activator.CreateInstance(type)!;
+        }
+
+        if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(IReadOnlyList<>))
+        {
+            return Array.CreateInstance(type.GetGenericArguments()[0], 0);
+        }
+
+        return Model(type);
+    }
+
     private static object? Argument(ParameterInfo parameter)
     {
         var type = parameter.ParameterType;
@@ -169,10 +207,10 @@ public class EveryOperationTests
 
         if (type.IsAbstract)
         {
-            return Activator.CreateInstance(Sdk.GetTypes().First(t => !t.IsAbstract && type.IsAssignableFrom(t)));
+            return Model(type);
         }
 
-        var body = Activator.CreateInstance(type);
+        var body = Model(type);
         if (body is ApiKeyRotationCreate rotation)
         {
             rotation.GracePeriodSeconds = 3600; // required; the client rejects a rotation without it

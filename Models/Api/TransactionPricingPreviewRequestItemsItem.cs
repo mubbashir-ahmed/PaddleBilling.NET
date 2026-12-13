@@ -7,5 +7,5 @@ public sealed class TransactionPricingPreviewRequestItemsItem
     public string? PriceId { get; set; }
 
     /// <summary>Quantity of the item to preview.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 }

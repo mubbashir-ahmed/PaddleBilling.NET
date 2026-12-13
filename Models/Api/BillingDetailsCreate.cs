@@ -13,5 +13,5 @@ public sealed class BillingDetailsCreate
     public string? AdditionalInformation { get; set; }
 
     /// <summary>How long a customer has to pay this invoice once issued. The invoice is due at the end of its payment terms, and is marked as past_due 24 hours after its due date if unpaid.</summary>
-    public Duration? PaymentTerms { get; set; }
+    public required Duration PaymentTerms { get; set; }
 }

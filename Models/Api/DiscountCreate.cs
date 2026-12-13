@@ -7,7 +7,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class DiscountCreate
 {
     /// <summary>Short description for this discount for your reference. Not shown to customers.</summary>
-    public string? Description { get; set; }
+    public required string Description { get; set; }
 
     /// <summary>Whether this discount can be redeemed by customers at checkout (true) or not (false).</summary>
     public bool? EnabledForCheckout { get; set; }
@@ -16,13 +16,13 @@ public sealed class DiscountCreate
     public string? Code { get; set; }
 
     /// <summary>Type of discount. Determines how this discount impacts the checkout or transaction total.</summary>
-    public DiscountType? Type { get; set; }
+    public required DiscountType Type { get; set; }
 
     /// <summary>Discount mode. Standard discounts are considered part of your catalog and are shown in the Paddle dashboard. If omitted, defaults to standard.</summary>
     public DiscountMode? Mode { get; set; }
 
     /// <summary>Amount to discount by. For percentage discounts, must be an amount between 0.01 and 100. For flat and flat_per_seat discounts, amount in the lowest denomination for a currency.</summary>
-    public string? Amount { get; set; }
+    public required string Amount { get; set; }
 
     /// <summary>Supported three-letter ISO 4217 currency code.</summary>
     public CurrencyCode? CurrencyCode { get; set; }

@@ -463,6 +463,8 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
     // What the doc says about each SDK type, gathered from every place the type is used.
     private readonly Dictionary<Type, HashSet<string>> _docFields = [];
     private readonly Dictionary<Type, HashSet<string>> _readOnlyFields = [];
+    private readonly Dictionary<Type, HashSet<string>> _requiredFields = [];
+    private readonly HashSet<Type> _responseModels = [];
     private readonly Dictionary<Type, HashSet<string>> _docValues = [];
     private readonly HashSet<(YamlNode, Type, bool)> _visited = new(new VisitedComparer());
     private readonly List<string> _missing = [];
@@ -627,8 +629,20 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
     private void WalkModel(IEnumerable<YamlNode> parts, Type model)
     {
         var fields = SdkFields(model);
+        if (!_inRequest)
+        {
+            _responseModels.Add(model);
+        }
+
         foreach (var part in parts.Where(part => _visited.Add((part, model, _inRequest))))
         {
+            if (_inRequest)
+            {
+                Add(_requiredFields, model).UnionWith(Spec.Items(part, "required").OfType<YamlScalarNode>().Select(name => name.Value!)
+                    .Where(name => Spec.Child(Spec.Child(part, "properties"), name) is { } property
+                        && !Spec.IsTrue(property, "readOnly") && !Spec.IsTrue(property, "x-external-readOnly")));
+            }
+
             foreach (var (name, property) in Spec.Pairs(part, "properties").Where(property => fields.ContainsKey(property.Key) || !MustBeNull(property.Value)))
             {
                 // In a request, the doc still lists the fields that only Paddle can set.
@@ -699,6 +713,19 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
             var readOnly = _readOnlyFields.GetValueOrDefault(type, []).Except(documented).ToList();
             _readOnly.AddRange(fields.Intersect(readOnly).Select(field => $"Field {type.Name}.{field}"));
             _extra.AddRange(fields.Except(documented).Except(readOnly).Select(field => $"Field {type.Name}.{field}"));
+        }
+
+        // Only for models used just in requests: a required field in a response model would fail the whole response if Paddle left it out.
+        foreach (var (type, documented) in _requiredFields.Where(entry => !_responseModels.Contains(entry.Key)))
+        {
+            var required = Json.GetTypeInfo(type).Properties
+                .Where(property => property.AttributeProvider is PropertyInfo member
+                    && (IsRequired(member) || (property.PropertyType.IsValueType && Nullable.GetUnderlyingType(property.PropertyType) is null)))
+                .Select(property => property.Name)
+                .ToHashSet();
+            _different.AddRange(documented.Except(required).Select(field => $"Field {type.Name}.{field}: required in Paddle's doc, optional in the SDK"));
+            _different.AddRange(required.Intersect(_docFields.GetValueOrDefault(type, [])).Except(documented)
+                .Select(field => $"Field {type.Name}.{field}: optional in Paddle's doc, required in the SDK"));
         }
     }
 
@@ -789,6 +816,16 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
             return true;
         }
 
+        if (type == typeof(int))
+        {
+            return 1;
+        }
+
+        if (type.IsValueType && !type.IsEnum)
+        {
+            return Activator.CreateInstance(type)!;
+        }
+
         if (type.IsEnum)
         {
             return Enum.GetValues(type).GetValue(1)!; // 0 is Unrecognized, which can't be sent
@@ -811,8 +848,17 @@ internal sealed class SdkComparer(Spec spec, Report report, string[] ignored)
             return list;
         }
 
-        return Activator.CreateInstance(type.IsAbstract ? Sdk.GetTypes().First(candidate => !candidate.IsAbstract && type.IsAssignableFrom(candidate)) : type)!;
+        var model = Activator.CreateInstance(type.IsAbstract ? Sdk.GetTypes().First(candidate => !candidate.IsAbstract && type.IsAssignableFrom(candidate)) : type)!;
+        foreach (var property in model.GetType().GetProperties().Where(IsRequired))
+        {
+            property.SetValue(model, Sample(property.PropertyType)); // the client can't send a required enum left as Unrecognized
+        }
+
+        return model;
     }
+
+    private static bool IsRequired(PropertyInfo property)
+        => property.CustomAttributes.Any(attribute => attribute.AttributeType.Name == "RequiredMemberAttribute");
 
     private static HashSet<string> Add(Dictionary<Type, HashSet<string>> map, Type type)
     {

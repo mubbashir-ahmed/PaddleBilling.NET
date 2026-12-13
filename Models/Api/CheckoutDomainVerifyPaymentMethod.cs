@@ -4,5 +4,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class CheckoutDomainVerifyPaymentMethod
 {
     /// <summary>Payment method to verify. Currently only apple_pay is supported.</summary>
-    public CheckoutDomainPaymentMethod? PaymentMethod { get; set; }
+    public required CheckoutDomainPaymentMethod PaymentMethod { get; set; }
 }

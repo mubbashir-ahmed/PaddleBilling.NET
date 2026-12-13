@@ -8,6 +8,5 @@ namespace PaddleBilling.NET.Models;
 public sealed class CheckoutPaymentMethodSettingUpdate
 {
     /// <summary>Whether this payment method is enabled for checkout.</summary>
-    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public Optional<bool>? Enabled { get; set; }
+    public required bool Enabled { get; set; }
 }

@@ -4,8 +4,8 @@ namespace PaddleBilling.NET.Models;
 public sealed class SubscriptionChargeCreateWithPriceModel : SubscriptionChargeItem
 {
     /// <summary>Quantity to bill for.</summary>
-    public int? Quantity { get; set; }
+    public required int Quantity { get; set; }
 
     /// <summary>Price object for a non-catalog item to bill for. Include a product_id to relate this non-catalog price to an existing catalog price.</summary>
-    public SubscriptionChargeCreateWithPriceInternalPriceModel? Price { get; set; }
+    public required SubscriptionChargeCreateWithPriceInternalPriceModel Price { get; set; }
 }

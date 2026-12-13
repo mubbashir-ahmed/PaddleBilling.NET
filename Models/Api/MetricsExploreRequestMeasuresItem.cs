@@ -4,7 +4,7 @@ namespace PaddleBilling.NET.Models;
 public sealed class MetricsExploreRequestMeasuresItem
 {
     /// <summary>Measure field. An unknown field returns unknown_field.</summary>
-    public string? Field { get; set; }
+    public required string Field { get; set; }
 
     /// <summary>Aggregation applied to a measure field. Each entity defines which aggregations are allowed for each field. An aggregation that isn't allowed returns invalid_aggregation.</summary>
     public MetricsAggregation? Agg { get; set; }

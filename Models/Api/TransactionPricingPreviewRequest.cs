@@ -25,5 +25,5 @@ public sealed class TransactionPricingPreviewRequest
     public string? CustomerIpAddress { get; set; }
 
     /// <summary>List of items to preview price calculations for.</summary>
-    public IReadOnlyList<TransactionPricingPreviewRequestItemsItem>? Items { get; set; }
+    public required IReadOnlyList<TransactionPricingPreviewRequestItemsItem> Items { get; set; }
 }
