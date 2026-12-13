@@ -49,6 +49,23 @@ public class PaddleBillingOptionsValidatorTests
     }
 
     [Theory]
+    [InlineData("http://api.paddle.com/", false)]
+    [InlineData("http://proxy.internal/paddle/", false)]
+    [InlineData("https://proxy.internal/paddle/", true)]
+    [InlineData("http://localhost:5000/", true)]
+    [InlineData("http://127.0.0.1:5000/", true)]
+    public void Base_address_must_be_https_unless_loopback(string address, bool valid)
+    {
+        var result = _validator.Validate(null, new PaddleBillingOptions
+        {
+            ApiKey = "pdl_test",
+            BaseAddress = new Uri(address),
+        });
+
+        result.Succeeded.Should().Be(valid);
+    }
+
+    [Theory]
     [InlineData("pdl_sdbx_apikey_test", PaddleBillingEnvironment.Live, false)]
     [InlineData("pdl_live_apikey_test", PaddleBillingEnvironment.Sandbox, false)]
     [InlineData("pdl_sdbx_apikey_test", PaddleBillingEnvironment.Sandbox, true)]

@@ -74,9 +74,17 @@ internal sealed class PaddleBillingOptionsValidator : IValidateOptions<PaddleBil
             failures.Add($"{nameof(PaddleBillingOptions.ApiVersion)} is required.");
         }
 
-        if (options.BaseAddress is not null && !options.BaseAddress.IsAbsoluteUri)
+        if (options.BaseAddress is not null)
         {
-            failures.Add($"{nameof(PaddleBillingOptions.BaseAddress)} must be an absolute URI.");
+            if (!options.BaseAddress.IsAbsoluteUri)
+            {
+                failures.Add($"{nameof(PaddleBillingOptions.BaseAddress)} must be an absolute URI.");
+            }
+            else if (options.BaseAddress.Scheme != Uri.UriSchemeHttps && !options.BaseAddress.IsLoopback)
+            {
+                // The API key travels in the Authorization header, so only allow plain HTTP to a local test server.
+                failures.Add($"{nameof(PaddleBillingOptions.BaseAddress)} must use https unless it points at a loopback address.");
+            }
         }
 
         if (options.Timeout <= TimeSpan.Zero && options.Timeout != System.Threading.Timeout.InfiniteTimeSpan)

@@ -80,6 +80,70 @@ public class WebhookVerifierTests
         unknown.RawData.GetProperty("id").GetString().Should().Be("abc");
     }
 
+    [Theory]
+    [InlineData(long.MinValue)]
+    [InlineData(long.MaxValue)]
+    [InlineData(-1L)]
+    public void Verify_rejects_extreme_timestamps_without_throwing(long timestamp)
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var ts = timestamp.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        verifier.Verify(Body, Signature(ts, Body)).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Verify_rejects_a_timestamp_that_wraps_when_subtracted()
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var ts = unchecked(long.MinValue + DateTimeOffset.UtcNow.ToUnixTimeSeconds()).ToString(System.Globalization.CultureInfo.InvariantCulture);
+
+        verifier.Verify(Body, Signature(ts, Body)).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Verify_rejects_a_timestamp_beyond_the_tolerance_in_the_future()
+    {
+        var verifier = Create(TimeSpan.FromSeconds(5));
+        var future = DateTimeOffset.UtcNow.AddMinutes(10).ToUnixTimeSeconds().ToString();
+
+        verifier.Verify(Body, Signature(future, Body)).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Verify_accepts_any_matching_h1_during_secret_rotation()
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var header = Signature(timestamp, Body);
+        var rotated = "ts=" + timestamp + ";h1=" + new string('0', 64) + header.Substring(header.IndexOf(";", StringComparison.Ordinal));
+
+        verifier.Verify(Body, rotated).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("abc")]
+    [InlineData("zz")]
+    [InlineData("")]
+    public void Verify_rejects_malformed_signatures(string h1)
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+
+        verifier.Verify(Body, "ts=" + timestamp + ";h1=" + h1).Should().BeFalse();
+    }
+
+    [Fact]
+    public void Verify_span_overload_matches_the_string_overload()
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var bytes = Encoding.UTF8.GetBytes(Body);
+
+        verifier.Verify(bytes.AsSpan(), Signature(timestamp, Body)).Should().BeTrue();
+        verifier.Verify(bytes.AsSpan(0, bytes.Length - 1), Signature(timestamp, Body)).Should().BeFalse();
+    }
+
     private static WebhookVerifier Create(TimeSpan tolerance)
     {
         var monitor = Substitute.For<IOptionsMonitor<PaddleBillingOptions>>();
