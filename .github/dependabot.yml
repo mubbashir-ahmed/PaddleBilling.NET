@@ -10,25 +10,20 @@ updates:
         patterns:
           - "*"
 
-  # The library's own packages. Their versions are the minimum every PaddleBilling.NET user must install, and
-  # each is referenced twice: 8.x for net8.0 (so .NET 8 apps keep Microsoft.Extensions.* 8.x) and 10.x for the
-  # other targets. Dependabot can't tell those references apart, and once proposed moving net8.0 to 10.x and
-  # adding packages the library doesn't use. So these are raised by hand, on purpose. Ignore rules also apply to
-  # security updates, so a vulnerable version shows up as a Dependabot alert instead of a PR.
+  # All NuGet projects, in one entry with one set of rules. Each directory reaches every project (the root
+  # PaddleBilling.NET.slnx lists all three, and the test project references both libraries), so separate entries
+  # with different rules let one entry's updates through the other's ignores.
+  #
+  # The library's own packages are the minimum every PaddleBilling.NET user must install, and each is referenced
+  # twice: 8.x for net8.0 (so .NET 8 apps keep Microsoft.Extensions.* 8.x) and 10.x for the other targets.
+  # Dependabot can't tell those references apart and has proposed moving net8.0 to 10.x, so Microsoft.Extensions.*,
+  # Microsoft.Bcl.* and System.* are raised by hand, on purpose, in the libraries and the test project alike.
+  # Ignore rules also apply to security updates, so a vulnerable version shows up as a Dependabot alert instead.
   - package-ecosystem: nuget
     directories:
       - /
       - /PaddleBilling.NET.Resilience
-    schedule:
-      interval: monthly
-    ignore:
-      - dependency-name: "Microsoft.Extensions.*"
-      - dependency-name: "Microsoft.Bcl.*"
-      - dependency-name: "System.*"
-
-  # The test project: test tools update freely, Microsoft.Extensions.* only within a major version.
-  - package-ecosystem: nuget
-    directory: /tests/PaddleBilling.NET.Tests
+      - /tests/PaddleBilling.NET.Tests
     schedule:
       interval: monthly
     groups:
@@ -39,15 +34,10 @@ updates:
           - "NSubstitute"
           - "Microsoft.NET.Test.Sdk"
           - "coverlet*"
-      test-dependencies:
-        patterns:
-          - "Microsoft.Extensions.*"
-        update-types:
-          - minor
-          - patch
     ignore:
       - dependency-name: "Microsoft.Extensions.*"
-        update-types: ["version-update:semver-major"]
+      - dependency-name: "Microsoft.Bcl.*"
+      - dependency-name: "System.*"
       # FluentAssertions 7+ needs a paid licence for commercial use. Stay on 6.x unless that is decided.
       - dependency-name: "FluentAssertions"
         update-types: ["version-update:semver-major"]
