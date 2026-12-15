@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace PaddleBilling.NET.Extensions;
 
-internal static class GeneratedResourceClients
+internal static class ResourceClientRegistrations
 {
     internal static void Register(IServiceCollection services)
     {

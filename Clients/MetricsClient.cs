@@ -24,7 +24,7 @@ public sealed class MetricsClient : ApiClientBase, IMetricsClient
     }
 
     /// <inheritdoc />
-    public Task<PaddleBillingResponse<MetricsExploreData>> RunExploreMetricsQueryAsync(MetricsExploreRequest body, RunExploreMetricsQueryQuery? query = null, CancellationToken cancellationToken = default)
+    public Task<PaddleBillingResponse<MetricsExploreData>> RunExploreMetricsQueryAsync(MetricsExploreRequest body, ExploreMetricsQuery? query = null, CancellationToken cancellationToken = default)
     {
         if (body is null) throw new ArgumentNullException(nameof(body));
 
