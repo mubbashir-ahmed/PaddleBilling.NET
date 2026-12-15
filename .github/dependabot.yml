@@ -10,16 +10,25 @@ updates:
         patterns:
           - "*"
 
-  # NuGet packages. Test tools update freely. The library's own dependencies get patch and minor updates, never
-  # major ones: their versions are the minimum every PaddleBilling.NET user must install, and net8.0 deliberately
-  # stays on Microsoft.Extensions.* 8.x, so a major version is raised on purpose. Only majors are ignored because
-  # GitHub applies ignore rules to security updates too; Microsoft ships security fixes as patches to each
-  # supported major, so those still arrive.
+  # The library's own packages. Their versions are the minimum every PaddleBilling.NET user must install, and
+  # each is referenced twice: 8.x for net8.0 (so .NET 8 apps keep Microsoft.Extensions.* 8.x) and 10.x for the
+  # other targets. Dependabot can't tell those references apart, and once proposed moving net8.0 to 10.x and
+  # adding packages the library doesn't use. So these are raised by hand, on purpose. Ignore rules also apply to
+  # security updates, so a vulnerable version shows up as a Dependabot alert instead of a PR.
   - package-ecosystem: nuget
     directories:
       - /
       - /PaddleBilling.NET.Resilience
-      - /tests/PaddleBilling.NET.Tests
+    schedule:
+      interval: monthly
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+      - dependency-name: "Microsoft.Bcl.*"
+      - dependency-name: "System.*"
+
+  # The test project: test tools update freely, Microsoft.Extensions.* only within a major version.
+  - package-ecosystem: nuget
+    directory: /tests/PaddleBilling.NET.Tests
     schedule:
       interval: monthly
     groups:
@@ -30,20 +39,14 @@ updates:
           - "NSubstitute"
           - "Microsoft.NET.Test.Sdk"
           - "coverlet*"
-      library-updates:
+      test-dependencies:
         patterns:
           - "Microsoft.Extensions.*"
-          - "Microsoft.Bcl.*"
-          - "System.*"
         update-types:
           - minor
           - patch
     ignore:
       - dependency-name: "Microsoft.Extensions.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "Microsoft.Bcl.*"
-        update-types: ["version-update:semver-major"]
-      - dependency-name: "System.*"
         update-types: ["version-update:semver-major"]
       # FluentAssertions 7+ needs a paid licence for commercial use. Stay on 6.x unless that is decided.
       - dependency-name: "FluentAssertions"
