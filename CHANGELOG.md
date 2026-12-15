@@ -2,7 +2,9 @@
 
 All notable changes to PaddleBilling.NET and PaddleBilling.NET.Resilience. The SDK is pre-1.0, so a minor version can include breaking changes.
 
-## 0.3.0
+## [Unreleased]
+
+## [0.3.0] - 2026-12-15
 
 This release fixes problems found in a code review of 0.2.0. Some fixes change the public API: see **Breaking changes** before you upgrade.
 
@@ -76,14 +78,20 @@ This release fixes problems found in a code review of 0.2.0. Some fixes change t
 - `TryVerifyAndParse` is documented correctly: it returns `false` for a bad signature or timestamp, and throws when the webhook secret is missing or a signed body cannot be parsed.
 - A missing webhook secret throws `InvalidOperationException` even when the `Paddle-Signature` header is also missing or malformed. Before, the bad header returned `false` and hid the configuration error.
 
-## 0.2.0
+## [0.2.0] - 2026-12-05
 
 - Added the ApiKeys client: list and get keys, create, list and get rotations.
 - Added the CheckoutStyles client: get and update inline checkout styles.
 - Added typed webhooks for `api_key_rotation.created` and `api_key_rotation.updated`.
+- Added `ListAllAsync` extension methods for `IApiKeysClient`: one for keys and one for the rotations of a key, to read every page as an `IAsyncEnumerable`.
 - New package icon.
 - The SDK now covers 133 of 145 Paddle Billing operations. Only usage billing, which is in early access, is left.
 
-## 0.1.0
+## [0.1.0] - 2026-12-04
 
 - First release.
+
+[Unreleased]: https://github.com/mubbashir-ahmed/PaddleBilling.NET/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mubbashir-ahmed/PaddleBilling.NET/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/mubbashir-ahmed/PaddleBilling.NET/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/mubbashir-ahmed/PaddleBilling.NET/releases/tag/v0.1.0
