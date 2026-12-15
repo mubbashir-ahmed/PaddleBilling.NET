@@ -1,7 +1,7 @@
 namespace PaddleBilling.NET.Models.Requests;
 
 /// <summary>
-/// Base type for generated operation query objects. Null properties are omitted.
+/// Base type for operation query objects. Null properties are omitted.
 /// </summary>
 public class PaddleBillingQuery
 {

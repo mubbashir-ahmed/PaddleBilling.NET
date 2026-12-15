@@ -51,6 +51,40 @@ When Paddle changes the API, refresh all three files, run the tests, and add or 
 
 Enums use `PaddleBillingEnumConverter`, so every enum needs an `Unrecognized = 0` member and `[JsonStringEnumMemberName]` on each value.
 
+To see what changed in Paddle's spec, and where the SDK differs from it, run the spec check:
+
+```bash
+dotnet run --file tools/check-paddle-spec.cs             # report changes since tools/paddle-spec.txt, and SDK differences
+dotnet run --file tools/check-paddle-spec.cs -- --save   # the same, then save the new summary to tools/paddle-spec.txt
+```
+
+It reports what is new, changed or removed in the doc since the saved summary, and where the SDK differs from it: endpoints, query parameters, webhooks, fields and enum values that are missing or extra, fields whose type or required flag differs, and request fields Paddle marks read-only. Commit the updated `tools/paddle-spec.txt` with the change that handles it.
+
+### Adding an endpoint or resource
+
+1. `Http/ApiEndpoints.cs`: add the path, for example `"customers/{customer_id}/addresses"`.
+2. `Models/Api/`: add the entity, the request model, and a `…Query` class if the endpoint takes query parameters. Mark request properties Paddle requires as `required`.
+3. `Interfaces/Clients/I<Resource>Client.cs` and `Clients/<Resource>Client.cs`: add the method. Pass every id through `EscapePathSegment`.
+4. For a new resource, also:
+   - `Extensions/ResourceClientRegistrations.cs`: register the client.
+   - `IPaddleBillingClient` and `PaddleBillingClient`: add the property.
+   - `Interfaces/Clients/ListAllExtensions.cs`: add `ListAll…Async` for a list endpoint.
+5. A `POST` that only calculates and changes nothing, like the previews: add its path suffix to `ReadOnlyPathSuffixes` in `PaddleBilling.NET.Resilience/ResilienceExtensions.cs`, so the resilience pipeline retries it.
+6. Add the operation and its request body to `operations.json` and `requests.json`, then run the tests and the spec check.
+7. `README.md`: update the "Supported resources" table.
+
+### Adding a webhook event
+
+1. `Models/Webhooks/Events/WebhookEventNames.cs`: add the constant.
+2. `Models/Webhooks/Events/WebhookEvents.cs`: add the event record.
+3. `Services/WebhookEventParser.Events.cs`: add the case to the switch.
+4. Add the value to the event-type enums: `EventTypeName`, `NotificationSettingCreateSubscribedEventsItem`, `NotificationSettingUpdateSubscribedEventsItem` and `SimulationTypeEventsItem`.
+5. Add an example payload to `webhooks.json`, and update the event count in the README's webhook section.
+
+### Adding a field
+
+Add the property to the model. In a request model, make it `required` if Paddle requires it, and leave out fields Paddle marks read-only. Then run the spec check: it reports anything still missing or mismatched.
+
 ---
 
 ## Reporting bugs

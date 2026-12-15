@@ -19,7 +19,7 @@ public interface IMetricsClient
     /// <param name="body">Request body.</param>
     /// <param name="query">Optional query and header parameters.</param>
     /// <param name="cancellationToken">A token that can cancel the request.</param>
-    Task<PaddleBillingResponse<MetricsExploreData>> RunExploreMetricsQueryAsync(MetricsExploreRequest body, RunExploreMetricsQueryQuery? query = null, CancellationToken cancellationToken = default);
+    Task<PaddleBillingResponse<MetricsExploreData>> RunExploreMetricsQueryAsync(MetricsExploreRequest body, ExploreMetricsQuery? query = null, CancellationToken cancellationToken = default);
 
     /// <summary>Get MRR (monthly recurring revenue) metrics. <c>GET /metrics/monthly-recurring-revenue</c>.</summary>
     /// <param name="query">Optional query and header parameters.</param>

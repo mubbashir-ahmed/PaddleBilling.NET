@@ -180,7 +180,7 @@ public static class ServiceCollectionExtensions
             .AddHttpMessageHandler<PaddleBillingAuthenticationHandler>()
             .AddHttpMessageHandler<PaddleBillingUserAgentHandler>();
 
-        GeneratedResourceClients.Register(services);
+        ResourceClientRegistrations.Register(services);
         return new PaddleBillingBuilder(services);
     }
 
