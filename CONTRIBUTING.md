@@ -1,38 +1,70 @@
 # Contributing to PaddleBilling.NET
 
-Thanks for helping improve this unofficial .NET SDK for the Paddle Billing API.
+Thanks for helping improve this unofficial .NET SDK for the Paddle Billing API. Bug reports, docs fixes, tests and features are all welcome.
+
+For a new feature or any public API change, please open an issue first so we can agree on the approach before you write code. Small fixes can go straight to a pull request.
+
+The repository holds two packages:
+
+- `PaddleBilling.NET` (`PaddleBilling.NET.csproj`)
+- `PaddleBilling.NET.Resilience` (`PaddleBilling.NET.Resilience/`)
+
+Both target `net10.0`, `net8.0` and `netstandard2.0`.
 
 ---
 
-## Development setup
+## Prerequisites
 
-- Install the [.NET 10 SDK](https://dotnet.microsoft.com/download), and the .NET 8 runtime to run the net8.0 tests.
-- Clone your fork and run:
+- The [.NET 10 SDK](https://dotnet.microsoft.com/download). There is no `global.json`, so any 10.x SDK works.
+- The .NET 8 runtime, to run the `net8.0` tests.
+- Windows, to run the `net48` and `net472` tests (the .NET Framework targets). On Linux and macOS, run only the modern targets.
+- Any editor that reads `.editorconfig`, such as Visual Studio, VS Code or Rider.
 
-  ```bash
-  dotnet restore
-  dotnet build -c Release
-  dotnet test -c Release
-  ```
+## Getting started
 
-- The test project also targets .NET Framework (net472 and net48), which only runs on Windows.
-  On Linux/macOS, run only the modern target:
+Fork the repository, clone your fork, then run:
 
-  ```bash
-  dotnet test -c Release -f net10.0
-  ```
+```bash
+dotnet restore PaddleBilling.NET.slnx
+dotnet build PaddleBilling.NET.slnx -c Release
+```
+
+On Windows, clone to a short path (for example `C:\src\PaddleBilling.NET`). In a very long path, the .NET Framework test runs can fail because of the 260-character `MAX_PATH` limit.
 
 ---
 
-## Guidelines
+## Running tests
 
+The test project is `tests/PaddleBilling.NET.Tests`. It uses xUnit, FluentAssertions 6.x and NSubstitute, and targets `net10.0`, `net8.0`, `net48` and `net472`.
+
+Every test is a fast unit test. HTTP is mocked, and no test needs a real Paddle account, API key, webhook secret or environment variable. The keys in the tests are fake values.
+
+```bash
+# All targets (Windows)
+dotnet test tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj -c Release
+
+# One target (Linux, macOS, or a quick run)
+dotnet test tests/PaddleBilling.NET.Tests/PaddleBilling.NET.Tests.csproj -c Release -f net10.0
+```
+
+FluentAssertions stays on 6.x, because 7 and later need a commercial licence. Do not upgrade it.
+
+---
+
+## Coding standards
+
+- `.editorconfig` is enforced during the build (`EnforceCodeStyleInBuild`). Some rules are warnings, for example file-scoped namespaces, `using` directives outside the namespace, and no `this.` qualification.
+- `TreatWarningsAsErrors` is on for both packages, so the build must be warning-free.
+- Nullable reference types and implicit usings are enabled for the whole repository (`Directory.Build.props`).
+- Add XML documentation to every public type and member. It becomes IntelliSense for package users.
+- Add or update tests for behavior changes. Use mocked HTTP responses, and never put real API keys in tests.
 - Keep changes focused: one fix or feature per pull request.
-- Warnings are treated as errors, so the build must be warning-free.
-- Add XML documentation to public types and members.
-- Add or update tests for behavior changes. Never put real API keys in tests; use mocked HTTP responses.
-- Follow the existing code style (`.editorconfig` is enforced during build).
-- Avoid breaking public API changes. If one is needed, explain why in the PR.
 - Update the README or docs if you change behavior.
+
+### Dependency versions
+
+- The `net8.0` target deliberately references `Microsoft.Extensions.*` 8.x, while the other targets use 10.x. Keep it that way.
+- Dependabot ignores `Microsoft.Extensions.*`, `Microsoft.Bcl.*` and `System.*` (see [`.github/dependabot.yml`](.github/dependabot.yml)), so raise those versions by hand.
 
 ---
 
@@ -51,7 +83,7 @@ When Paddle changes the API, refresh all three files, run the tests, and add or 
 
 Enums use `PaddleBillingEnumConverter`, so every enum needs an `Unrecognized = 0` member and `[JsonStringEnumMemberName]` on each value.
 
-To see what changed in Paddle's spec, and where the SDK differs from it, run the spec check:
+To see what changed in Paddle's spec, and where the SDK differs from it, run the spec check. It downloads Paddle's spec, so it needs network access:
 
 ```bash
 dotnet run --file tools/check-paddle-spec.cs             # report changes since tools/paddle-spec.txt, and SDK differences
@@ -87,16 +119,44 @@ Add the property to the model. In a request model, make it `required` if Paddle 
 
 ---
 
-## Reporting bugs
+## Packaging and breaking changes
 
-Open an issue with:
+- The packages follow [SemVer](https://semver.org/). Avoid breaking public API changes. If one is needed, explain why in the PR and flag it as a breaking change in the PR template.
+- Describe any user-visible change in the PR description. The maintainer writes the `CHANGELOG.md` entries at release time.
+- Both packages share one version, set in `Directory.Build.props`. Contributors do not change it. The maintainer bumps it at release time (see [Releasing](#releasing-maintainer)).
+- To check that the packages build, pack them locally. The output goes to `artifacts/`:
+
+  ```bash
+  dotnet build PaddleBilling.NET.slnx -c Release
+  dotnet pack PaddleBilling.NET.csproj -c Release --no-build --output artifacts
+  dotnet pack PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj -c Release --no-build --output artifacts
+  ```
+
+---
+
+## Pull request process
+
+1. Branch from `main` in your fork, and name the branch with a prefix for the kind of change: `feat/`, `fix/`, `refactor/`, `chore/`, `ci/` or `docs/` (for example `fix/webhook-timestamp-check`). Describe the change clearly in the commit message and PR title.
+2. Fill in the [pull request template](.github/pull_request_template.md). Before you open the PR, check that:
+   - `dotnet build -c Release` passes with no warnings.
+   - `dotnet test -c Release` passes.
+   - Tests are added or updated (mocked HTTP, no real API keys).
+   - Public APIs have XML docs.
+   - The README and docs are updated if needed.
+3. CI (the `Publish` workflow, `build-and-test` job) builds and tests on Windows with the .NET 8 and .NET 10 SDKs. It must pass.
+4. A maintainer will review and may request changes. PRs are merged by the maintainer. Releases are published by the maintainer only.
+
+---
+
+## Reporting bugs and requesting features
+
+Open an issue using the [issue template](.github/issue_template.md). Include:
+
 - SDK version and target framework (.NET 10, .NET Framework, etc.)
 - A minimal code sample that reproduces the problem
 - Expected vs actual behavior and any exception details
 
-**Never include API keys or webhook signing secrets in issues.** Redact them.
-
----
+**Never include API keys or webhook signing secrets in issues.** Redact them. Use placeholders such as `pdl_sdbx_apikey_...`.
 
 ## Security issues
 
@@ -106,17 +166,11 @@ instead.
 
 ---
 
-## Pull request process
-
-1. CI must pass on your PR.
-2. A maintainer will review and may request changes.
-3. PRs are merged by the maintainer. Releases are published by the maintainer only.
-
 ## Releasing (maintainer)
 
 The package version is set in one place: `<Version>` in `Directory.Build.props`. Both packages use it.
 
-1. In a PR, bump `<Version>` in `Directory.Build.props` and move the `CHANGELOG.md` entries under that version. Merge it.
+1. In a PR, bump `<Version>` in `Directory.Build.props` and add that version's entries to `CHANGELOG.md`. Merge it.
 2. Create a GitHub release on that commit with the tag `v<version>`, for example `v0.3.0`.
 3. The `Publish` workflow builds and tests the release, then checks that the tag matches `<Version>`. If they differ, it fails and nothing is published.
 4. The `publish` job pushes both packages to NuGet.org through Trusted Publishing. It is the only job that can request a NuGet key.

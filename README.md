@@ -2,6 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/v/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
 [![NuGet Downloads](https://img.shields.io/nuget/dt/PaddleBilling.NET.svg)](https://www.nuget.org/packages/PaddleBilling.NET)
+[![NuGet Resilience](https://img.shields.io/nuget/v/PaddleBilling.NET.Resilience.svg?label=resilience)](https://www.nuget.org/packages/PaddleBilling.NET.Resilience)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/LICENSE)
 [![Build](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml)
 [![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20net8.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/PaddleBilling.NET.csproj)
@@ -9,6 +10,8 @@
 > Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 
 > Covers 133 of the 145 operations in the Paddle Billing API reference. Usage-based billing, which is in early access at Paddle, is not supported yet; see [Not yet supported](#not-yet-supported). The public API may still change before 1.0. The classic Paddle API is not included.
+
+This README ships with two packages: `PaddleBilling.NET` (the SDK) and `PaddleBilling.NET.Resilience` (optional retries, circuit breaker and timeouts). See [Resilience](#resilience-optional).
 
 ---
 
@@ -39,7 +42,7 @@ dotnet add package PaddleBilling.NET.Resilience
 
 ## Compatibility
 
-The library multi-targets **net10.0**, **net8.0** and **netstandard2.0**:
+Both packages multi-target **net10.0**, **net8.0** and **netstandard2.0**:
 
 | Platform        | Supported versions | Notes                                                       |
 | --------------- | ------------------ | ----------------------------------------------------------- |
@@ -88,6 +91,18 @@ Or bind from `IConfiguration` (section name `PaddleBilling`):
 
 services.AddPaddleBilling(builder.Configuration);
 ```
+
+An app that only receives webhooks can skip the API key and register just the verifier and parser. Several destinations can post to one endpoint, so list every destination secret:
+
+```csharp
+services.AddPaddleBillingWebhooks(options =>
+{
+    options.WebhookSecrets.Add("pdl_ntfset_one_...");
+    options.WebhookSecrets.Add("pdl_ntfset_two_...");
+});
+```
+
+See [Verifying webhooks](#verifying-webhooks) for the controller.
 
 ### 2. Use it
 
@@ -219,11 +234,15 @@ Subscriptions are not created by a direct call. Create a transaction; Paddle cre
 
 ## Resilience (optional)
 
-Install `PaddleBilling.NET.Resilience` and call `AddPaddleBillingResilience()`, before or after `AddPaddleBilling(...)`, to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
+Install both `PaddleBilling.NET` and `PaddleBilling.NET.Resilience`; the add-on extends the core package and does not replace it. Then call `AddPaddleBillingResilience()`, before or after `AddPaddleBilling(...)`, to wrap **only** the SDK's HTTP clients in the standard Polly pipeline — retry with exponential backoff + jitter, a circuit breaker, total-request and per-attempt timeouts, and a concurrency limiter. It builds on [`Microsoft.Extensions.Http.Resilience`](https://learn.microsoft.com/dotnet/core/resilience/http-resilience):
 
 ```csharp
 services
-    .AddPaddleBilling(options => options.ApiKey = "pdl_...")
+    .AddPaddleBilling(options =>
+    {
+        options.ApiKey = "pdl_...";
+        options.Environment = PaddleBillingEnvironment.Sandbox;
+    })
     .AddPaddleBillingResilience();
 
 // Or tune the pipeline (call it once; a second call throws):
@@ -400,47 +419,6 @@ catch (PaddleBillingTransportException ex)   // includes PaddleBillingTimeoutExc
 {
     _logger.LogWarning(ex, "Paddle unreachable: {Method} {Path}", ex.Method, ex.RequestPath);
 }
-```
-
----
-
-## Project structure
-
-```
-Paddle.NET/
-├── PaddleBilling.NET.slnx
-├── PaddleBilling.NET.csproj      core package, multi-target net10.0 + net8.0 + netstandard2.0
-├── Directory.Build.props
-├── .editorconfig
-│
-├── Clients/                      resource client implementations
-│   ├── Base/                     ApiClientBase
-│   ├── PaddleBillingClient.cs    root façade
-│   └── <Resource>Client.cs
-│
-├── Interfaces/
-│   ├── Clients/                  one interface per resource, plus ListAllExtensions
-│   └── Services/                 webhook verifier and parser
-│
-├── Models/
-│   ├── Api/                      Billing entities and per-resource query objects, modeled on the OpenAPI spec
-│   ├── Common/                   response envelopes
-│   ├── Requests/                 query base class, query-string builder, date filters, pagination
-│   └── Webhooks/Events/          typed events and WebhookEventNames
-│
-├── Services/                     WebhookVerifier, WebhookEventParser, PaddleBillingService
-├── Serialization/                JSON options, Optional<T>, lenient enum converter
-├── Exceptions/
-├── Extensions/                   AddPaddleBilling
-├── Http/                         auth handler, user-agent handler, endpoint catalogue
-├── Diagnostics/                  PaddleBillingTelemetry (ActivitySource)
-├── Configurations/               options, environment, validator
-├── Compatibility/                netstandard2.0 polyfills
-│
-├── PaddleBilling.NET.Resilience/ optional resilience package (AddPaddleBillingResilience)
-│
-└── tests/PaddleBilling.NET.Tests/  xUnit + FluentAssertions + NSubstitute
-    └── Fixtures/                 operations and webhook examples from Paddle's OpenAPI spec
 ```
 
 ---
