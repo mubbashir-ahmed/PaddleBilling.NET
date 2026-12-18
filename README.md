@@ -55,6 +55,8 @@ The test suite runs against **net10.0**, **net8.0**, **net48**, and **net472**, 
 
 Resilience is a separate package because `Microsoft.Extensions.Http.Resilience` 10.x does not support .NET Framework: referencing it there produces "not supported" build warnings, and Microsoft does not test it on .NET Framework. The core `PaddleBilling.NET` package has no such dependency. `PaddleBilling.NET.Resilience` still builds for `netstandard2.0` and its tests pass on net48 and net472, but on .NET Framework you use it at your own risk.
 
+Native AOT and trimming are not supported. The SDK reads and writes JSON with reflection-based `System.Text.Json`, so publish with the JIT (the default) rather than with `PublishAot` or `PublishTrimmed`.
+
 ---
 
 ## Quick start

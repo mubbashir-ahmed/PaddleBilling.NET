@@ -4,34 +4,15 @@
     <TargetFrameworks>net10.0;net8.0;netstandard2.0</TargetFrameworks>
     <RootNamespace>PaddleBilling.NET</RootNamespace>
     <AssemblyName>PaddleBilling.NET</AssemblyName>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);CS1591;CA1510;CA1720;CA1846;CA2201;CA1000;CA2227;CA1002;CA1819;CA1716;CA1056;CA1054</NoWarn>
-    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <NoWarn>$(NoWarn);CA1510;CA1720;CA1846;CA2201;CA1000;CA2227;CA1002;CA1819;CA1716;CA1056;CA1054</NoWarn>
     <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;tools/**;PaddleBilling.NET.Resilience/**</DefaultItemExcludes>
   </PropertyGroup>
 
+  <!-- Shared package settings are in Directory.Build.props. -->
   <PropertyGroup Label="Package">
     <PackageId>PaddleBilling.NET</PackageId>
-    <Authors>Mubbashir Ahmed</Authors>
-    <Copyright>Copyright (c) 2026 Mubbashir Ahmed</Copyright>
     <Description>Unofficial .NET SDK for the Paddle Billing API.</Description>
     <PackageTags>paddle;paddle-billing;payments;subscriptions;sdk;dotnet</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageProjectUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
