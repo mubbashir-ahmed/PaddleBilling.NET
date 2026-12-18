@@ -19,23 +19,6 @@
     <Version>0.3.0</Version>
   </PropertyGroup>
 
-  <!-- Shared by the two packages. Each csproj keeps its own PackageId, Description, PackageTags and NoWarn.
-       Named explicitly so the test project and tools/check-paddle-spec.cs don't pick these up. -->
-  <PropertyGroup Label="Packages" Condition="'$(MSBuildProjectName)' == 'PaddleBilling.NET' or '$(MSBuildProjectName)' == 'PaddleBilling.NET.Resilience'">
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
-    <Authors>Mubbashir Ahmed</Authors>
-    <Copyright>Copyright (c) 2026 Mubbashir Ahmed</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageProjectUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/mubbashir-ahmed/PaddleBilling.NET</RepositoryUrl>
-    <RepositoryType>git</RepositoryType>
-    <PublishRepositoryUrl>true</PublishRepositoryUrl>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
-  </PropertyGroup>
+  <!-- Settings for the two packages only (warnings as errors, package metadata) are in src/Directory.Build.props. -->
 
 </Project>

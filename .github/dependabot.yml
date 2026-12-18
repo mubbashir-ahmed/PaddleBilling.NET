@@ -22,7 +22,8 @@ updates:
   - package-ecosystem: nuget
     directories:
       - /
-      - /PaddleBilling.NET.Resilience
+      - /src/PaddleBilling.NET
+      - /src/PaddleBilling.NET.Resilience
       - /tests/PaddleBilling.NET.Tests
     schedule:
       interval: monthly

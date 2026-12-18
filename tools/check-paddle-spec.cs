@@ -1,4 +1,4 @@
-#:project ../PaddleBilling.NET.csproj
+#:project ../src/PaddleBilling.NET/PaddleBilling.NET.csproj
 #:package YamlDotNet@16.3.0
 #:property PublishAot=false
 #:property NoWarn=$(NoWarn);CA1822;CA1861

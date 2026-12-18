@@ -54,7 +54,7 @@ jobs:
           TAG_NAME: ${{ github.event.release.tag_name }}
         run: |
           $tag = $env:TAG_NAME.TrimStart('v')
-          foreach ($project in 'PaddleBilling.NET.csproj', 'PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj') {
+          foreach ($project in 'src/PaddleBilling.NET/PaddleBilling.NET.csproj', 'src/PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj') {
             $version = (dotnet msbuild $project -getProperty:Version).Trim()
             if ($LASTEXITCODE -ne 0) { throw "Could not read the version of $project." }
             if ($version -ne $tag) {
@@ -79,14 +79,14 @@ jobs:
       - name: Pack
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         run: >
-          dotnet pack PaddleBilling.NET.csproj
+          dotnet pack src/PaddleBilling.NET/PaddleBilling.NET.csproj
           --configuration Release --no-build --output artifacts
           ${{ github.event_name == 'workflow_dispatch' && format('-p:Version={0}', github.event.inputs.version) || '' }}
 
       - name: Pack resilience
         if: github.event_name == 'release' || github.event_name == 'workflow_dispatch'
         run: >
-          dotnet pack PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj
+          dotnet pack src/PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj
           --configuration Release --no-build --output artifacts
           ${{ github.event_name == 'workflow_dispatch' && format('-p:Version={0}', github.event.inputs.version) || '' }}
 
