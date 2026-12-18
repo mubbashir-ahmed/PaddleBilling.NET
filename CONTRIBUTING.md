@@ -6,8 +6,8 @@ For a new feature or any public API change, please open an issue first so we can
 
 The repository holds two packages:
 
-- `PaddleBilling.NET` (`PaddleBilling.NET.csproj`)
-- `PaddleBilling.NET.Resilience` (`PaddleBilling.NET.Resilience/`)
+- `PaddleBilling.NET` (`src/PaddleBilling.NET/`)
+- `PaddleBilling.NET.Resilience` (`src/PaddleBilling.NET.Resilience/`)
 
 Both target `net10.0`, `net8.0` and `netstandard2.0`.
 
@@ -94,6 +94,8 @@ It reports what is new, changed or removed in the doc since the saved summary, a
 
 ### Adding an endpoint or resource
 
+In these checklists, source paths are relative to `src/PaddleBilling.NET/`. Paths that start with `src/`, `tests/` or `tools/`, and `README.md`, are from the repository root.
+
 1. `Http/ApiEndpoints.cs`: add the path, for example `"customers/{customer_id}/addresses"`.
 2. `Models/Api/`: add the entity, the request model, and a `…Query` class if the endpoint takes query parameters. Mark request properties Paddle requires as `required`.
 3. `Interfaces/Clients/I<Resource>Client.cs` and `Clients/<Resource>Client.cs`: add the method. Pass every id through `EscapePathSegment`.
@@ -101,7 +103,7 @@ It reports what is new, changed or removed in the doc since the saved summary, a
    - `Extensions/ResourceClientRegistrations.cs`: register the client.
    - `IPaddleBillingClient` and `PaddleBillingClient`: add the property.
    - `Interfaces/Clients/ListAllExtensions.cs`: add `ListAll…Async` for a list endpoint.
-5. A `POST` that only calculates and changes nothing, like the previews: add its path suffix to `ReadOnlyPathSuffixes` in `PaddleBilling.NET.Resilience/ResilienceExtensions.cs`, so the resilience pipeline retries it.
+5. A `POST` that only calculates and changes nothing, like the previews: add its path suffix to `ReadOnlyPathSuffixes` in `src/PaddleBilling.NET.Resilience/ResilienceExtensions.cs`, so the resilience pipeline retries it.
 6. Add the operation and its request body to `operations.json` and `requests.json`, then run the tests and the spec check.
 7. `README.md`: update the "Supported resources" table.
 
@@ -128,8 +130,8 @@ Add the property to the model. In a request model, make it `required` if Paddle 
 
   ```bash
   dotnet build PaddleBilling.NET.slnx -c Release
-  dotnet pack PaddleBilling.NET.csproj -c Release --no-build --output artifacts
-  dotnet pack PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj -c Release --no-build --output artifacts
+  dotnet pack src/PaddleBilling.NET/PaddleBilling.NET.csproj -c Release --no-build --output artifacts
+  dotnet pack src/PaddleBilling.NET.Resilience/PaddleBilling.NET.Resilience.csproj -c Release --no-build --output artifacts
   ```
 
 ---

@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CA1510</NoWarn>
   </PropertyGroup>
 
-  <!-- Shared package settings are in Directory.Build.props. -->
+  <!-- Shared package settings, the README and the icon are in src/Directory.Build.props. -->
   <PropertyGroup Label="Package">
     <PackageId>PaddleBilling.NET.Resilience</PackageId>
     <Description>Polly retry, circuit breaker, and timeout pipeline for the PaddleBilling.NET SDK's HTTP clients. Writes are retried only when Paddle rate-limits them.</Description>
@@ -15,12 +15,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\README.md" Pack="true" PackagePath="\" />
-    <None Include="..\assets\icon.png" Pack="true" PackagePath="\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\PaddleBilling.NET.csproj" />
+    <ProjectReference Include="..\PaddleBilling.NET\PaddleBilling.NET.csproj" />
   </ItemGroup>
 
   <ItemGroup>

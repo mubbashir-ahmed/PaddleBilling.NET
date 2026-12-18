@@ -5,7 +5,7 @@
 [![NuGet Resilience](https://img.shields.io/nuget/v/PaddleBilling.NET.Resilience.svg?label=resilience)](https://www.nuget.org/packages/PaddleBilling.NET.Resilience)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/LICENSE)
 [![Build](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml/badge.svg)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/actions/workflows/publish.yml)
-[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20net8.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/PaddleBilling.NET.csproj)
+[![Target Frameworks](https://img.shields.io/badge/targets-net10.0%20%7C%20net8.0%20%7C%20netstandard2.0-512BD4)](https://github.com/mubbashir-ahmed/PaddleBilling.NET/blob/main/src/PaddleBilling.NET/PaddleBilling.NET.csproj)
 
 > Unofficial .NET SDK for the [Paddle Billing API](https://developer.paddle.com/api-reference/about). Strongly-typed clients, `IHttpClientFactory`-based, DI-first, with built-in webhook signature verification.
 

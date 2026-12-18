@@ -5,20 +5,14 @@
     <RootNamespace>PaddleBilling.NET</RootNamespace>
     <AssemblyName>PaddleBilling.NET</AssemblyName>
     <NoWarn>$(NoWarn);CA1510;CA1720;CA1846;CA2201;CA1000;CA2227;CA1002;CA1819;CA1716;CA1056;CA1054</NoWarn>
-    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**;tools/**;PaddleBilling.NET.Resilience/**</DefaultItemExcludes>
   </PropertyGroup>
 
-  <!-- Shared package settings are in Directory.Build.props. -->
+  <!-- Shared package settings, the README and the icon are in src/Directory.Build.props. -->
   <PropertyGroup Label="Package">
     <PackageId>PaddleBilling.NET</PackageId>
     <Description>Unofficial .NET SDK for the Paddle Billing API.</Description>
     <PackageTags>paddle;paddle-billing;payments;subscriptions;sdk;dotnet</PackageTags>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="README.md" Pack="true" PackagePath="\" />
-    <None Include="assets/icon.png" Pack="true" PackagePath="\" />
-  </ItemGroup>
 
   <ItemGroup>
     <InternalsVisibleTo Include="PaddleBilling.NET.Tests" />
