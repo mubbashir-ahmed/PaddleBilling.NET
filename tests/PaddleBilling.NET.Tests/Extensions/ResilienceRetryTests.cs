@@ -68,6 +68,39 @@ public class ResilienceRetryTests
     }
 
     [Fact]
+    public async Task Pricing_preview_post_is_retried_after_a_server_error()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue(HttpStatusCode.ServiceUnavailable, "{}")
+            .EnqueueJson(HttpStatusCode.OK, """{"data":{},"meta":{"request_id":"req_1"}}""");
+        var client = CreateClient<IPricingPreviewClient>(handler);
+
+        await client.PreviewPricesAsync(new TransactionPricingPreviewRequest { Items = [] });
+
+        handler.Requests.Should().HaveCount(2);
+    }
+
+    [Fact]
+    public async Task Metrics_explore_post_is_retried_after_a_server_error()
+    {
+        var handler = new StubHttpMessageHandler()
+            .Enqueue(HttpStatusCode.ServiceUnavailable, "{}")
+            .EnqueueJson(HttpStatusCode.OK, """{"data":{},"meta":{"request_id":"req_1"}}""");
+        var client = CreateClient<IMetricsClient>(handler);
+
+        await client.RunExploreMetricsQueryAsync(new MetricsExploreRequest
+        {
+            Entity = MetricEntity.TransactionsCompleted,
+            From = "2026-01-01",
+            To = "2026-02-01",
+            Measures = [],
+        });
+
+        handler.Requests.Should().HaveCount(2);
+        handler.Requests[0].RequestUri!.AbsolutePath.Should().Be("/metrics/explore");
+    }
+
+    [Fact]
     public void Adding_resilience_twice_throws()
     {
         var services = new ServiceCollection();
@@ -104,6 +137,10 @@ public class ResilienceRetryTests
     }
 
     private static ITransactionsClient CreateTransactionsClient(StubHttpMessageHandler handler)
+        => CreateClient<ITransactionsClient>(handler);
+
+    private static TClient CreateClient<TClient>(StubHttpMessageHandler handler)
+        where TClient : notnull
     {
         var services = new ServiceCollection();
         services
@@ -120,6 +157,6 @@ public class ResilienceRetryTests
             });
         services.AddHttpClient(ServiceCollectionExtensions.HttpClientName).ConfigurePrimaryHttpMessageHandler(() => handler);
 
-        return services.BuildServiceProvider().GetRequiredService<ITransactionsClient>();
+        return services.BuildServiceProvider().GetRequiredService<TClient>();
     }
 }

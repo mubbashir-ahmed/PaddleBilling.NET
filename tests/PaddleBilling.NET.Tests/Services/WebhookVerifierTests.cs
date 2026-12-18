@@ -178,6 +178,8 @@ public class WebhookVerifierTests
     [InlineData("h1=abcd", WebhookVerificationFailure.MalformedHeader)]
     [InlineData("ts=abc;h1=abcd", WebhookVerificationFailure.MalformedHeader)]
     [InlineData("ts=1;h1=zz", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("ts=1;h1=a bc", WebhookVerificationFailure.MalformedHeader)]
+    [InlineData("ts=1;h1=ab c", WebhookVerificationFailure.MalformedHeader)]
     [InlineData("ts=1;h1=abcd", WebhookVerificationFailure.TimestampOutOfRange)]
     public void Verify_reports_why_a_header_failed(string? header, WebhookVerificationFailure expected)
     {
@@ -199,6 +201,17 @@ public class WebhookVerifierTests
         mismatch.Should().Be(WebhookVerificationFailure.SignatureMismatch);
         verifier.Verify(Body, Signature(timestamp, Body), out var none).Should().BeTrue();
         none.Should().Be(WebhookVerificationFailure.None);
+    }
+
+    [Fact]
+    public void Verify_accepts_an_uppercase_hex_signature()
+    {
+        var verifier = Create(TimeSpan.FromMinutes(5));
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+        var header = Signature(timestamp, Body);
+        var hex = header.Substring(header.IndexOf("h1=", StringComparison.Ordinal) + 3);
+
+        verifier.Verify(Body, "ts=" + timestamp + ";h1=" + hex.ToUpperInvariant()).Should().BeTrue();
     }
 
     [Fact]

@@ -129,29 +129,11 @@ public static class ResilienceExtensions
             return false;
         }
 
-        var path = request.RequestUri is { IsAbsoluteUri: true } uri ? uri.AbsolutePath : request.RequestUri?.OriginalString;
-        if (path is null)
-        {
-            return false;
-        }
-
-        var query = path.IndexOf('?');
-        if (query >= 0)
-        {
-            path = path.Substring(0, query);
-        }
-
-        path = path.TrimEnd('/');
-        foreach (var suffix in ReadOnlyPathSuffixes)
-        {
-            if (path.EndsWith(suffix, StringComparison.OrdinalIgnoreCase) ||
-                ("/" + path).EndsWith(suffix, StringComparison.OrdinalIgnoreCase))
-            {
-                return true;
-            }
-        }
-
-        return false;
+        // HttpClient has already applied BaseAddress, so RequestUri is absolute here. AbsolutePath starts with '/'
+        // and never contains the query string.
+        var path = request.RequestUri?.AbsolutePath.TrimEnd('/');
+        return path is not null &&
+               ReadOnlyPathSuffixes.Any(suffix => path.EndsWith(suffix, StringComparison.OrdinalIgnoreCase));
     }
 
     private sealed class PaddleBillingResilienceMarker

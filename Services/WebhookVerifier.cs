@@ -165,20 +165,27 @@ public sealed class WebhookVerifier : IWebhookVerifier
             return false;
         }
 
+        // Strict: only 0-9, a-f and A-F. byte.TryParse with HexNumber also accepts whitespace around each pair.
         var buffer = new byte[value.Length / 2];
         for (var i = 0; i < buffer.Length; i++)
         {
-            if (!byte.TryParse(
-                    value.Substring(i * 2, 2),
-                    System.Globalization.NumberStyles.HexNumber,
-                    System.Globalization.CultureInfo.InvariantCulture,
-                    out buffer[i]))
+            var high = Nibble(value[i * 2]);
+            var low = Nibble(value[(i * 2) + 1]);
+            if ((high | low) < 0)
             {
                 return false;
             }
+
+            buffer[i] = (byte)((high << 4) | low);
         }
 
         bytes = buffer;
         return true;
     }
+
+    private static int Nibble(char c) =>
+        c >= '0' && c <= '9' ? c - '0' :
+        c >= 'a' && c <= 'f' ? c - 'a' + 10 :
+        c >= 'A' && c <= 'F' ? c - 'A' + 10 :
+        -1;
 }

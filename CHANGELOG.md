@@ -4,6 +4,10 @@ All notable changes to PaddleBilling.NET and PaddleBilling.NET.Resilience. The S
 
 ## [Unreleased]
 
+### Fixed
+
+- The webhook verifier now rejects an `h1` signature that has spaces between its hex digits, such as `h1=a bc…`, as `MalformedHeader`. Before, a space next to a hex digit was accepted while parsing. Such a header still could not pass verification, because the HMAC had to match.
+
 ## [0.3.0] - 2026-12-15
 
 This release fixes problems found in a code review of 0.2.0. Some fixes change the public API: see **Breaking changes** before you upgrade.
