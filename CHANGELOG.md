@@ -4,6 +4,20 @@ All notable changes to PaddleBilling.NET and PaddleBilling.NET.Resilience. The S
 
 ## [Unreleased]
 
+### Added
+
+- `PaddleBillingApiException.Error` returns a `PaddleBillingErrorInfo` with everything Paddle said about a failed call: `Type`, `Code`, `Detail`, `DocumentationUrl`, `RequestId`, the field `Errors` and the `RawResponseBody`. The existing properties such as `ErrorCode` and `RequestId` still work and read from it.
+- Each API exception has a constructor that takes a `PaddleBillingErrorInfo`, for example `new PaddleBillingNotFoundException(message, error)`, and one that takes only a message. Use them to build exceptions in your own tests.
+
+### Changed
+
+- Success responses are read straight from the response stream instead of first being read into a string. The body is only read as text when it cannot be read, so the exception can carry it in `RawResponseBody`.
+- A success body with the wrong shape now throws a `PaddleBillingApiException` saying the body could not be read, with the parse error as `InnerException`. Before, a list whose `data` was not an array, or whose body was not a JSON object, returned an empty list, and a `meta` that was not an object was ignored. A single-resource body that is not a JSON object used to throw a "no data" error and now throws this one. Empty bodies, and lists without `data`, behave as before.
+
+### Deprecated
+
+- The exception constructors that take the error fields one by one (`rawResponseBody`, `requestId`, `errorType`, `errorCode`, `documentationUrl`) are obsolete. Use the constructors that take a `PaddleBillingErrorInfo`. The old ones will be removed in 0.4.0.
+
 ### Fixed
 
 - The webhook verifier now rejects an `h1` signature that has spaces between its hex digits, such as `h1=a bc…`, as `MalformedHeader`. Before, a space next to a hex digit was accepted while parsing. Such a header still could not pass verification, because the HMAC had to match.

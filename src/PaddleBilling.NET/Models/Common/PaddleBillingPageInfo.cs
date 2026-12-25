@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace PaddleBilling.NET.Models.Common;
 
 /// <summary>
@@ -6,6 +8,7 @@ namespace PaddleBilling.NET.Models.Common;
 public sealed class PaddleBillingPageInfo
 {
     /// <summary>Initializes a new instance of the <see cref="PaddleBillingPageInfo"/> class.</summary>
+    [JsonConstructor]
     public PaddleBillingPageInfo(int? perPage, string? next, bool hasMore, int? estimatedTotal)
     {
         PerPage = perPage;

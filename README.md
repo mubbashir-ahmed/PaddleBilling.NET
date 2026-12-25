@@ -374,7 +374,7 @@ public class WebhookController(IWebhookEventParser webhooks, ILogger<WebhookCont
 
 ## Error handling
 
-Non-2xx responses become a typed exception. Each one derives from `PaddleBillingApiException` and carries `StatusCode`, `RequestId`, `ErrorType`, `ErrorCode`, `DocumentationUrl`, and `RawResponseBody`.
+Non-2xx responses become a typed exception. Each one derives from `PaddleBillingApiException` and carries `StatusCode`, `RequestId`, `ErrorType`, `ErrorCode`, `DocumentationUrl`, and `RawResponseBody`. `Error` holds all of these in one `PaddleBillingErrorInfo`, plus Paddle's `Detail` and the field `Errors`.
 
 | HTTP status | Exception                              | Extras                          |
 | ----------- | -------------------------------------- | ------------------------------- |
