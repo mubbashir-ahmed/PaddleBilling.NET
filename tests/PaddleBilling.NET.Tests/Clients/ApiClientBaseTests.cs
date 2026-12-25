@@ -92,6 +92,13 @@ public class ApiClientBaseTests
         error.RequestId.Should().Be("req_err");
         error.ErrorCode.Should().Be("invalid_field");
         error.DocumentationUrl.Should().Contain("invalid_field");
+        error.Message.Should().Be("Request does not pass validation.");
+        error.Error.Type.Should().Be("request_error");
+        error.Error.Code.Should().Be("invalid_field");
+        error.Error.Detail.Should().Be("Request does not pass validation.");
+        error.Error.RequestId.Should().Be("req_err");
+        error.Error.RawResponseBody.Should().Contain("\"invalid_field\"");
+        error.Error.Errors.Should().ContainSingle().Which.Message.Should().Be("required");
         if (error is PaddleBillingValidationException validation)
         {
             validation.Errors.Should().ContainSingle().Which.Field.Should().Be("name");
@@ -101,6 +108,111 @@ public class ApiClientBaseTests
         {
             rateLimit.RetryAfter.Should().Be(TimeSpan.FromSeconds(3));
         }
+    }
+
+    [Fact]
+    public async Task Other_error_status_throws_the_base_exception_with_the_header_request_id()
+    {
+        var (client, handler) = Create();
+        handler.Enqueue(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.InternalServerError)
+            {
+                Content = new StringContent("""{"error":{"type":"api_error","code":"internal_error","detail":"Something went wrong."},"meta":{"request_id":"req_meta"}}"""),
+            };
+            response.Headers.Add("Request-Id", "req_header");
+            return response;
+        });
+
+        var act = () => client.GetAsync("products/pro_123");
+
+        var error = (await act.Should().ThrowAsync<PaddleBillingApiException>()).Which;
+        error.Should().BeOfType<PaddleBillingApiException>();
+        error.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
+        error.Error.Type.Should().Be("api_error");
+        error.Error.Detail.Should().Be("Something went wrong.");
+        error.Error.RequestId.Should().Be("req_header");
+        error.Error.Errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task An_error_body_that_is_not_json_still_keeps_the_raw_body()
+    {
+        var (client, handler) = Create();
+        handler.EnqueueJson(HttpStatusCode.BadGateway, "<html>Bad gateway</html>");
+
+        var act = () => client.GetAsync("products/pro_123");
+
+        var error = (await act.Should().ThrowAsync<PaddleBillingApiException>()).Which;
+        error.Message.Should().Be("The Paddle Billing API returned an error response.");
+        error.Error.RawResponseBody.Should().Be("<html>Bad gateway</html>");
+        error.Error.Type.Should().BeNull();
+        error.Error.Errors.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task The_header_request_id_wins_over_meta()
+    {
+        var (client, handler) = Create();
+        handler.Enqueue(_ =>
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("""{"data":{"id":"pro_123"},"meta":{"request_id":"req_meta"}}"""),
+            };
+            response.Headers.Add("Request-Id", "req_header");
+            return response;
+        });
+
+        var result = await client.GetAsync("products/pro_123");
+
+        result.RequestId.Should().Be("req_header");
+    }
+
+    [Fact]
+    public async Task A_whitespace_success_body_throws_no_data()
+    {
+        var (client, handler) = Create();
+        handler.EnqueueJson(HttpStatusCode.OK, "  \n ");
+
+        var act = () => client.GetAsync("products/pro_123");
+
+        var exception = (await act.Should().ThrowAsync<PaddleBillingApiException>()).Which;
+        exception.Message.Should().Contain("no data");
+        exception.InnerException.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("  ")]
+    [InlineData("""{"meta":{"request_id":"req_1"}}""")]
+    [InlineData("""{"data":null}""")]
+    public async Task A_list_without_data_is_empty(string body)
+    {
+        var (client, handler) = Create();
+        handler.EnqueueJson(HttpStatusCode.OK, body);
+
+        var result = await client.ListAsync("products");
+
+        result.Data.Should().BeEmpty();
+        result.Pagination.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData("""{"data":{"id":"pro_1"}}""")]
+    [InlineData("""{"data":[],"meta":"oops"}""")]
+    [InlineData("[]")]
+    public async Task A_list_body_with_the_wrong_shape_throws_unreadable(string body)
+    {
+        var (client, handler) = Create();
+        handler.EnqueueJson(HttpStatusCode.OK, body);
+
+        var act = () => client.ListAsync("products");
+
+        var exception = (await act.Should().ThrowAsync<PaddleBillingApiException>()).Which;
+        exception.Message.Should().Contain("could not be read");
+        exception.RawResponseBody.Should().Be(body);
+        exception.InnerException.Should().BeOfType<JsonException>();
     }
 
     private static (ProbeClient Client, StubHttpMessageHandler Handler) Create()
